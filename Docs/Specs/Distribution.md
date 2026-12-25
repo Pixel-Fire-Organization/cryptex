@@ -19,7 +19,7 @@ Rules for all Cryptex code:
 
 ### State today
 
-CI publishes `Cryptex.AotTest` with AOT for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, and runs it. The project compiles all of `Cryptex` and of each front end, and treats warnings as errors. A new front end needs a reference, a `TrimmerRootAssembly` line and one check in `Program.cs`.
+CI publishes `Cryptex.AotTest` with AOT for `win-x64` and `linux-x64`, and runs it. macOS is left out until there is a self-hosted runner. The project compiles all of `Cryptex` and of each front end, and treats warnings as errors. A new front end needs a reference, a `TrimmerRootAssembly` line and one check in `Program.cs`.
 
 | Part | Result |
 |---|---|
