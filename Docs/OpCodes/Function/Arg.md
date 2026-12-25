@@ -14,7 +14,7 @@ arg $A
 
 ## Description
 
-Adds the value in `$A` to the arguments of the next [`call`](Call.md) or [`exec`](Exec.md) [Planned].
+Adds the value in `$A` to the arguments of the next [`call`](Call.md) or [`exec`](Exec.md).
 
 ### Remarks
 

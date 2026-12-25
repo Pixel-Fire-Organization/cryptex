@@ -42,12 +42,13 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2030 | `VM2030_ArrayIndexOutOfRange` | The index is outside the array. | Fatal | [Planned], #46: `arraccess` or `arrset` with a wrong index |
 | 2031 | `VM2031_StringPositionOutOfRange` | The position is outside the string. | Recoverable | [Planned], #47: `strchar` or `strsub` with a wrong position |
 | 2032 | `VM2032_TextIsNotANumber` | The text is not a number. | Recoverable | [Planned], #47: `strnum` with other text |
-| 2033 | `VM2033_UnknownHook` | The hook is not declared by the script or not offered by the host. | Fatal | [Planned], #45: `exec` with an unknown hook |
-| 2034 | `VM2034_HookSignatureMismatch` | The hook has other arguments or another result. | Fatal | [Planned], #45: `exec` with a wrong number or kind of arguments, or a hook that returns the wrong kind |
-| 2035 | `VM2035_HookFailed` | The hook threw an exception. | Fatal | [Planned], #45: An exception inside a hook |
+| 2033 | `VM2033_UnknownHook` | The hook is not declared by the script or not offered by the host. | Fatal | `exec` with a hook that the script does not declare. The validator finds this first. |
+| 2034 | `VM2034_HookSignatureMismatch` | The hook has other arguments or another result. | Fatal | `exec` with a wrong number or kind of arguments, or a hook that returns the wrong kind |
+| 2035 | `VM2035_HookFailed` | The hook threw an exception. | Fatal | An exception inside a hook. It is in `LastError.Cause`. |
 | 2036 | `VM2036_WaitLimitExceeded` | The script waits longer than the host allows. | Fatal | A `nop` that would bring all waits of the run above `ExecutorLimits.MaxWaitTime` |
 | 2037 | `VM2037_NoInputAvailable` | There is no more input, or the host did not enable it. | Recoverable | `read` or `readline` at the end of the input, or without a console |
 | 2038 | `VM2038_MissingReturn` | The chunk ended without a return. | Fatal | The last instruction of a chunk is not `ret`. The validator finds this first. |
+| 2039 | `VM2039_HooksNotAttached` | The script declares hooks, but none are attached to the executor. | Fatal | A run without a successful `Attach` |
 
 A **fatal** error stops the script. A **recoverable** one sets the `Error` flag, and the script can ask for it. `ErrorCodesExtensions.IsRecoverable` tells them apart. An instruction cannot report a fatal code through the flag. See [Errors](Specs/Errors.md).
 

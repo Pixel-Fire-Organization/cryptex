@@ -36,6 +36,7 @@ public static class ScriptValidator
         }
 
         ValidateConstantSizes(script.ConstantsBlock, limits, errors);
+        ValidateHooks(script, errors);
 
         return errors.Count == 0
             ? ScriptValidationResult.Valid
@@ -210,6 +211,14 @@ public static class ScriptValidator
                     chunk, index));
             }
 
+            if (arg.Type is InstructionArgumentType.External && (uint)arg.Value >= (uint)script.Hooks.Count)
+            {
+                errors.Add(new ScriptValidationError(
+                    ScriptValidationErrorCode.UndeclaredHook,
+                    $"'{instruction.Code}' at instruction {index} in chunk {chunk} names hook {arg.Value}, but the script declares {script.Hooks.Count}.",
+                    chunk, index));
+            }
+
             if (arg.Type is InstructionArgumentType.Constant)
                 ValidateConstant(instruction.Code, arg.Value, j, index, chunk, script.ConstantsBlock, errors);
         }
@@ -221,6 +230,17 @@ public static class ScriptValidator
             if (constants.Get(i).LargeIntegerBytes is var size && size > limits.MaxIntegerSize)
                 errors.Add(new ScriptValidationError(ScriptValidationErrorCode.InvalidConstantValue,
                     $"Constant {i} is an integer of {size} bytes, but at most {limits.MaxIntegerSize} are allowed."));
+    }
+
+    private static void ValidateHooks(Script script, List<ScriptValidationError> errors)
+    {
+        var names = new HashSet<string>();
+        for (var i = 0; i < script.Hooks.Count; i++)
+            if (script.Hooks[i] is not { } hook)
+                errors.Add(MissingData($"The declaration of hook {i} is null."));
+            else if (!names.Add(hook.Name))
+                errors.Add(new ScriptValidationError(ScriptValidationErrorCode.DuplicateHook,
+                    $"The hook {hook.Name} is declared twice."));
     }
 
     private static void ValidateConstant(OpCodes code, int constantIndex, int argument, int index, ChunkPosition chunk,
@@ -318,6 +338,7 @@ public static class ScriptValidator
         InstructionArgumentType.Constant => AllowedArgTypes.Constant,
         InstructionArgumentType.MemoryAddress => AllowedArgTypes.MemoryAddress,
         InstructionArgumentType.Label => AllowedArgTypes.Label,
+        InstructionArgumentType.External => AllowedArgTypes.External,
         _ => AllowedArgTypes.None,
     };
 }

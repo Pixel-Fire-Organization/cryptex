@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.22 (draft for review) |
+| Version | 0.23 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -85,7 +85,7 @@ flowchart TD
 | `ScriptValidator` | Reject bad scripts before execution | [Built], partial |
 | `Executor` | Run chunks, hold flags and exit code | [Built] |
 | Memory (`ExecutorMemory`) | Typed slots in pages | [Built], no limit |
-| Hooks | App functions callable from scripts | [Planned] |
+| Hooks | App functions callable from scripts | [Built] |
 | Transpiler front ends | Source languages to Cryptex | JavaScript subset [Built], others [Planned] |
 | Assembler | Text assembly to Cryptex | [Planned] |
 | CLI | Compile, check, run, inspect | [Planned] |
@@ -107,12 +107,13 @@ sequenceDiagram
     else valid
         L-->>App: Script
         App->>E: new Executor(script)
+        App->>E: Attach(hooks), if it declares any
         App->>E: ExecuteScript()
         E-->>App: success flag and exit code
     end
 ```
 
-[Built] as shown. [Proposed]: hook checking joins this sequence as an explicit attach step (section 9).
+[Built] as shown.
 
 A script that is compiled at runtime skips the file and goes from the composer, assembler or transpiler to the validator. The executor refuses a script that has not passed validation, so that path cannot skip it. [Built]
 
@@ -129,7 +130,7 @@ Every slot and constant holds a `VMValue`:
 | Float | `decimal` |
 | String | .NET `string` |
 
-[Proposed]: add `Array` and `Object`, where an object is an opaque handle to something the app owns.
+[Proposed]: add `Array`. `Object`, a handle to something the app owns, is not part of version 1.
 
 ### 5.2 Memory [Built]
 
@@ -252,7 +253,7 @@ Each conditional jump clears the flag, so it needs its own `cmp`. The jump must 
 | `ret` | Returns and clears the chunk's slots. Ends the script in the first chunk. | Every chunk ends with one |
 | `exec $A, E` | Calls hook `E`, stores its result in `$A` | Declared hook, argument and result types |
 
-`exec` is [Planned]. Each call has its own slots, with the arguments in the first ones. See [Functions](Functions.md).
+Each call has its own slots, with the arguments in the first ones. See [Functions](Functions.md).
 
 ### 6.8 Arrays [Planned]
 
@@ -386,7 +387,7 @@ Chunks are found by their index in both builds. Only debug files contain a table
 
 ### 9.1 Validation before running [Built]
 
-The validator collects all problems: VM version, entry point, chunk names, unknown or unimplemented opcodes, `term`, argument count and type, slot numbers, constants, jump targets, and that each conditional jump has its `cmp`. [Proposed]: also check hooks.
+The validator collects all problems: VM version, entry point, chunk names, unknown or unimplemented opcodes, `term`, argument count and type, slot numbers, constants, jump targets, and that each conditional jump has its `cmp`. Every `exec` must name a declared hook.
 
 ### 9.2 Checks in every instruction [Planned]
 
@@ -438,7 +439,7 @@ Moving a script to a new major version means rebuilding it.
 
 ## 10. Hooks
 
-[Built] today: the types `ExternalExecutor` and `ExternalExecutorFunction`. No instruction reaches them yet. Everything else in this section is [Proposed].
+[Built]. See [Hooks](Hooks.md) for the classes.
 
 A script declares the hooks it needs, the app registers the hooks it offers, and attaching matches the two.
 
@@ -447,13 +448,13 @@ sequenceDiagram
     participant App as Host app
     participant H as Cryptex host
     participant S as Script
-    App->>H: Register("Player::Heal", handler)
-    App->>H: Attach(script)
+    App->>H: Register(new HealHook())
+    App->>H: Attach(hooks)
     H->>S: Read declared hooks
     alt a hook is missing or its signature differs
         H-->>App: Attach fails, lists every problem
     else all match
-        H-->>App: Instance
+        H-->>App: No problems
         App->>H: Run()
         H->>App: exec calls Player::Heal(25)
         App-->>H: result or error
@@ -463,8 +464,8 @@ sequenceDiagram
 Rules:
 - Attaching is all or nothing.
 - A script can call only what it declared, so its declarations show everything it can reach.
-- Only registered delegates are callable. Nothing is looked up by reflection, which also suits AOT builds.
-- Values are copied across the boundary. Objects cross as handles, which is how "classes" work.
+- Only registered objects are callable. Nothing is looked up by reflection, which also suits AOT builds.
+- Values are copied across the boundary. Objects of the app cannot be passed in version 1.
 - An exception thrown by a hook becomes a script error.
 - Registration belongs to one host instance, not to a static global.
 
@@ -674,3 +675,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.20 | 2026-12-25 | Integers are held as `long` while they fit |
 | 0.21 | 2026-12-25 | Functions: own slots for each call, `ret` at the end of every chunk, limits on depth and arguments |
 | 0.22 | 2026-12-25 | `reg` and `unreg` dropped, because each call has its own slots |
+| 0.23 | 2026-12-25 | Hooks: classes that inherit from `Hook`, attached to an executor. No objects, no asynchronous hooks and no re-entry in version 1 |

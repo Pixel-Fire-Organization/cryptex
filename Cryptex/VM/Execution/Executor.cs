@@ -2,6 +2,7 @@ using System.Numerics;
 using Cryptex.Exceptions;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
+using Cryptex.VM.Hooks;
 
 namespace Cryptex.VM.Execution;
 
@@ -13,6 +14,10 @@ public sealed class Executor
     private readonly CallStack m_calls;
     private readonly Script m_script;
     private readonly ExecutorLimits m_limits;
+    private Hook[] m_hooks = [];
+    private IReadOnlyList<HookSignature>? m_attachedTo;
+    private bool m_isRunning;
+
     private BigInteger m_exitCode = 0;
     private bool m_finished;
 
@@ -48,6 +53,7 @@ public sealed class Executor
     ///     <c>false</c> if the run failed with a runtime error, which is then in <see cref="LastError" />. A cancelled
     ///     run fails with <see cref="ErrorCodes.VM2026_ExecutionCancelled" />.
     /// </returns>
+    /// <exception cref="InvalidOperationException">The executor is already running, for example because a hook calls this.</exception>
     public bool ExecuteScript(CancellationToken cancellationToken = default) => Run(m_script.EntryPoint, cancellationToken);
 
     /// <summary>
@@ -65,6 +71,25 @@ public sealed class Executor
     ///     instruction.
     /// </summary>
     public ScriptConsole? Console { get; set; }
+
+    /// <summary>
+    ///     Connects the hooks that the script declares with those of the application. A script that declares any does not
+    ///     run without this. Hooks that are registered later are not noticed.
+    /// </summary>
+    /// <returns>
+    ///     Every hook that is missing or has another signature. If there is one, nothing is attached. Empty on success.
+    /// </returns>
+    public IReadOnlyList<HookProblem> Attach(HookRegistry hooks)
+    {
+        ArgumentNullException.ThrowIfNull(hooks);
+        ThrowIfRunning();
+
+        var declared = m_script.Hooks;
+        var found = hooks.Find(declared, out var problems);
+        m_hooks = found ?? [];
+        m_attachedTo = found is null ? null : declared;
+        return problems;
+    }
 
     /// <summary>Why the last run failed, or <c>null</c> if it did not.</summary>
     public ScriptRuntimeError? LastError { get; private set; }
@@ -166,6 +191,39 @@ public sealed class Executor
         EnterChunk(chunk, 0);
     }
 
+    /// <summary>Calls a hook with the collected arguments. Everything that goes wrong in it becomes a script error.</summary>
+    internal void CallHook(int index, int resultSlot)
+    {
+        if ((uint)index >= (uint)m_hooks.Length)
+            throw new VMRuntimeException(ErrorCodes.VM2033_UnknownHook);
+
+        var hook = m_hooks[index];
+        var arguments = m_calls.Arguments;
+        if (!hook.Signature.Accepts(arguments))
+            throw new VMRuntimeException(ErrorCodes.VM2034_HookSignatureMismatch);
+        hook.CheckRanges(arguments);
+
+        VMValue result;
+        try
+        {
+            result = hook.Execute(arguments, m_cancellationToken);
+        }
+        catch (OperationCanceledException) when (m_cancellationToken.IsCancellationRequested)
+        {
+            throw new VMRuntimeException(ErrorCodes.VM2026_ExecutionCancelled);
+        }
+        catch (Exception ex)
+        {
+            throw new VMRuntimeException(ErrorCodes.VM2035_HookFailed, ex);
+        }
+
+        if (result.Kind != hook.Signature.Result)
+            throw new VMRuntimeException(ErrorCodes.VM2034_HookSignatureMismatch);
+
+        m_calls.DropArguments();
+        m_memory.SetSlot(resultSlot, result);
+    }
+
     /// <summary>Goes back to the caller. In the chunk where the run started it ends the script.</summary>
     internal void Return()
     {
@@ -193,7 +251,9 @@ public sealed class Executor
     /// </summary>
     private bool Run(int chunk, CancellationToken cancellationToken)
     {
+        ThrowIfRunning();
         Reset();
+        m_isRunning = true;
         m_cancellationToken = cancellationToken;
         try
         {
@@ -210,15 +270,26 @@ public sealed class Executor
         catch (VMRuntimeException ex)
         {
             m_exitCode = -1;
-            Fail(ex.Code, ex.Code.ToMessage());
+            Fail(ex.Code, ex.Code.ToMessage(), ex.InnerException);
         }
         catch (Exception ex)
         {
             m_exitCode = -1;
             Fail(ErrorCodes.VM2018_UnexpectedInternalError, ErrorCodes.VM2018_UnexpectedInternalError.ToMessage(), ex);
         }
+        finally
+        {
+            m_isRunning = false;
+        }
 
         return false;
+    }
+
+    // A hook or a console of the host could try it, and would clear the run that is calling it.
+    private void ThrowIfRunning()
+    {
+        if (m_isRunning)
+            throw new InvalidOperationException("The executor is already running a script.");
     }
 
     // One loop for all chunks. If each call started its own, deep calls would overflow the stack of .NET.
@@ -277,6 +348,8 @@ public sealed class Executor
             throw new VMRuntimeException(ErrorCodes.VM2022_ScriptNotValidated);
         if (!m_script.HasChunk(chunk))
             throw new VMRuntimeException(ErrorCodes.VM2000_NoChunkFoundToExecute);
+        if (m_script.Hooks.Count > 0 && !ReferenceEquals(m_attachedTo, m_script.Hooks))
+            throw new VMRuntimeException(ErrorCodes.VM2039_HooksNotAttached);
     }
 
     private void Fail(ErrorCodes code, string message, Exception? cause = null)

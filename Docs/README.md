@@ -47,7 +47,7 @@ A page may explain a consequence of the design in more detail than the design do
 | [Console input and output](Specs/ConsoleIO.md) | Printing, reading and messages | Built, switch proposed |
 | [Functions](Specs/Functions.md) | Calls, arguments, results | Planned |
 | [Arrays and strings](Specs/ArraysAndStrings.md) | Values with parts | Planned |
-| [Hooks](Specs/Hooks.md) | Functions the application offers to scripts | Planned |
+| [Hooks](Specs/Hooks.md) | Functions the application offers to scripts | Built |
 | [Sandbox](Specs/Sandbox.md) | Limits on untrusted scripts | Mostly planned |
 | [Text assembly](Specs/Assembly.md) | Writing scripts by hand | Planned |
 | [Builds and signing](Specs/Builds.md) | Debug and release scripts | Planned |

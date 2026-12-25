@@ -12,6 +12,7 @@ The composer builds scripts in code. Front ends and the planned assembler use it
 | `AddConstant(value)` | Adds a constant and returns its **index** |
 | `ConstantCount`, `GetConstant(index)` | Read the constants |
 | `RemoveConstant(index)` | Removes a constant. See the warning below. |
+| `DeclareHook(signature)` | Declares a [hook](Hooks.md), unless it is already declared, and returns its **index** |
 | `HasChunk(name)` | Tells whether a chunk exists |
 | `AddChunk(chunk)`, `AddChunk(name, configure)` | Adds a chunk at the end |
 | `ReplaceChunk(name, configure)` | Edits the first chunk with that name, or adds it if there is none |
@@ -26,6 +27,7 @@ Methods without another result return the composer, so calls can be chained.
 |---|---|
 | `Emit(code, operands...)`, `Emit(instruction)` | Adds an instruction at the end |
 | `EmitCall(slot, chunkName)` | Adds a `call`. `ScriptComposer.Build` looks the chunk up, so it may be added later. The validator reports a name that does not exist. |
+| `EmitExec(slot, hook)` | Adds an `exec`. The hook is an index from `DeclareHook`. |
 | `InsertAt(index, instruction)`, `ReplaceAt(index, instruction)`, `RemoveAt(index)` | Edit by position |
 | `MarkSource(line, column)`, `NameLabel(name)`, `NameVariable(slot, name)` | Add debug data for the next instruction or a slot. See [Script model](ScriptModel.md). |
 | `Count` | Number of instructions, which is also the index of the **next** one |
@@ -85,7 +87,3 @@ var changed = ScriptComposer.FromExisting(original)
         [new ScriptInstructionArgument(0, InstructionArgumentType.Constant)])))
     .Build();
 ```
-
-## Planned additions
-
-The composer gains what the script model gains: declared [hooks](Hooks.md).

@@ -70,6 +70,11 @@ public sealed class ScriptChunkComposer
         return this;
     }
 
+    /// <summary>Emits an <c>exec</c> of a hook that was declared with <see cref="ScriptComposer.DeclareHook(string)" />.</summary>
+    public ScriptChunkComposer EmitExec(int resultSlot, int hook)
+        => Emit(OpCodes.Exec, new ScriptInstructionArgument(resultSlot, InstructionArgumentType.MemoryAddress),
+            new ScriptInstructionArgument(hook, InstructionArgumentType.External));
+
     public ScriptChunkComposer InsertAt(int index, ScriptInstruction instruction)
     {
         m_instructions.Insert(index, instruction);

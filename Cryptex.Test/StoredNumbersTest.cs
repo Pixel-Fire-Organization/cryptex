@@ -45,7 +45,8 @@ public sealed class StoredNumbersTest
     [Fact]
     public void OperandTypes_KeepTheirNumbers() => Assert.Equal(
         [(InstructionArgumentType.Empty, 0), (InstructionArgumentType.Constant, 1),
-            (InstructionArgumentType.MemoryAddress, 2), (InstructionArgumentType.Label, 3)],
+            (InstructionArgumentType.MemoryAddress, 2), (InstructionArgumentType.Label, 3),
+            (InstructionArgumentType.External, 4)],
         Enum.GetValues<InstructionArgumentType>().Select(x => (x, (int)x)));
 
     [Fact]
