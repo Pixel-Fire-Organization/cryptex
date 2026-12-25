@@ -26,6 +26,7 @@ public enum ErrorCodes
     VM2017_IntegerTooLarge,
     VM2018_UnexpectedInternalError,
     VM2019_NegativeShiftAmount,
+    VM2020_SlotAboveMaximum,
 }
 
 public static class ErrorCodesExtensions
@@ -80,6 +81,8 @@ public static class ErrorCodesExtensions
                 return "An unexpected error occurred inside the VM.";
             case ErrorCodes.VM2019_NegativeShiftAmount:
                 return "An integer cannot be shifted by a negative number of bits.";
+            case ErrorCodes.VM2020_SlotAboveMaximum:
+                return "A slot number is above the highest slot that the host allows.";
         }
 
         return string.Empty;

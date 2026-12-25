@@ -166,6 +166,17 @@ public class ScriptCompilerTests
     }
 
     [Fact]
+    public void TooManySlotsAreRejectedAtTheStatement()
+    {
+        const string SOURCE = "let a = 1;\nlet b = 2;"; // Two slots for each line.
+
+        Assert.NotNull(ScriptCompiler.Compile(SOURCE, limits: new ExecutorLimits { HighestSlot = 3 }));
+        var error = Assert.Throws<ScriptCompileException>(() =>
+            ScriptCompiler.Compile(SOURCE, limits: new ExecutorLimits { HighestSlot = 2 }));
+        Assert.Equal((2, 1), (error.Line, error.Column));
+    }
+
+    [Fact]
     public void ErrorsReportLineAndColumn()
     {
         var error = Assert.Throws<ScriptCompileException>(() => ScriptCompiler.Compile("let a = 1;\n  foo();"));
