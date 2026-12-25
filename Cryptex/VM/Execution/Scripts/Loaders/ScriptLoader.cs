@@ -10,24 +10,25 @@ public static class ScriptLoader
         new BinaryScriptSerializer(),
     ];
 
-    public static Script? Load(byte[] data)
+    public static Script? Load(byte[] data, ExecutorLimits? limits = null)
     {
         var script = Deserialize(data);
         if (script is null)
             return null;
 
-        var result = ScriptValidator.Validate(script);
+        var result = ScriptValidator.Validate(script, limits);
         return result.IsValid ? script : null;
     }
 
-    public static Script? Load(string path)
+    public static Script? Load(string path, ExecutorLimits? limits = null)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path))
             return null;
-        return Load(File.ReadAllBytes(path));
+        return Load(File.ReadAllBytes(path), limits);
     }
 
-    public static Script? LoadAndValidate(byte[] data, out ScriptValidationResult validationResult)
+    public static Script? LoadAndValidate(byte[] data, out ScriptValidationResult validationResult,
+        ExecutorLimits? limits = null)
     {
         var script = Deserialize(data);
         if (script is null)
@@ -36,11 +37,12 @@ public static class ScriptLoader
             return null;
         }
 
-        validationResult = ScriptValidator.Validate(script);
+        validationResult = ScriptValidator.Validate(script, limits);
         return validationResult.IsValid ? script : null;
     }
 
-    public static Script? LoadAndValidate(string path, out ScriptValidationResult validationResult)
+    public static Script? LoadAndValidate(string path, out ScriptValidationResult validationResult,
+        ExecutorLimits? limits = null)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path))
         {
@@ -48,7 +50,7 @@ public static class ScriptLoader
             return null;
         }
 
-        return LoadAndValidate(File.ReadAllBytes(path), out validationResult);
+        return LoadAndValidate(File.ReadAllBytes(path), out validationResult, limits);
     }
 
     private static Script? Deserialize(byte[] data) =>

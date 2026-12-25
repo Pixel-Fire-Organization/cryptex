@@ -48,11 +48,13 @@ internal sealed class CodeGenerator
     private readonly List<Dictionary<string, Variable>> m_scopes = [];
     private readonly Stack<Loop> m_loops = new();
     private readonly List<Label> m_labels = [];
+    private readonly int m_highestSlot;
     private int m_nextSlot;
 
-    public CodeGenerator(string source, string name)
+    public CodeGenerator(string source, string name, int highestSlot)
     {
         m_source = source;
+        m_highestSlot = highestSlot;
         m_script = ScriptComposer.Create(name);
     }
 
@@ -60,7 +62,11 @@ internal sealed class CodeGenerator
     {
         EnterScope(program.Body);
         foreach (var node in program.Body)
+        {
             Statement(node);
+            if (m_nextSlot - 1 > m_highestSlot)
+                throw Error(node, $"The script needs more than the {m_highestSlot + 1L} slots that are allowed.");
+        }
 
         // Jumps past the last statement need an instruction to land on.
         Exit(0);

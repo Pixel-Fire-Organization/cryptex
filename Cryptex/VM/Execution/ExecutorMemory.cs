@@ -14,11 +14,23 @@ public sealed class ExecutorMemory
     private const int PAGE_MASK = PAGE_SIZE - 1;
 
     private readonly List<VMValue[]> m_pages = [];
-    
-    public void SetSlot(int slot, VMValue value)
+    private readonly int m_highestSlot;
+
+    public ExecutorMemory(int highestSlot = ExecutorLimits.DEFAULT_HIGHEST_SLOT) => m_highestSlot = highestSlot;
+
+    /// <summary>Fails when a script may not use the slot, whether to read or to write.</summary>
+    internal void CheckSlot(int slot)
     {
         if (slot < 0)
             throw new VMRuntimeException(ErrorCodes.VM2007_InvalidMemoryLocationSpecifiedAsArgument);
+
+        if (slot > m_highestSlot)
+            throw new VMRuntimeException(ErrorCodes.VM2020_SlotAboveMaximum);
+    }
+
+    public void SetSlot(int slot, VMValue value)
+    {
+        CheckSlot(slot);
 
         var pageIndex = slot >> PAGE_SHIFT;
         EnsurePage(pageIndex);

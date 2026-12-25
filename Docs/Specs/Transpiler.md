@@ -87,7 +87,7 @@ end:
 ```
 
 - Every literal and every use of a variable gets a **new slot**, and operators write into the slot of their left operand. Variables are copied before use, so `i + i++` reads the old value.
-- Slots are never reused inside the compiler. A long script uses many slots, but a loop does not use more with each round.
+- Slots are never reused inside the compiler. A long script uses many slots, but a loop does not use more with each round. A script that needs more slots than the limit is refused; `Compile` takes other limits as an argument.
 - A condition jumps over the body with the opposite jump, right after its `cmp`.
 - `&&` and `||` skip their right side when the left decides.
 - Jumps are written without a target first and filled in at the end.
