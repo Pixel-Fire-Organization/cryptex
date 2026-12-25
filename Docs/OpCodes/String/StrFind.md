@@ -35,7 +35,7 @@ Stores the position of the string in `$C` inside the string in `$B` in `$A`, or 
 
 Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
 
-- Slots are in range and in region
+- Slots are in range
 - `$B` and `$C` hold strings
 
 ## Example

@@ -39,7 +39,6 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `$A` is MemoryAddress | `VM2003` | Built |
 | The host enabled input, and it is not at its end | Sets the `Error` flag with `VM2037` | Built |
 | Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
-| Slot is inside the chunk's region | `VM2023` | Missing. Regions are planned. |
 
 ## Flags
 

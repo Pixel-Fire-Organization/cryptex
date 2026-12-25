@@ -30,7 +30,7 @@ Converts the number in `$B` to a string in `$A`. The reverse of [`strnum`](StrNu
 
 Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
 
-- Slots are in range and in region
+- Slots are in range
 - `$B` holds a number
 - The text is within the length limit
 

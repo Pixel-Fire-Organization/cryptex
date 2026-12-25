@@ -21,12 +21,15 @@ public sealed class StoredNumbersTest
         (OpCodes.Jls, 32), (OpCodes.Jgr, 33), (OpCodes.Jge, 34), (OpCodes.Jle, 35),
         (OpCodes.Shl, 36), (OpCodes.Shr, 37), (OpCodes.And, 38), (OpCodes.Or, 39),
         (OpCodes.Xor, 40), (OpCodes.Not, 41), (OpCodes.Load, 42), (OpCodes.Free, 43),
-        (OpCodes.Reg, 44), (OpCodes.UnReg, 45), (OpCodes.ArrAccess, 46), (OpCodes.ArrCreate, 47),
+        (OpCodes.ArrAccess, 46), (OpCodes.ArrCreate, 47),
         (OpCodes.ArrFree, 48), (OpCodes.ArrLen, 49), (OpCodes.ArrSet, 50), (OpCodes.StrCreate, 51),
         (OpCodes.StrSub, 52), (OpCodes.StrAppend, 53), (OpCodes.StrFree, 54), (OpCodes.StrNum, 55),
         (OpCodes.StrChar, 56), (OpCodes.Print, 57), (OpCodes.Read, 58), (OpCodes.ReadLine, 59),
         (OpCodes.Random, 60), (OpCodes.RandomF, 61), (OpCodes.ShlMem, 62), (OpCodes.ShrMem, 63),
     ];
+
+    // Never built, and never to be used for something else.
+    private static readonly int[] s_droppedNumbers = [44, 45];
 
     [Fact]
     public void OpCodes_KeepTheirNumbers()
@@ -34,7 +37,8 @@ public sealed class StoredNumbersTest
         Assert.All(OpCodeNumbers, x => Assert.Equal(x.Number, (int)x.Code));
 
         // A new opcode has to be listed here as well.
-        Assert.Equal((int)OpCodes.__LAST, OpCodeNumbers.Length);
+        Assert.Equal((int)OpCodes.__LAST, OpCodeNumbers.Length + s_droppedNumbers.Length);
+        Assert.DoesNotContain(OpCodeNumbers, x => s_droppedNumbers.Contains(x.Number));
         Assert.Equal(OpCodeNumbers.Length + 1, Enum.GetValues<OpCodes>().Distinct().Count());
     }
 

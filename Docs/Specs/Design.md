@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.21 (draft for review) |
+| Version | 0.22 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -228,11 +228,9 @@ Each conditional jump clears the flag, so it needs its own `cmp`. The jump must 
 
 | Instruction | Effect | Checks | Status |
 |---|---|---|---|
-| `load $A, $B` | Copies `[$B]` into `$A`. An empty `$B` frees `$A`. | Slots in range and region | [Built] |
+| `load $A, $B` | Copies `[$B]` into `$A`. An empty `$B` frees `$A`. | Slots in range | [Built] |
 | `load $A, X` | Stores the constant in `$A` | As above, memory limit | [Built] |
-| `free $A` | Empties `$A` | Slot in range and region | [Built] |
-| `reg $A, $B` | Limits the current chunk to slots from `[$A]` to `[$B]` | Low bound below high bound, inside the caller's region | [Planned] |
-| `unreg` | Removes that limit | Only a region this chunk set | [Planned] |
+| `free $A` | Empties `$A` | Slot in range | [Built] |
 
 ### 6.6 Integrated functions [Built]
 
@@ -281,7 +279,7 @@ Each conditional jump clears the flag, so it needs its own `cmp`. The jump must 
 
 ### 6.10 Additional instructions [Planned]
 
-These do not exist in the code yet. They are needed by compilers for higher-level languages. All check that slots are in range and region.
+These do not exist in the code yet. They are needed by compilers for higher-level languages. All check that slots are in range.
 
 | Instruction | Effect | Extra checks |
 |---|---|---|
@@ -397,7 +395,7 @@ Validation sees only the script's text. It cannot know what a slot will hold aft
 ```mermaid
 flowchart TD
     A["Fetch instruction"] --> B["Operand count and types"]
-    B --> C["Slots in range and in region"]
+    B --> C["Slots in range"]
     C --> D["Value kinds"]
     D --> E["Value limits: zero, index, shift, size"]
     E --> F["Memory and instruction budget"]
@@ -405,7 +403,7 @@ flowchart TD
     B & C & D & E & F -- "fails" --> X["Script error"]
 ```
 
-A new instruction is complete only when it has tests for each failing check. Today instructions check operand count, operand types and value kinds. Slot bounds are checked by the run loop for all of them. Limits on memory, integer size and the number of instructions are checked too. Regions are missing.
+A new instruction is complete only when it has tests for each failing check. Today instructions check operand count, operand types and value kinds. Slot bounds are checked by the run loop for all of them. Limits on memory, integer size and the number of instructions are checked too.
 
 ### 9.3 Errors [Built]
 
@@ -675,3 +673,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.19 | 2026-12-25 | Console per executor, off by default. `read` stores the code of one character. No static output |
 | 0.20 | 2026-12-25 | Integers are held as `long` while they fit |
 | 0.21 | 2026-12-25 | Functions: own slots for each call, `ret` at the end of every chunk, limits on depth and arguments |
+| 0.22 | 2026-12-25 | `reg` and `unreg` dropped, because each call has its own slots |

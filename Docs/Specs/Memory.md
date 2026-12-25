@@ -71,12 +71,6 @@ Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with emp
 - The limit also bounds the time of one instruction. At the default limit a multiplication takes about 0.2 ms and `print` about 3 ms.
 - The validator refuses larger constants. The loader refuses the text of a much larger one without parsing it.
 
-## Regions [Planned]
+## Regions
 
-[`reg`](../OpCodes/Memory/Reg.md) limits the current chunk to a range of slots, and [`unreg`](../OpCodes/Memory/UnReg.md) removes the limit. It was meant to keep a called chunk away from the slots of its caller. Since each call has its own slots, it is no longer needed for that.
-
-- The bounds are the values in the two operands of `reg`.
-- Every read or write outside the region is an error, in every instruction.
-- A region must lie inside the caller's region. A chunk can narrow what it may touch, never widen it.
-- A chunk can remove only a region that it set itself.
-- [Suggested]: without `reg`, a chunk has its caller's region, and the entry chunk has all slots. Otherwise a chunk could escape its caller's region by not using `reg`.
+The instructions `reg` and `unreg` were planned to keep a called chunk away from the slots of its caller. They are dropped, because each [call](Functions.md) has its own slots. Their numbers, 44 and 45, are not used again.
