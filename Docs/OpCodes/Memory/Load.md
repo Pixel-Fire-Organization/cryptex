@@ -43,8 +43,8 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `$A` is MemoryAddress, the second operand is MemoryAddress or Constant | `VM2003` | Built |
 | `X` is an index into the constants block | `VM2006` | Built (validator and run time) |
 | Slots are in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
-| Slots are inside the chunk's region | Not assigned | Missing. Regions are planned. |
-| The value fits in the memory limit | Not assigned | Missing. See [Memory](../../Specs/Memory.md). |
+| Slots are inside the chunk's region | `VM2023` | Missing. Regions are planned. |
+| The value fits in the memory limit | `VM2024` | Missing. See [Memory](../../Specs/Memory.md). |
 
 ## Example
 
