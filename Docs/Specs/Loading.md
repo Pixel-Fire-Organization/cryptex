@@ -13,10 +13,11 @@ Use `LoadAndValidate`. `Load` gives no reason for a failure. All four take the `
 
 Steps:
 
-1. A missing file or an empty path gives `null` and the result `Unloadable`, with the code `CouldNotLoad`.
-2. The first serializer that recognises the data reads it.
-3. If that fails, the result is `Unloadable`.
-4. The [validator](Validation.md) checks the script. Any error gives `null` and the list of errors.
+1. A missing file or an empty path gives `null` and the code `CouldNotLoad`.
+2. More bytes than `ExecutorLimits.MaxFileSize` (16 MiB by default) give `FileTooLarge`. A file is not read at all then.
+3. The first serializer that recognises the data reads it.
+4. If that fails, the result has the code `CouldNotLoad` and says why.
+5. The [validator](Validation.md) checks the script. Any error gives `null` and the list of errors.
 
 A loaded script has therefore always passed validation.
 
@@ -40,7 +41,7 @@ Saving does not validate. File errors, such as a missing folder, reach the calle
 
 A script file may come from anyone, so the loader is the first gate of the [sandbox](Sandbox.md).
 
-- [Suggested]: whatever the bytes are, the loader returns `null` and a result. It never throws because of the file's **content**. This extends the design's proposal that no exception escapes the executor.
+- Whatever the bytes are, the loader returns `null` and a result. It never throws because of the file's **content**. [Built], and tested with random bytes, truncated files and changed bytes.
 - [Planned]: it verifies the signature of a release file. [Suggested]: it does so before it reads the content.
 - [Proposed]: it uses a patched MessagePack.
 - [Suggested]: it rejects another major version from the header alone.
@@ -50,4 +51,4 @@ A script file may come from anyone, so the loader is the first gate of the [sand
 As of `d52e7f4`:
 
 - Two serializers exist, chosen by the first byte: `{` means JSON, everything else binary. JSON is to be removed [Planned], and with it the `ScriptFormat` parameter of `Save`.
-- When reading fails, the .NET exception goes to `PrintingDelegates.WriteException`, not into the result.
+- When reading fails, the .NET exception also goes to `PrintingDelegates.WriteException`.

@@ -8,6 +8,8 @@ public interface IScriptSerializer
 
     byte[] Serialize(Script script);
 
-    Script? Deserialize(byte[] data);
+    /// <param name="problem">Why the data could not be read, or <c>null</c> when it was.</param>
+    /// <returns><c>null</c> when the data is damaged. Never throws because of the content.</returns>
+    Script? Deserialize(byte[] data, out string? problem);
 }
 

@@ -9,7 +9,7 @@ The bytes of a script file. Design section 8.1. Binary is the only format in whi
 | 0 | 4 | The letters `CRXB`: `43 52 58 42` |
 | 4 | rest | One [MessagePack](https://msgpack.org) object, the envelope |
 
-There is no length field, no checksum and no format version.
+There is no length field, no checksum and no format version. Bytes after the envelope and constants of an unknown kind make the file unreadable. A file may have at most 16 MiB, unless the host sets `ExecutorLimits.MaxFileSize`.
 
 ### Envelope
 
@@ -68,14 +68,12 @@ Opcode numbers, operand types and value kinds are written as plain numbers. Chan
 
 [Suggested]: the signature covers the other header fields as well as the content. If it did not, someone could change a release file's build type without breaking the signature.
 
-Field sizes, order and byte order are open questions, and so is a limit on file size.
+Field sizes, order and byte order are open questions.
 
 ## Current implementation
 
 As of `d52e7f4`:
 
 - Data without `CRXB` is read as an older form: a bare Script object without constants. Such a script fails validation as soon as an instruction uses a constant.
-- Bytes after the envelope are ignored ([G13](ImplementationGaps.md)).
-- A constant with an unknown kind loads as `Undefined` without an error ([G12](ImplementationGaps.md)).
 - MessagePack 3.1.4 has known vulnerabilities according to the build warnings, and it reads untrusted files here. The design proposes a patched version.
 - `JsonScriptSerializer` still exists. It loses all constants on save. The design removes it [Planned].
