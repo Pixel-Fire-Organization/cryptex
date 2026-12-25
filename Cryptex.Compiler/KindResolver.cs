@@ -1,20 +1,22 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Cryptex.Compiler.Tree;
+using Cryptex.VM.Execution;
 
 namespace Cryptex.Compiler;
 
 /// <summary>
 ///     Works out the kind of every variable and expression, and refuses a program where that is not possible. A
-///     variable may be read further up than it gets its first value, so the program is walked until nothing new is
-///     found. Only the last walk reports errors.
+///     variable may be read further up than it gets its first value, and a parameter gets its kind from a call. So the
+///     program is walked until nothing new is found. Only the last walk reports errors.
 /// </summary>
 internal sealed class KindResolver
 {
     private bool m_hasChanged;
     private bool m_isLastWalk;
+    private Function m_function = null!;
 
-    /// <exception cref="ScriptCompileException">A kind is unknown, or an operator does not take it.</exception>
+    /// <exception cref="ScriptCompileException">A kind is unknown, or does not fit where it is used.</exception>
     internal static void Resolve(Program program)
     {
         var resolver = new KindResolver();
@@ -31,7 +33,12 @@ internal sealed class KindResolver
     private void Walk(Program program)
     {
         foreach (var function in program.Functions)
+        {
+            m_function = function;
             Walk(function.Body);
+            if (function.HasResult && (function.HasReturnWithoutResult || Reachability.ReachesEnd(function.Body)))
+                Report(function.Location, $"'{function.Name}' does not return a value on every path.");
+        }
     }
 
     private void Walk(IReadOnlyList<Statement> statements)
@@ -49,7 +56,7 @@ internal sealed class KindResolver
         switch (statement)
         {
             case Evaluate evaluate:
-                Resolve(evaluate.Expression);
+                ResolveEffect(evaluate.Expression);
                 break;
             case Block block:
                 Walk(block.Statements);
@@ -68,9 +75,67 @@ internal sealed class KindResolver
                 if (loop is { Condition: not null, ChecksFirst: false })
                     ResolveCondition(loop.Condition, false);
                 break;
+            case ForEach loop:
+                WalkForEach(loop);
+                break;
+            case Return result:
+                WalkReturn(result);
+                break;
             case Print print:
-                if (Resolve(print.Value) == ValueKind.Boolean)
+                if (Resolve(print.Value) is not { } kind)
+                    break;
+                if (kind == ValueKind.Boolean)
                     Report(print, "Printing a boolean is not supported; the VM would print 1 or 0.");
+                else if (kind is ListKind)
+                    Report(print, "Printing a list is not supported; print its elements.");
+                break;
+        }
+    }
+
+    private void WalkForEach(ForEach loop)
+    {
+        if (ResolveList(loop, loop.List)?.Element is { } element)
+        {
+            if (loop.Item.Kind is null)
+            {
+                loop.Item.Kind = element;
+                m_hasChanged = true;
+            }
+            else if (!Join(loop.Item.Kind, element))
+            {
+                Report(loop, $"{Capital(loop.Item.Kind)} variable cannot take {Article(element)}.");
+            }
+        }
+
+        Walk(loop.Body);
+    }
+
+    private void WalkReturn(Return result)
+    {
+        if (result.Value is null)
+        {
+            m_function.HasReturnWithoutResult = true;
+            return;
+        }
+
+        m_function.HasResult = true;
+        m_function.ResultKind = Fit(result, result.Value, Resolve(result.Value), m_function.ResultKind,
+            (expected, kind) => $"'{m_function.Name}' returns {Article(expected)} elsewhere, but {Article(kind)} here.");
+    }
+
+    // An expression whose value is not used, so a call needs no result.
+    private void ResolveEffect(Expression expression)
+    {
+        switch (expression)
+        {
+            case Call call:
+                ResolveArguments(call);
+                break;
+            case HookCall call:
+                ResolveArguments(call);
+                break;
+            default:
+                Resolve(expression);
                 break;
         }
     }
@@ -82,12 +147,22 @@ internal sealed class KindResolver
         return expression.Kind = expression switch
         {
             Constant constant => constant.ValueKind,
-            VariableValue value => value.Variable.Kind
-                                   ?? Report(value, $"The kind of '{value.Variable.Name}' is not known, because it never gets a value of a known kind."),
+            VariableValue value => value.Variable.Kind ?? ReportUnknown(value, value.Variable),
             Unary unary => ResolveUnary(unary),
             Binary binary => ResolveBinary(binary),
-            Assignment assignment => ResolveAssignment(assignment),
+            Assignment assignment => assignment.Variable.Kind = Fit(assignment, assignment.Value, Resolve(assignment.Value), assignment.Variable.Kind,
+                (expected, kind) => $"{Capital(expected)} variable cannot take {Article(kind)}."),
             Step step => ResolveStep(step),
+            Sequence sequence => ResolveSequence(sequence),
+            Call call => ResolveCall(call),
+            HookCall call => ResolveCall(call),
+            NewList list => ResolveNewList(list),
+            Element element => ResolveElement(element),
+            SetElement change => ResolveSetElement(change),
+            Length length => ResolveLength(length),
+            Append append => ResolveAppend(append),
+            RemoveLast remove => ResolveList(remove, remove.List) is { } list ? list.Element ?? ReportUnknownElement(remove) : null,
+            CharacterCode code => ResolveCharacterCode(code),
             Comparison or Not => ResolveCondition(expression, false),
             Logical => ResolveCondition(expression, true),
             _ => throw new ArgumentException($"{expression.GetType().Name} is unknown.")
@@ -109,6 +184,9 @@ internal sealed class KindResolver
     {
         if (!TryResolveSides(binary, binary.Left, binary.Right, out var left, out var right))
             return null;
+        if (binary.Operator is BinaryOperator.AddOrJoin && (left == ValueKind.String || right == ValueKind.String)
+                                                        && HasText(left) && HasText(right))
+            return ValueKind.String;
         if (left == right && Operators.FindOpCode(binary.Operator, left) is not null)
             return left;
 
@@ -117,30 +195,208 @@ internal sealed class KindResolver
             : Report(binary, $"'{binary.Symbol}' is not supported between {left} and {right}.");
     }
 
-    private ValueKind? ResolveAssignment(Assignment assignment)
-    {
-        if (Resolve(assignment.Value) is not { } kind)
-            return assignment.Variable.Kind;
-
-        if (assignment.Variable.Kind is not { } expected)
-        {
-            assignment.Variable.Kind = kind;
-            m_hasChanged = true;
-            return kind;
-        }
-
-        return Convert(assignment, assignment.Value, kind, expected) == expected
-            ? expected
-            : Report(assignment, $"A {expected} variable cannot take a {kind}.");
-    }
+    private static bool HasText(ValueKind kind) => kind == ValueKind.String || kind.IsNumber;
 
     private ValueKind? ResolveStep(Step step)
     {
         if (step.Variable.Kind is not { } kind)
-            return Report(step, $"The kind of '{step.Variable.Name}' is not known, because it never gets a value of a known kind.");
+            return ReportUnknown(step, step.Variable);
 
         return kind.IsNumber ? kind : Report(step, $"'{step.Symbol}' needs a number.");
     }
+
+    private ValueKind? ResolveSequence(Sequence sequence)
+    {
+        foreach (var effect in sequence.Effects)
+            ResolveEffect(effect);
+        return Resolve(sequence.Value);
+    }
+
+    private ValueKind? ResolveCall(Call call)
+    {
+        ResolveArguments(call);
+        if (!call.Function.HasResult)
+            return Report(call, $"'{call.Function.Name}' has no result.");
+
+        return call.Function.ResultKind
+               ?? Report(call, $"The kind of the result of '{call.Function.Name}' is not known, because it never returns a value of a known kind.");
+    }
+
+    private ValueKind? ResolveCall(HookCall call)
+    {
+        ResolveArguments(call);
+        return call.Hook.Result switch
+        {
+            VMValueKind.Undefined => Report(call, $"The hook '{call.Hook.Name}' has no result."),
+            // The signature does not tell the kind of the elements, so it comes from their use.
+            VMValueKind.Array => call.Kind ?? new ListKind(),
+            var result => KindOf(result)
+        };
+    }
+
+    private void ResolveArguments(Call call)
+    {
+        var parameters = call.Function.Parameters;
+        CheckCount(call, call.Function.Name, parameters.Count, call.Arguments.Count);
+
+        for (var i = 0; i < Math.Min(parameters.Count, call.Arguments.Count); i++)
+        {
+            var parameter = parameters[i];
+            parameter.Kind = Fit(call.Arguments[i], call.Arguments[i], Resolve(call.Arguments[i]), parameter.Kind,
+                (expected, kind) => $"The parameter '{parameter.Name}' of '{call.Function.Name}' is {Article(expected)} elsewhere, but {Article(kind)} here.");
+        }
+    }
+
+    private void ResolveArguments(HookCall call)
+    {
+        var parameters = call.Hook.Parameters;
+        CheckCount(call, call.Hook.Name, parameters.Count, call.Arguments.Count);
+
+        for (var i = 0; i < Math.Min(parameters.Count, call.Arguments.Count); i++)
+        {
+            var argument = call.Arguments[i];
+            if (parameters[i] is VMValueKind.Array)
+            {
+                // The application would see how lists are stored.
+                if (ResolveList(argument, argument)?.Element is ListKind)
+                    Report(argument, "A list of lists cannot be passed to a hook.");
+                continue;
+            }
+
+            Fit(argument, argument, Resolve(argument), KindOf(parameters[i]), (expected, kind) => $"The hook {call.Hook} takes {Article(expected)} here, not {Article(kind)}.");
+        }
+    }
+
+    private void CheckCount(Node call, string name, int expected, int count)
+    {
+        if (count != expected)
+            Report(call, $"'{name}' takes {expected} argument{(expected == 1 ? "" : "s")}, not {count}.");
+    }
+
+    private static ValueKind KindOf(VMValueKind kind) => kind switch
+    {
+        VMValueKind.Integer => ValueKind.Integer,
+        VMValueKind.Float => ValueKind.Float,
+        _ => ValueKind.String
+    };
+
+    private ListKind ResolveNewList(NewList list)
+    {
+        // The same one in every walk, because others may already be joined with it.
+        var kind = (ListKind?)list.Kind ?? new ListKind();
+        list.Kind = kind;
+
+        // Integer constants last, so that they become floats in a list such as "1, 2.5".
+        foreach (var element in list.Elements)
+            if (!Operators.IsIntegerConstant(element))
+                FitElement(element, kind, element);
+        foreach (var element in list.Elements)
+            if (Operators.IsIntegerConstant(element))
+                FitElement(element, kind, element);
+        return kind;
+    }
+
+    private ValueKind? ResolveElement(Element element)
+    {
+        var kind = Resolve(element.List);
+        ResolveIndex(element.Index);
+        return kind is ListKind list ? list.Element ?? ReportUnknownElement(element)
+            : kind is null || kind == ValueKind.String ? kind
+            : Report(element, $"{Capital(kind)} has no elements.");
+    }
+
+    private ValueKind? ResolveSetElement(SetElement change)
+    {
+        var kind = Resolve(change.List);
+        ResolveIndex(change.Index);
+        if (kind is ListKind list)
+            return FitElement(change, list, change.Value);
+
+        Resolve(change.Value);
+        return kind is null ? null
+            : Report(change, kind == ValueKind.String ? "The characters of a string cannot be changed." : $"{Capital(kind)} has no elements.");
+    }
+
+    private ValueKind ResolveLength(Length length)
+    {
+        if (Resolve(length.List) is { } kind and not ListKind && kind != ValueKind.String)
+            Report(length, $"{Capital(kind)} has no length.");
+        return ValueKind.Integer;
+    }
+
+    private ValueKind ResolveAppend(Append append)
+    {
+        if (ResolveList(append, append.List) is { } list)
+            FitElement(append, list, append.Value);
+        else
+            Resolve(append.Value);
+        return ValueKind.Integer;
+    }
+
+    private ValueKind ResolveCharacterCode(CharacterCode code)
+    {
+        if (Resolve(code.Text) is { } kind && kind != ValueKind.String)
+            Report(code, $"{Capital(kind)} has no characters.");
+        ResolveIndex(code.Index);
+        return ValueKind.Integer;
+    }
+
+    private void ResolveIndex(Expression index)
+    {
+        if (Resolve(index) is { } kind && kind != ValueKind.Integer)
+            Report(index, $"A position must be an Integer, not {Article(kind)}.");
+    }
+
+    private ListKind? ResolveList(Node node, Expression list)
+    {
+        if (Resolve(list) is not { } kind)
+            return null;
+        if (kind is not ListKind result)
+            Report(node, $"This needs a List, not {Article(kind)}.");
+        else
+            return result;
+        return null;
+    }
+
+    private ValueKind? FitElement(Node node, ListKind list, Expression value)
+    {
+        var found = Resolve(value);
+        if (list.Element is not null)
+            return Fit(node, value, found, list.Element, (expected, kind) => $"{Capital(kind)} cannot be in a List of {expected}.");
+
+        if (found is not null && !list.TrySetElement(found, ref m_hasChanged))
+            Report(node, "A list cannot contain itself.");
+        return list.Element;
+    }
+
+    /// <summary>Checks a value that goes to a place which has one kind.</summary>
+    /// <param name="node">What to report.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="kind">Its kind, or <c>null</c> if it is not known yet.</param>
+    /// <param name="expected">
+    ///     The kind of the place, or <c>null</c> if the value decides it. Has to be read after the value is resolved,
+    ///     which can find it, as in <c>f(f(1))</c>. A kind that was found must never be lost again.
+    /// </param>
+    /// <param name="describe">Makes the message from the expected and the actual kind.</param>
+    /// <returns>The kind of the place.</returns>
+    private ValueKind? Fit(Node node, Expression value, ValueKind? kind, ValueKind? expected, Func<ValueKind, ValueKind, string> describe)
+    {
+        if (kind is null)
+            return expected;
+
+        if (expected is null)
+        {
+            m_hasChanged = true;
+            return kind;
+        }
+
+        kind = Convert(node, value, kind, expected);
+        if (!Join(expected, kind))
+            Report(node, describe(expected, kind));
+        return expected;
+    }
+
+    private bool Join(ValueKind left, ValueKind right) => ListKind.TryJoin(left, right, ref m_hasChanged);
 
     /// <param name="condition">What is tested.</param>
     /// <param name="needsBoolean">Whether the value is used, so that a number cannot stand for true or false.</param>
@@ -163,8 +419,8 @@ internal sealed class KindResolver
                     Report(comparison, $"'{comparison.Symbol}' is not supported between {left} and {right}.");
                 break;
             default:
-                if (Resolve(condition) is { } kind && (kind == ValueKind.String || (needsBoolean && kind != ValueKind.Boolean)))
-                    Report(condition, $"A {kind} cannot be used as a condition here.");
+                if (Resolve(condition) is { } kind && kind != ValueKind.Boolean && (needsBoolean || !kind.IsNumber))
+                    Report(condition, $"{Capital(kind)} cannot be used as a condition here.");
                 break;
         }
 
@@ -172,7 +428,8 @@ internal sealed class KindResolver
     }
 
     private static bool CanCompare(ComparisonOperator op, ValueKind kind)
-        => kind.IsNumber || (kind == ValueKind.Boolean && op is ComparisonOperator.Equal or ComparisonOperator.NotEqual);
+        => kind.IsNumber || kind == ValueKind.String
+                         || (kind == ValueKind.Boolean && op is ComparisonOperator.Equal or ComparisonOperator.NotEqual);
 
     private bool TryResolveSides(Node node, Expression left, Expression right, [NotNullWhen(true)] out ValueKind? leftKind,
         [NotNullWhen(true)] out ValueKind? rightKind)
@@ -199,6 +456,18 @@ internal sealed class KindResolver
         return ValueKind.Float;
     }
 
-    private ValueKind? Report(Node node, string message)
-        => m_isLastWalk ? throw new ScriptCompileException(message, node.Location) : null;
+    private static string Article(ValueKind kind) => (kind == ValueKind.Integer ? "an " : "a ") + kind;
+
+    private static string Capital(ValueKind kind) => (kind == ValueKind.Integer ? "An " : "A ") + kind;
+
+    private ValueKind? ReportUnknown(Node node, Variable variable)
+        => Report(node, $"The kind of '{variable.Name}' is not known, because it never gets a value of a known kind.");
+
+    private ValueKind? ReportUnknownElement(Node node)
+        => Report(node, "The kind of the elements is not known, because the list never gets one of a known kind.");
+
+    private ValueKind? Report(Node node, string message) => Report(node.Location, message);
+
+    private ValueKind? Report(CodeLocation location, string message)
+        => m_isLastWalk ? throw new ScriptCompileException(message, location) : null;
 }

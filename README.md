@@ -47,28 +47,13 @@ new Executor(script).ExecuteScript();
 Or run a file: `dotnet run --project Cryptex.Cli -- run script.js`. The [exit codes](Docs/Specs/CommandLine.md#errors-and-exit-codes) are the
 script's `return` value, or 1 to 5 for a failure.
 
-Supported:
+Supported are variables, arithmetic, conditions, loops, functions, arrays, strings, `console.log`, and hooks, which are
+functions of the application. Every value has a kind that the compiler works out, so a variable cannot hold a number and
+later a string. [Transpiler](Docs/Specs/Transpiler.md) lists everything that is supported and each difference from
+JavaScript.
 
-- `let` and `const`, with an initial value and block scoping
-- integers (unbounded), decimals, strings and booleans
-- `+ - * %`, `& | ^ ~` and `<< >>` on integers, `+ - * /` on decimals
-- comparisons, `&& || !`, assignment, compound assignment, `++ --`
-- `if`, `while`, `do`, `for`, `break`, `continue`
-- `console.log` with one integer, decimal or string argument
-- top-level `return` with an optional integer literal, which sets the exit code
-
-Differences from JavaScript:
-
-- A variable keeps the type it was declared with. `10` is an integer and `10.0` is a decimal; an integer literal is
-  converted where a decimal is expected, but integer and decimal variables cannot be mixed.
-- Bitwise operators and shifts are not cut to 32 bits, so `1 << 40` is 1099511627776. A negative shift amount stops the
-  script.
-- Integers cannot be divided, because the VM would drop the remainder.
-- `&&` and `||` can only be used as values when both sides are booleans.
-
-Anything else, including functions, arrays, objects, string operations and hooks, is rejected with a
-`ScriptCompileException` that gives the line and column. Code that is not valid JavaScript fails with a
-`JavaScriptASTParseException`, also with line and column.
+Anything else is rejected with a `ScriptCompileException` that gives the line and column. Code that is not valid JavaScript
+fails with a `JavaScriptASTParseException`, also with line and column.
 
 ## CI / Workflows
 

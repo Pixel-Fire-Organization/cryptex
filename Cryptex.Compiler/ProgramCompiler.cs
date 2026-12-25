@@ -19,10 +19,12 @@ public static class ProgramCompiler
 
         KindResolver.Resolve(program);
 
-        var composer = ScriptComposer.Create(program.Name).WithEntryPoint(program.Functions[0].Name);
-        var constants = new ConstantTable(composer);
+        var composer = ScriptComposer.Create(program.Name);
+        var parts = new ScriptParts(composer, program);
+        composer.WithEntryPoint(parts.NameOf(program.Functions[0]));
         foreach (var function in program.Functions)
-            composer.AddChunk(CodeGenerator.Generate(function, constants, limits.HighestSlot));
+            composer.AddChunk(CodeGenerator.Generate(function, parts, limits.HighestSlot));
+        parts.Library.AddTo(composer, parts.Constants);
         var script = composer.Build();
 
         var result = ScriptValidator.Validate(script, limits);

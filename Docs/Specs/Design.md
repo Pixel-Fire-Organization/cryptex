@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.29 (draft for review) |
+| Version | 0.30 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -545,22 +545,25 @@ flowchart TD
 
 `ScriptCompiler.Compile(source)` turns a subset of JavaScript into a validated script, covered by tests.
 
-| Supported | Not yet supported |
+| Supported | Not supported |
 |---|---|
-| `let` and `const` with block scoping | Functions |
-| Integers, decimals, strings, booleans | Arrays and objects |
-| Arithmetic, bitwise operators and shifts (no integer division) | String operations |
-| Comparisons, logic, assignment, `++` and `--` | Hooks |
-| `if`, `while`, `do`, `for`, `break`, `continue` | |
+| `let` and `const` with block scoping | Functions as values, closures |
+| Integers, decimals, strings, booleans | Objects and classes |
+| Arithmetic, bitwise operators and shifts (no integer division) | |
+| Comparisons, logic, assignment, `++` and `--` | |
+| `if`, `while`, `do`, `for`, `for of`, `break`, `continue` | |
+| Functions with parameters, results and recursion | |
+| Arrays that grow, joining strings, single characters | Most methods |
+| Hooks, declared with a comment: `// hook Player::Heal(int) -> int` | |
 | `console.log` with one argument, `return` as exit code | |
 
-A variable keeps the type it was declared with. Unsupported code is rejected with its line and column. The full list of rules is in `README.md`.
+A variable keeps the type it was declared with. Unsupported code is rejected with its line and column. The full list of rules is in [Transpiler](Transpiler.md).
 
 All front ends produce a shared form, and `Cryptex.Compiler` turns it into a script. So code generation is written once. The kind of every value is decided when compiling, in every language. Code where that is not possible is refused. See [Transpiler](Transpiler.md).
 
 ### 13.2 Next [Proposed]
 
-- Add functions, arrays, strings and hooks as the VM gains them. Calls on declared app objects (`Player.heal(25)`) map to hooks.
+- Add C#, Lua and Python. A call of an unknown function is looked up in the hook table of the script, in every language.
 - Keep front ends as separate packages, so the runtime stays small.
 
 ## 14. Tooling and distribution
@@ -683,3 +686,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.27 | 2026-12-25 | Text assembler and disassembler |
 | 0.28 | 2026-12-25 | Command line tool `cryptex` |
 | 0.29 | 2026-12-25 | Shared form and code generation for all front ends, kinds are decided when compiling |
+| 0.30 | 2026-12-26 | JavaScript: functions, growing arrays, strings and hooks |

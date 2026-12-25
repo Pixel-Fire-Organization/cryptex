@@ -50,13 +50,15 @@ A `Program` has functions, a function has statements, and statements have expres
 - **Every node has a line and column**, for errors and debug data.
 - **Operators say exactly what they do.** For example, `Divide` gives the exact result and does not take integers. A language with another division gets its own operator, so the shared part never asks which language it works for.
 
-A program with several functions can be written already. Calls, parameters, arrays, string operations and hooks follow with issue 54.
+A call refers to the function object, so functions can call each other. Every script gets only those helper functions, such as the one that lets a list grow, that it uses.
 
 ### Kinds
 
 The VM has separate instructions for integers and floats, so every kind must be known when compiling. In every language:
 
 - A variable keeps the kind of the first value that it gets in the source. That can be further down than its first use, for example in a loop.
+- A parameter gets its kind from the calls, and a result from the `return` statements. A function that is never called and uses its parameters is therefore refused.
+- All elements of a list have one kind. For an empty list it comes from the first element that is added, wherever that is.
 - An integer constant becomes a float where one is needed.
 - Code whose kinds cannot be worked out, or do not fit, is refused with line and column.
 
@@ -64,21 +66,33 @@ The VM has separate instructions for integers and floats, so every kind must be 
 
 Every variable keeps its own slot, so debug names are unambiguous. The slots of intermediate results are used again after each statement. A variable never gets such a slot, so it is empty until its first value, and using it before that stops the script.
 
+### Lists
+
+A list grows like `List` in C#. All variables that hold it share its elements, also after it has grown. When there is no room for a new element, the elements move to a new array with 16 more places, and the old array is given up.
+
+In a script, a list is an array of two arrays: the elements with their free places, and the length. The free places cannot be reached: a wrong index stops the script with `VM2030`. A hook gets and returns a plain array, which is a copy.
+
+Adding many elements to a long list is slow, because all of them move after every 16.
+
 ## Supported language
 
 | Area | Supported | Rejected |
 |---|---|---|
 | Variables | `let`, `const` with a value, block scope, shadowing | `var`, no initial value, destructuring |
-| Literals | `10`, `10n`, `1_000`, `1.5`, `1e3`, `'a'`, `"a"`, `true`, `false` | `0x10`, `010`, `null`, regular expressions, template strings |
+| Literals | `10`, `10n`, `1_000`, `1.5`, `1e3`, `'a'`, `"a"`, `true`, `false` | `0x10`, `010`, `null`, regular expressions |
 | Integer operators | `+ - * %`, `& \| ^ ~`, `<< >>` | `/`, `**`, `>>>` |
 | Float operators | `+ - * /` | `%`, bitwise |
-| Comparison | `== === != !== < <= > >=` for numbers of one kind. Booleans only for equality. | Strings, mixed kinds |
+| Comparison | `== === != !== < <= > >=` for two numbers of one kind or two strings. Booleans only for equality. | Mixed kinds, arrays |
 | Logic | `&& \|\| !` | `??` |
-| Assignment | `=`, compound forms of the supported operators, `++`, `--` | Properties |
-| Control flow | `if`, `while`, `do`, `for`, `break`, `continue` | `switch`, `for of`, `for in`, labels, `?:`, `try`, `throw` |
+| Assignment | `=`, compound forms of the supported operators, `++`, `--`, for variables and elements | Properties |
+| Control flow | `if`, `while`, `do`, `for`, `for of` over an array, `break`, `continue` | `switch`, `for in`, labels, `?:`, `try`, `throw` |
+| Functions | Declarations at the top level, parameters, results, recursion | Functions as values, arrow functions, functions inside of functions, default values, `...` |
+| Arrays | `[1, 2]`, `a[i]`, `length`, `push` with one value, `pop` | Other methods, gaps, `...`, setting `length` |
+| Strings | `+`, `` `${x}` ``, `s[i]`, `length`, `charCodeAt` | Other methods |
+| Hooks | `Player.Heal(25)`, if declared | |
 | Output | `console.log` with one integer, float or string | Booleans, several arguments |
 | End | `return`, `return 3` at the top level | Negative or computed values |
-| Other | `"use strict"` is ignored | Functions, classes, arrays, objects, all other calls |
+| Other | `"use strict"` is ignored | Classes, objects, all other calls |
 
 ## Rules that differ from JavaScript
 
@@ -90,9 +104,26 @@ The VM has separate instructions for integers and floats, so the compiler must k
 - **Integers are unbounded** and floats are `decimal`, so `0.1 + 0.2` is `0.3`.
 - **Bitwise operators and shifts are not cut to 32 bits.** `1 << 40` is 1099511627776, and the amount is not reduced to 0 to 31. A negative amount stops the script.
 - **Integer division is refused**, because the VM would drop the remainder and JavaScript would not.
+- **Functions do not see the variables around them**, because every call has its own slots. The exception is a top-level `const` with a literal value. Other values have to be passed as arguments.
+- **Every call must pass all arguments.** A function either always returns a value or never.
+- **All elements of an array have one kind.** Arrays grow with `push`, not by writing past their end.
+- **A wrong index stops the script.** JavaScript would give `undefined`. `pop` on an empty array stops it too.
+- **A number in a text looks like it is printed.** `"" + 1.50` is `1.50`.
 - **`&&` and `||` give booleans** and need booleans when their value is used. As a condition, `if (a && b)` accepts numbers.
 - **`%` by zero and `/` by zero stop the script.** JavaScript would give `NaN` or `Infinity`.
 - `==` works like `===`.
+
+### Hooks
+
+A comment declares each [hook](Hooks.md) that the script needs. It has the same signature as in the application:
+
+```js
+// hook Player::Heal(int) -> int
+
+let health = Player.Heal(25);
+```
+
+A call of an unknown function is looked up in this table. If it is not there either, the script is refused. All hooks in the table become part of the script, also those that it does not call. The names must match exactly.
 
 ## Generated code
 
@@ -126,7 +157,6 @@ label9:
 
 ## Next steps [Proposed]
 
-- **Functions, arrays, strings and hooks**, as the VM gains them. A call on a declared application object, `Player.heal(25)`, becomes a [hook](Hooks.md) call.
 - **Separate packages** for front ends, so that the runtime stays small.
 
 ## Requirements for a front end
