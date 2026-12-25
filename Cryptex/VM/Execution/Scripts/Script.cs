@@ -25,7 +25,7 @@ public sealed class Script
     {
     }
 
-    /// <param name="entryPointName">The chunk where the script starts. The validator reports a name that no chunk has.</param>
+    /// <summary>Starts at the chunk with the given name. The validator reports a name that no chunk has.</summary>
     public Script(string? scriptName, VMVersion vmVersion, string entryPointName, ScriptChunk[] chunks, VMValue[] constants)
         : this(scriptName, vmVersion, FindChunk(chunks, entryPointName), chunks, constants)
     {
