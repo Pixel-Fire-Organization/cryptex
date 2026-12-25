@@ -18,7 +18,7 @@ public sealed class ScriptHeaderTest : IDisposable
 
     private static string Refusal(byte[] data)
     {
-        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result));
+        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug));
         var error = Assert.Single(result.Errors);
         Assert.Equal(ScriptValidationErrorCode.CouldNotLoad, error.Code);
         return error.Message;
@@ -39,11 +39,10 @@ public sealed class ScriptHeaderTest : IDisposable
 
     [Theory]
     [InlineData(5, 1, "format version 257")]
-    [InlineData(12, 1, "Release builds")]
-    [InlineData(12, 9, "Release builds")]
+    [InlineData(12, 9, "build type 9")]
     [InlineData(13, 1, "reserved")]
-    [InlineData(14, 1, "signatures")]
-    [InlineData(17, 0x80, "signatures")]
+    [InlineData(14, 1, "64 bytes, not 1.")]
+    [InlineData(17, 0x80, "64 bytes, not -")]
     public void HeaderThatThisVmDoesNotSupport_IsRefused(int offset, byte value, string reason)
     {
         var data = Sample();
@@ -58,7 +57,7 @@ public sealed class ScriptHeaderTest : IDisposable
         var data = Sample();
         data[6] = 0;
 
-        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result));
+        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug));
         Assert.Contains(result.Errors, e => e.Code == ScriptValidationErrorCode.InvalidVersion);
     }
 

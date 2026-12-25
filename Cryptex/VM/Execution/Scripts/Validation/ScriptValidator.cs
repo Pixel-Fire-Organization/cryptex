@@ -20,7 +20,6 @@ public static class ScriptValidator
             return new ScriptValidationResult([versionError], []);
 
         var errors = new List<ScriptValidationError>();
-        ValidateNames(script, errors);
         if (ValidateChunks(script, errors))
         {
             ValidateEntryPoint(script, errors);
@@ -44,17 +43,8 @@ public static class ScriptValidator
                 $"The script was made for VM version {version}, but this VM has version {Executor.VM_VERSION}. It runs only scripts with the same major and an equal or older minor version.");
     }
 
-    // The annotations say that nothing in a script is null, but MessagePack accepts null for every array, object
-    // and string of a file, and code built without nullable checks can pass it too.
-    private static void ValidateNames(Script script, List<ScriptValidationError> errors)
-    {
-        if (script.ScriptName is null)
-            errors.Add(MissingData("The script has no name."));
-
-        if (script.EntryPointName is null)
-            errors.Add(MissingData("The script has no entry point name."));
-    }
-
+    // The annotations say that nothing in a script is null except names, but MessagePack accepts null for every array
+    // and object of a file, and code built without nullable checks can pass it too.
     /// <returns><c>false</c> when a chunk itself is missing, so that nothing can be looked up in the script.</returns>
     private static bool ValidateChunks(Script script, List<ScriptValidationError> errors)
     {
@@ -76,56 +66,55 @@ public static class ScriptValidator
                 continue;
             }
 
-            if (chunk.ChunkName is null)
-                errors.Add(MissingData($"Chunk {i} has no name."));
-            else if (!names.Add(chunk.ChunkName))
+            var position = new ChunkPosition(i, chunk.ChunkName);
+            if (chunk.ChunkName is not null && !names.Add(chunk.ChunkName))
                 errors.Add(new ScriptValidationError(ScriptValidationErrorCode.DuplicateChunkName,
-                    $"Chunk {i} is the second one with the name '{chunk.ChunkName}', so it could never run.",
-                    chunk.ChunkName));
+                    $"Chunk {i} is the second one with the name {position}, so it cannot be found by its name.", position));
 
             if (chunk.Instructions is null)
-                errors.Add(MissingData($"Chunk {i} has no list of instructions.", chunk.ChunkName));
+                errors.Add(MissingData($"Chunk {position} has no list of instructions.", position));
         }
 
         return complete;
     }
 
-    private static ScriptValidationError MissingData(string message, string? chunkName = null, int index = -1)
-        => new(ScriptValidationErrorCode.MissingData, message, chunkName ?? "", index);
+    private static ScriptValidationError MissingData(string message, ChunkPosition? chunk = null, int index = -1)
+        => new(ScriptValidationErrorCode.MissingData, message, chunk, index);
 
     private static void ValidateEntryPoint(Script script, List<ScriptValidationError> errors)
     {
-        if (script.EntryPointName is not null && script.GetChunk(script.EntryPointName) is null)
-        {
-            errors.Add(new ScriptValidationError(
-                ScriptValidationErrorCode.InvalidEntryPoint,
-                $"Entry point chunk '{script.EntryPointName}' does not exist in the script."));
-        }
+        if (!script.HasChunk(script.EntryPoint))
+            errors.Add(new ScriptValidationError(ScriptValidationErrorCode.InvalidEntryPoint,
+                script.EntryPoint < 0
+                    ? "The script has no entry point, or no chunk has its name."
+                    : $"The entry point is chunk {script.EntryPoint}, but the script has {script.Chunks.Length}."));
     }
 
     private static void ValidateInstructions(Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
-        foreach (var chunk in script.Chunks)
+        for (var i = 0; i < script.Chunks.Length; i++)
         {
+            var chunk = script.Chunks[i];
             if (chunk.Instructions is null)
                 continue;
 
-            for (var i = 0; i < chunk.Instructions.Length; i++)
-                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, limits, errors);
+            var position = new ChunkPosition(i, chunk.ChunkName);
+            for (var j = 0; j < chunk.Instructions.Length; j++)
+                ValidateInstruction(chunk.Instructions[j], j, position, script, limits, errors);
 
-            ValidateJumps(chunk, errors);
+            ValidateJumps(chunk.Instructions, position, errors);
         }
     }
 
     private static void ValidateInstruction(ScriptInstruction instruction, int index,
-        string chunkName, Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
+        ChunkPosition chunk, Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
         if (!OpCodeInfo.IsKnownOpCode(instruction.Code))
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.InvalidOpCode,
-                $"Unknown opcode 0x{(byte)instruction.Code:X2} at instruction {index} in chunk '{chunkName}'.",
-                chunkName, index));
+                $"Unknown opcode 0x{(byte)instruction.Code:X2} at instruction {index} in chunk {chunk}.",
+                chunk, index));
             return;
         }
 
@@ -133,8 +122,8 @@ public static class ScriptValidator
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.TermNotAllowed,
-                $"'Term' at instruction {index} in chunk '{chunkName}' marks corrupt data and cannot be part of a script.",
-                chunkName, index));
+                $"'Term' at instruction {index} in chunk {chunk} marks corrupt data and cannot be part of a script.",
+                chunk, index));
             return;
         }
 
@@ -143,8 +132,8 @@ public static class ScriptValidator
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.UnsupportedOpCode,
-                $"Opcode '{instruction.Code}' at instruction {index} in chunk '{chunkName}' is not implemented in this VM.",
-                chunkName, index));
+                $"Opcode '{instruction.Code}' at instruction {index} in chunk {chunk} is not implemented in this VM.",
+                chunk, index));
             return;
         }
 
@@ -152,16 +141,16 @@ public static class ScriptValidator
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.UnsupportedOpCode,
-                $"Opcode '{instruction.Code}' at instruction {index} in chunk '{chunkName}' was introduced in VM version {info.IntroducedInVersion}, but script targets version {script.VMVersion}.",
-                chunkName, index));
+                $"Opcode '{instruction.Code}' at instruction {index} in chunk {chunk} was introduced in VM version {info.IntroducedInVersion}, but script targets version {script.VMVersion}.",
+                chunk, index));
             return;
         }
 
         if (instruction.Args is null)
         {
             errors.Add(MissingData(
-                $"Opcode '{instruction.Code}' at instruction {index} in chunk '{chunkName}' has no list of arguments.",
-                chunkName, index));
+                $"Opcode '{instruction.Code}' at instruction {index} in chunk {chunk} has no list of arguments.",
+                chunk, index));
             return;
         }
 
@@ -169,8 +158,8 @@ public static class ScriptValidator
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.ArgumentCountMismatch,
-                $"Opcode '{instruction.Code}' at instruction {index} in chunk '{chunkName}' expects {info.MinArgCount}-{info.MaxArgCount} argument(s) but received {instruction.Args.Length}.",
-                chunkName, index));
+                $"Opcode '{instruction.Code}' at instruction {index} in chunk {chunk} expects {info.MinArgCount}-{info.MaxArgCount} argument(s) but received {instruction.Args.Length}.",
+                chunk, index));
             return;
         }
 
@@ -180,8 +169,8 @@ public static class ScriptValidator
             if (arg is null)
             {
                 errors.Add(MissingData(
-                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk '{chunkName}' is null.",
-                    chunkName, index));
+                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk {chunk} is null.",
+                    chunk, index));
                 continue;
             }
 
@@ -191,8 +180,8 @@ public static class ScriptValidator
             {
                 errors.Add(new ScriptValidationError(
                     ScriptValidationErrorCode.InvalidArgumentType,
-                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk '{chunkName}' has invalid type '{arg.Type}'.",
-                    chunkName, index));
+                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk {chunk} has invalid type '{arg.Type}'.",
+                    chunk, index));
                 continue;
             }
 
@@ -200,24 +189,24 @@ public static class ScriptValidator
             {
                 errors.Add(new ScriptValidationError(
                     ScriptValidationErrorCode.SlotOutOfRange,
-                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk '{chunkName}' names slot {arg.Value}, but slots go from 0 to {limits.HighestSlot}.",
-                    chunkName, index));
+                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk {chunk} names slot {arg.Value}, but slots go from 0 to {limits.HighestSlot}.",
+                    chunk, index));
             }
 
             if (arg.Type is InstructionArgumentType.Constant)
-                ValidateConstant(instruction.Code, arg.Value, j, index, chunkName, script.ConstantsBlock, errors);
+                ValidateConstant(instruction.Code, arg.Value, j, index, chunk, script.ConstantsBlock, errors);
         }
     }
 
-    private static void ValidateConstant(OpCodes code, int constantIndex, int argument, int index, string chunkName,
+    private static void ValidateConstant(OpCodes code, int constantIndex, int argument, int index, ChunkPosition chunk,
         ConstantsBlock constants, List<ScriptValidationError> errors)
     {
         if ((uint)constantIndex >= (uint)constants.Count)
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.ConstantsIndexOutOfRange,
-                $"Argument {argument} of '{code}' at instruction {index} in chunk '{chunkName}' references constant index {constantIndex}, but the constants block has {constants.Count} entr{(constants.Count == 1 ? "y" : "ies")}.",
-                chunkName, index));
+                $"Argument {argument} of '{code}' at instruction {index} in chunk {chunk} references constant index {constantIndex}, but the constants block has {constants.Count} entr{(constants.Count == 1 ? "y" : "ies")}.",
+                chunk, index));
             return;
         }
 
@@ -229,22 +218,20 @@ public static class ScriptValidator
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.InvalidConstantKind,
-                $"'{code}' at instruction {index} in chunk '{chunkName}' needs an integer constant, but constant {constantIndex} is of kind {value.Kind}.",
-                chunkName, index));
+                $"'{code}' at instruction {index} in chunk {chunk} needs an integer constant, but constant {constantIndex} is of kind {value.Kind}.",
+                chunk, index));
         }
         else if (ConstantRules.FindProblem(code, value.AsInteger()) is { } problem)
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.InvalidConstantValue,
-                $"'{code}' at instruction {index} in chunk '{chunkName}' cannot use constant {constantIndex}: {problem}.",
-                chunkName, index));
+                $"'{code}' at instruction {index} in chunk {chunk} cannot use constant {constantIndex}: {problem}.",
+                chunk, index));
         }
     }
 
-    private static void ValidateJumps(ScriptChunk chunk, List<ScriptValidationError> errors)
+    private static void ValidateJumps(ScriptInstruction[] instructions, ChunkPosition chunk, List<ScriptValidationError> errors)
     {
-        var instructions = chunk.Instructions;
-        var chunkName = chunk.ChunkName ?? "";
         var targets = new HashSet<int>();
 
         for (var i = 0; i < instructions.Length; i++)
@@ -258,8 +245,8 @@ public static class ScriptValidator
                 if ((uint)arg.Value >= (uint)instructions.Length)
                     errors.Add(new ScriptValidationError(
                         ScriptValidationErrorCode.InvalidJumpTarget,
-                        $"'{instructions[i].Code}' at instruction {i} in chunk '{chunkName}' leads to instruction {arg.Value}, but the chunk has {instructions.Length}.",
-                        chunkName, i));
+                        $"'{instructions[i].Code}' at instruction {i} in chunk {chunk} leads to instruction {arg.Value}, but the chunk has {instructions.Length}.",
+                        chunk, i));
             }
         }
 
@@ -271,13 +258,13 @@ public static class ScriptValidator
             if (i == 0 || instructions[i - 1].Code != OpCodes.Cmp)
                 errors.Add(new ScriptValidationError(
                     ScriptValidationErrorCode.MissingComparison,
-                    $"'{instructions[i].Code}' at instruction {i} in chunk '{chunkName}' does not directly follow a 'Cmp'.",
-                    chunkName, i));
+                    $"'{instructions[i].Code}' at instruction {i} in chunk {chunk} does not directly follow a 'Cmp'.",
+                    chunk, i));
             else if (targets.Contains(i))
                 errors.Add(new ScriptValidationError(
                     ScriptValidationErrorCode.MissingComparison,
-                    $"'{instructions[i].Code}' at instruction {i} in chunk '{chunkName}' is the target of a jump, which skips its 'Cmp'.",
-                    chunkName, i));
+                    $"'{instructions[i].Code}' at instruction {i} in chunk {chunk} is the target of a jump, which skips its 'Cmp'.",
+                    chunk, i));
         }
     }
 

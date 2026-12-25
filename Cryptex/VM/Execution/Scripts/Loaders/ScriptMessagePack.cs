@@ -16,16 +16,22 @@ internal static class ScriptMessagePack
 {
     private delegate T ItemReader<out T>(ref MessagePackReader reader);
 
-    internal static byte[] Write(Script script)
+    internal static byte[] Write(Script script, ScriptBuildType buildType)
     {
         var buffer = new ArrayBufferWriter<byte>();
         var writer = new MessagePackWriter(buffer);
 
-        writer.WriteMapHeader(2);
+        var isDebug = buildType is ScriptBuildType.Debug;
+        writer.WriteMapHeader(isDebug ? 3 : 2);
         writer.WriteString("Script"u8);
         WriteScript(ref writer, script);
         writer.WriteString("Constants"u8);
         WriteConstants(ref writer, script.ConstantsBlock);
+        if (isDebug)
+        {
+            writer.WriteString("Debug"u8);
+            WriteDebugData(ref writer, script);
+        }
 
         writer.Flush();
         return buffer.WrittenSpan.ToArray();
@@ -33,11 +39,12 @@ internal static class ScriptMessagePack
 
     /// <returns><c>null</c> when the data holds no script.</returns>
     /// <exception cref="MessagePackSerializationException">The data is damaged.</exception>
-    internal static Script? Read(ReadOnlyMemory<byte> data, VMVersion vmVersion)
+    internal static Script? Read(ReadOnlyMemory<byte> data, ScriptHeader header)
     {
         var reader = new MessagePackReader(data);
-        Script? script = null;
+        (int EntryPoint, ScriptChunk?[] Chunks)? script = null;
         VMValue[] constants = [];
+        var debugData = new DebugData(null, []);
 
         if (!reader.TryReadNil())
         {
@@ -45,18 +52,42 @@ internal static class ScriptMessagePack
             {
                 var key = CodeGenHelpers.ReadStringSpan(ref reader);
                 if (key.SequenceEqual("Script"u8))
-                    script = ReadScript(ref reader, vmVersion);
+                    script = ReadScript(ref reader);
                 else if (key.SequenceEqual("Constants"u8))
                     constants = ReadConstants(ref reader);
+                else if (key.SequenceEqual("Debug"u8))
+                    debugData = ReadDebugData(ref reader);
                 else
                     reader.Skip();
             }
         }
 
         CheckEnd(reader, data);
-        return script is null
-            ? null
-            : new Script(script.ScriptName, script.VMVersion, script.EntryPointName, script.Chunks, constants);
+        if (script is not var (entryPoint, chunks))
+            return null;
+
+        ApplyDebugData(debugData.Chunks, chunks);
+        return new Script(debugData.ScriptName, header.VMVersion, entryPoint, chunks!, constants)
+        {
+            BuildType = header.BuildType
+        };
+    }
+
+    private static void ApplyDebugData(NamedChunk[] named, ScriptChunk?[] chunks)
+    {
+        var done = new HashSet<int>();
+        foreach (var (index, name, data) in named)
+        {
+            if ((uint)index >= (uint)chunks.Length)
+                throw Damaged($"There are names for chunk {index}, which does not exist.");
+            if (!done.Add(index))
+                throw Damaged($"There are names for chunk {index} twice.");
+            if (chunks[index] is not { } chunk)
+                continue;
+
+            chunk.ChunkName = name;
+            chunk.DebugData = data;
+        }
     }
 
     private static void CheckEnd(in MessagePackReader reader, ReadOnlyMemory<byte> data)
@@ -67,22 +98,73 @@ internal static class ScriptMessagePack
 
     private static void WriteScript(ref MessagePackWriter writer, Script script)
     {
-        writer.WriteMapHeader(3);
-        writer.WriteString("ScriptName"u8);
-        writer.Write(script.ScriptName);
-        writer.WriteString("EntryPointName"u8);
-        writer.Write(script.EntryPointName);
+        writer.WriteMapHeader(2);
+        writer.WriteString("EntryPoint"u8);
+        writer.Write(script.EntryPoint);
         writer.WriteString("Chunks"u8);
         writer.WriteArrayHeader(script.Chunks.Length);
         foreach (var chunk in script.Chunks)
         {
-            writer.WriteMapHeader(2);
+            writer.WriteMapHeader(1);
             writer.WriteString("Instructions"u8);
             writer.WriteArrayHeader(chunk.Instructions.Length);
             foreach (var instruction in chunk.Instructions)
                 WriteInstruction(ref writer, instruction);
-            writer.WriteString("ChunkName"u8);
+        }
+    }
+
+    // Everything that running a script does not need. Release files do not contain it.
+    private static void WriteDebugData(ref MessagePackWriter writer, Script script)
+    {
+        writer.WriteMapHeader(2);
+        writer.WriteString("ScriptName"u8);
+        writer.Write(script.ScriptName);
+        writer.WriteString("Chunks"u8);
+        writer.WriteArrayHeader(script.Chunks.Count(HasDebugData));
+        for (var i = 0; i < script.Chunks.Length; i++)
+        {
+            var chunk = script.Chunks[i];
+            if (!HasDebugData(chunk))
+                continue;
+
+            var data = chunk.DebugData ?? new ChunkDebugData();
+            writer.WriteMapHeader(5);
+            writer.WriteString("Index"u8);
+            writer.Write(i);
+            writer.WriteString("Name"u8);
             writer.Write(chunk.ChunkName);
+            writer.WriteString("Positions"u8);
+            writer.WriteArrayHeader(data.Positions.Count);
+            foreach (var position in data.Positions)
+            {
+                writer.WriteMapHeader(3);
+                writer.WriteString("Instruction"u8);
+                writer.Write(position.Instruction);
+                writer.WriteString("Line"u8);
+                writer.Write(position.Line);
+                writer.WriteString("Column"u8);
+                writer.Write(position.Column);
+            }
+
+            writer.WriteString("Labels"u8);
+            WriteNames(ref writer, data.Labels);
+            writer.WriteString("Variables"u8);
+            WriteNames(ref writer, data.Variables);
+        }
+    }
+
+    private static bool HasDebugData(ScriptChunk chunk) => chunk.ChunkName is not null || chunk.DebugData is not null;
+
+    private static void WriteNames(ref MessagePackWriter writer, IReadOnlyList<DebugName> names)
+    {
+        writer.WriteArrayHeader(names.Count);
+        foreach (var (number, name) in names)
+        {
+            writer.WriteMapHeader(2);
+            writer.WriteString("Number"u8);
+            writer.Write(number);
+            writer.WriteString("Name"u8);
+            writer.Write(name);
         }
     }
 
@@ -117,30 +199,26 @@ internal static class ScriptMessagePack
         }
     }
 
-    private static Script? ReadScript(ref MessagePackReader reader, VMVersion vmVersion)
+    private static (int EntryPoint, ScriptChunk?[] Chunks)? ReadScript(ref MessagePackReader reader)
     {
         if (reader.TryReadNil())
             return null;
 
-        string? name = null;
-        string? entryPoint = null;
+        int? entryPoint = null;
         ScriptChunk?[]? chunks = null;
         for (var left = reader.ReadMapHeader(); left > 0; left--)
         {
             var key = CodeGenHelpers.ReadStringSpan(ref reader);
-            if (key.SequenceEqual("ScriptName"u8))
-                name = reader.ReadString();
-            else if (key.SequenceEqual("EntryPointName"u8))
-                entryPoint = reader.ReadString();
+            if (key.SequenceEqual("EntryPoint"u8))
+                entryPoint = reader.ReadInt32();
             else if (key.SequenceEqual("Chunks"u8))
                 chunks = ReadArray(ref reader, ReadChunk);
             else
                 reader.Skip();
         }
 
-        return chunks is null
-            ? throw Damaged("The script has no list of chunks.")
-            : new Script(name!, vmVersion, entryPoint!, chunks!, []);
+        return (entryPoint ?? throw Damaged("The script has no entry point."),
+            chunks ?? throw Damaged("The script has no list of chunks."));
     }
 
     private static ScriptChunk? ReadChunk(ref MessagePackReader reader)
@@ -148,22 +226,98 @@ internal static class ScriptMessagePack
         if (reader.TryReadNil())
             return null;
 
-        string? name = null;
         ScriptInstruction[]? instructions = null;
         for (var left = reader.ReadMapHeader(); left > 0; left--)
         {
             var key = CodeGenHelpers.ReadStringSpan(ref reader);
             if (key.SequenceEqual("Instructions"u8))
                 instructions = ReadArray(ref reader, ReadInstruction);
-            else if (key.SequenceEqual("ChunkName"u8))
+            else
+                reader.Skip();
+        }
+
+        return new ScriptChunk(null, instructions ?? throw Damaged("A chunk has no list of instructions."));
+    }
+
+    private static DebugData ReadDebugData(ref MessagePackReader reader)
+    {
+        string? scriptName = null;
+        NamedChunk[]? chunks = null;
+        for (var left = reader.ReadMapHeader(); left > 0; left--)
+        {
+            var key = CodeGenHelpers.ReadStringSpan(ref reader);
+            if (key.SequenceEqual("ScriptName"u8))
+                scriptName = reader.ReadString();
+            else if (key.SequenceEqual("Chunks"u8))
+                chunks = ReadArray(ref reader, ReadNamedChunk);
+            else
+                reader.Skip();
+        }
+
+        return new DebugData(scriptName, chunks ?? []);
+    }
+
+    private static NamedChunk ReadNamedChunk(ref MessagePackReader reader)
+    {
+        int? index = null;
+        string? name = null;
+        var data = new ChunkDebugData();
+        for (var left = reader.ReadMapHeader(); left > 0; left--)
+        {
+            var key = CodeGenHelpers.ReadStringSpan(ref reader);
+            if (key.SequenceEqual("Index"u8))
+                index = reader.ReadInt32();
+            else if (key.SequenceEqual("Name"u8))
+                name = reader.ReadString();
+            else if (key.SequenceEqual("Positions"u8))
+                data = data with { Positions = ReadArray(ref reader, ReadPosition) ?? [] };
+            else if (key.SequenceEqual("Labels"u8))
+                data = data with { Labels = ReadArray(ref reader, ReadName) ?? [] };
+            else if (key.SequenceEqual("Variables"u8))
+                data = data with { Variables = ReadArray(ref reader, ReadName) ?? [] };
+            else
+                reader.Skip();
+        }
+
+        return new NamedChunk(index ?? throw Damaged("The names of a chunk have no index."), name,
+            data.Positions.Count + data.Labels.Count + data.Variables.Count == 0 ? null : data);
+    }
+
+    private static SourcePosition ReadPosition(ref MessagePackReader reader)
+    {
+        int instruction = 0, line = 0, column = 0;
+        for (var left = reader.ReadMapHeader(); left > 0; left--)
+        {
+            var key = CodeGenHelpers.ReadStringSpan(ref reader);
+            if (key.SequenceEqual("Instruction"u8))
+                instruction = reader.ReadInt32();
+            else if (key.SequenceEqual("Line"u8))
+                line = reader.ReadInt32();
+            else if (key.SequenceEqual("Column"u8))
+                column = reader.ReadInt32();
+            else
+                reader.Skip();
+        }
+
+        return new SourcePosition(instruction, line, column);
+    }
+
+    private static DebugName ReadName(ref MessagePackReader reader)
+    {
+        var number = 0;
+        string? name = null;
+        for (var left = reader.ReadMapHeader(); left > 0; left--)
+        {
+            var key = CodeGenHelpers.ReadStringSpan(ref reader);
+            if (key.SequenceEqual("Number"u8))
+                number = reader.ReadInt32();
+            else if (key.SequenceEqual("Name"u8))
                 name = reader.ReadString();
             else
                 reader.Skip();
         }
 
-        return instructions is null
-            ? throw Damaged($"The chunk '{name}' has no list of instructions.")
-            : new ScriptChunk(name!, instructions);
+        return new DebugName(number, name ?? throw Damaged("A label or variable has no name."));
     }
 
     private static ScriptInstruction ReadInstruction(ref MessagePackReader reader)
@@ -261,4 +415,8 @@ internal static class ScriptMessagePack
     }
 
     private static MessagePackSerializationException Damaged(string message) => new(message);
+
+    private readonly record struct DebugData(string? ScriptName, NamedChunk[] Chunks);
+
+    private readonly record struct NamedChunk(int Index, string? Name, ChunkDebugData? Data);
 }

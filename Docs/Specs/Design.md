@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.13 (draft for review) |
+| Version | 0.14 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -336,10 +336,12 @@ classDiagram
     class Script {
         ScriptName
         VMVersion
-        EntryPointName
+        EntryPoint
+        BuildType
     }
     class ScriptChunk {
         ChunkName
+        DebugData
     }
     class ScriptInstruction {
         Code
@@ -367,16 +369,20 @@ The header holds the format version, the VM version (major and minor), the build
 
 Every opcode has an explicit number. Within a major version, new opcodes are only added at the end. [Built]
 
-### 8.2 Debug and release builds [Planned]
+### 8.2 Debug and release builds [Built]
 
 | | Debug | Release |
 |---|---|---|
 | Names and source positions | Included | Left out |
-| CLI inspection | Allowed | Refused |
-| CLI modification | Allowed | Refused |
+| CLI inspection [Planned] | Allowed | Refused |
+| CLI modification [Planned] | Allowed | Refused |
 | Signature | Optional | Required |
 
-A build flag alone cannot prevent tampering, because other tools can edit the bytes and flip the flag. So release files are signed with a private key, and the host verifies them with the public key. A changed file then fails to load. Signing does not hide the contents. [Planned] The algorithm is [Proposed]: ECDSA, which is built into .NET.
+A build flag alone cannot prevent tampering, because other tools can edit the bytes and flip the flag. So release files are signed with a private key, and the host verifies them with the public key. A changed file then fails to load. Signing does not hide the contents. The algorithm is ECDSA with P-256 and SHA-256, which is built into .NET.
+
+A host can give several public keys, so that a key can be replaced. The loader refuses debug files unless the host allows them. Otherwise a changed release file could pass as an unsigned debug file.
+
+Chunks are found by their index in both builds. Only debug files contain a table with the names of the chunks, their labels and variables, and source positions.
 
 ## 9. Validation, runtime checks, errors and versioning
 
@@ -497,7 +503,7 @@ flowchart TD
 | No raw memory access | [Built]: scripts only name slots |
 | Byte limit on memory | [Planned] |
 | Input checks in every instruction | [Planned], partly built |
-| Release files cannot be altered unnoticed | [Planned]: signatures |
+| Release files cannot be altered unnoticed | [Built]: signatures |
 | Instruction budget and cancellation | [Proposed] |
 | Cap on `nop` sleep and on call depth | [Proposed] |
 | No exception escapes the executor | [Proposed]; division by zero is already handled |
@@ -642,7 +648,6 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | Change | Today on `master` |
 |---|---|
 | Update `Constants Block.md` | Still describes hex constants and string arguments |
-| Debug and release builds, signed releases | No build type or signature |
 
 ## Appendix C: Change history
 
@@ -661,3 +666,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.11 | 2026-12-25 | JSON format removed. The binary format is read and written without MessagePack formatters, because they cause AOT warnings. CI checks AOT builds |
 | 0.12 | 2026-12-25 | File header decided: format version, VM version, build type and signature length. Older files are refused. Opcodes have explicit numbers |
 | 0.13 | 2026-12-25 | `major.minor` versions replace compatibility mode. A VM always uses the latest behaviour of an instruction |
+| 0.14 | 2026-12-25 | Debug and release builds. ECDSA P-256 with several keys, debug files refused by default, chunks found by index |

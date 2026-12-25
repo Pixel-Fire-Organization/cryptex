@@ -1,4 +1,5 @@
 using Cryptex.Exceptions;
+using Cryptex.VM.Execution.Scripts.Loaders;
 
 namespace Cryptex.VM.Execution.Scripts;
 
@@ -24,34 +25,52 @@ public sealed class Script
     {
     }
 
-    public Script(string scriptName, VMVersion vmVersion, string entryPointName, ScriptChunk[] chunks, VMValue[] constants)
+    /// <param name="entryPointName">The chunk where the script starts. The validator reports a name that no chunk has.</param>
+    public Script(string? scriptName, VMVersion vmVersion, string entryPointName, ScriptChunk[] chunks, VMValue[] constants)
+        : this(scriptName, vmVersion, FindChunk(chunks, entryPointName), chunks, constants)
+    {
+    }
+
+    public Script(string? scriptName, VMVersion vmVersion, int entryPoint, ScriptChunk[] chunks, VMValue[] constants)
     {
         ScriptName = scriptName;
-        EntryPointName = entryPointName;
+        EntryPoint = entryPoint;
         VMVersion = vmVersion;
-
-        Chunks = new ScriptChunk[chunks.Length];
-        for (var i = 0; i < chunks.Length; i++)
-            Chunks[i] = chunks[i];
-        
+        Chunks = [.. chunks];
         ConstantsBlock = new ConstantsBlock(constants);
     }
 
     public VMVersion VMVersion { get; set; }
-    public string ScriptName { get; set; }
-    public string EntryPointName { get; set; }
+
+    /// <summary>The kind of file that the script was loaded from. A script made in memory is a debug script.</summary>
+    public ScriptBuildType BuildType { get; internal init; }
+
+    /// <summary><c>null</c> in a script from a release file.</summary>
+    public string? ScriptName { get; set; }
+
+    /// <summary>The index of the chunk where the script starts, or -1 if there is none.</summary>
+    public int EntryPoint { get; set; }
+
     public ScriptChunk[] Chunks { get; set; }
 
     internal ConstantsBlock ConstantsBlock { get; }
 
-    internal ScriptChunk? GetChunk(string chunkName) => Chunks.FirstOrDefault(chunk => chunk.ChunkName == chunkName);
+    /// <returns>
+    ///     The index of the chunk with that name, or -1. Always -1 in a script from a release file, which has no names.
+    /// </returns>
+    public int FindChunk(string chunkName) => FindChunk(Chunks, chunkName);
 
-    internal void Execute(Executor vm, string chunkName)
+    // A chunk may be null in a damaged file. The validator reports it.
+    private static int FindChunk(ScriptChunk?[] chunks, string? chunkName)
+        => chunkName is null ? -1 : Array.FindIndex(chunks, chunk => chunk?.ChunkName == chunkName);
+
+    internal bool HasChunk(int index) => (uint)index < (uint)Chunks.Length;
+
+    internal void Execute(Executor vm, int chunk)
     {
-        var chunk = GetChunk(chunkName);
-        if (chunk is not null)
-            chunk.Execute(vm);
-        else
+        if (!HasChunk(chunk))
             throw new VMRuntimeException(ErrorCodes.VM2000_NoChunkFoundToExecute);
+
+        Chunks[chunk].Execute(vm);
     }
 }
