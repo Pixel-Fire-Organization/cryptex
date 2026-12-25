@@ -2,6 +2,7 @@
 
 namespace Cryptex.Test.InstructionsTests;
 
+[Collection(ErrorOutput.NAME)]
 public sealed class PrintInstructionTest
 {
     [Fact]

@@ -64,8 +64,6 @@ An [opcode](../OpCodes/OpCodes.md) and its operands. `new ScriptInstruction()` g
 
 `Value` is a 32-bit integer. The numbers are stored in script files, so they must not change.
 
-A comment in `InstructionArgumentType` says that a label is an index into a "Jump Block". No such block exists; the value is the instruction index itself.
-
 ## Changing a script
 
 The setters of `Script`, `ScriptChunk` and `ScriptInstruction` are public. Do not use them on a script that is running. Use the [composer](Composer.md) to make a changed copy, and validate the result.

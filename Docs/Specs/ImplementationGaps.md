@@ -2,7 +2,7 @@
 
 Where the code at `d52e7f4` differs from the design, or has a problem the design does not mention. Found while these specs were written, by reading the code and running small scripts against it.
 
-[Design](Design.md) lists known defects (appendix A) and the large planned changes (appendix B). They are not repeated here. The entries below are **G1 to G17**.
+[Design](Design.md) lists known defects (appendix A) and the large planned changes (appendix B). They are not repeated here. The entries below are **G1 to G16**; fixed ones are removed, and the numbers are not reused.
 
 When an entry is fixed, delete it here and remove the note from the page that links to it.
 
@@ -16,7 +16,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G9 | Public methods throw an internal exception type | Hosts cannot catch it by type |
 | G14 | The hook types do not fit the design | To be replaced |
 | G16 | Release files cannot be used | Wrong name, no exports |
-| G17 | Leftovers of removed features | Misleading for contributors |
 
 ## Running
 
@@ -47,11 +46,3 @@ The code of a runtime error or `crash` appears only in the text given to `Printi
 ### G16: release files
 
 The publish workflow names the native libraries `MyLibrary-<platform>`. They export no functions.
-
-### G17: leftovers
-
-- `ErrorCodes` 2001, 2004, 2005, 2009, 2010 and 2013 are never raised. 2010 is about hex constants, which no longer exist.
-- `InvalidDataType` and `RequiredMessageNotFoundException` are never thrown.
-- `CompareFlag` has three values that are never set.
-- Comments in `InstructionArgumentType` mention a "Jump Block" that does not exist.
-- `.github/copilot-instructions.md` and the skill `create-new-instruction` still name the old folder `Cryptex/Docs` and removed types such as `ScriptFileLoader`, `LoadImm` and `BeginExecution`.

@@ -16,6 +16,8 @@ Follow this guide when creating or modifying GitHub Actions workflows and compos
 |------|---------|---------|
 | `dotnet-build.yml` | `push` | Build (`Release`) and run xUnit tests |
 | `inspect-code.yml` | `push` | ReSharper InspectCode → SARIF → GitHub Security tab |
+| `aot.yml` | `push` | Publish `Cryptex.AotTest` with Native AOT on four platforms and run it |
+| `stress-and-benchmark.yml` | `push` | Stress tests and benchmarks |
 | `publish-cryptex-lib.yml` | `workflow_dispatch` | AOT-publish cross-platform binaries; create GitHub Release |
 
 ## Shared Composite Action

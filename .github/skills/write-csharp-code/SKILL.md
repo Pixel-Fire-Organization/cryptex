@@ -22,11 +22,11 @@ Follow these conventions precisely when writing or modifying C# code in this rep
 
 | Symbol                   | Convention                   | Example                                              |
 |--------------------------|------------------------------|------------------------------------------------------|
-| Private instance field   | `m_camelCase`                | `m_script`, `m_memory`, `m_VMExited`                 |
+| Private instance field   | `m_camelCase`                | `m_script`, `m_memory`, `m_vmExited`                 |
 | Private static field     | `s_camelCase`                | `s_instance`                                         |
-| Internal/public constant | `UPPER_SNAKE_CASE`           | `MAX_FUNCTION_ARGS`                                  |
+| Internal/public constant | `UPPER_SNAKE_CASE`           | `DEFAULT_HIGHEST_SLOT`                               |
 | Public property          | `PascalCase`                 | `ExitCode`, `DumpMemory()`                           |
-| Public method            | `PascalCase`                 | `BeginExecution()`, `GetValueInMemory()`             |
+| Public method            | `PascalCase`                 | `ExecuteScript()`, `GetValueInMemory()`              |
 | Private method           | `PascalCase`                 | `ParseArguments()`                                   |
 | Type parameter           | `T` or `T<Descriptor>`       | `TValue`                                             |
 | Namespace                | `Cryptex.<Layer>.<Sublayer>` | `Cryptex.VM.Execution.Instructions.MathInstructions` |
@@ -55,10 +55,9 @@ Follow these conventions precisely when writing or modifying C# code in this rep
 
 ## Serialization (MessagePack)
 
-- Script model classes (`Script`, `ScriptChunk`, `ScriptInstruction`, `ScriptInstructionArgument`) are serialized with **MessagePack**.
-- Annotate serializable classes with `[MessagePackObject(keyAsPropertyName: true)]`.
-- Properties that must not be serialized carry `[IgnoreMember]`.
-- Do not add new serialization attributes unless a type is part of the binary script format.
+- `ScriptMessagePack` reads and writes each field of a script with `MessagePackReader` and `MessagePackWriter`.
+- Do not use `MessagePackSerializer`, its attributes or generated formatters. They cause AOT warnings in every app that uses Cryptex.
+- A change to the written bytes breaks existing files. `BinaryScriptSerializerTest` holds a saved file to detect this.
 
 ## SOLID Design Principles
 
@@ -69,7 +68,7 @@ Every C# class in this repository must follow SOLID:
 | **Single Responsibility** | Each class has exactly one reason to change. Instruction classes encapsulate exactly one opcode's behaviour.              |
 | **Open/Closed**           | Add new behaviour via new classes; never modify an existing instruction class to handle an unrelated opcode.              |
 | **Liskov Substitution**   | Every `IInstruction` implementation must be fully substitutable — the executor never down-casts or type-checks instances. |
-| **Interface Segregation** | `IInstruction` is intentionally minimal (`OpCode` + `Execute`). Do not add methods that only some instructions need.      |
+| **Interface Segregation** | `IInstruction` is intentionally minimal. Do not add methods that only some instructions need.      |
 | **Dependency Inversion**  | Instructions depend on `Executor` (the abstraction); never reach into concrete internal state directly.                   |
 
 ## AOT Compatibility
@@ -108,7 +107,7 @@ Instructions are on the VM hot path — called for every opcode executed. Keep `
 After any C# change, run the following as the **final verification step**:
 
 ```bash
-dotnet build --configuration Release -p:TreatWarningsAsErrors=true
+dotnet build Cryptex --configuration Release -p:TreatWarningsAsErrors=true
 ```
 
 This surfaces AOT-incompatible API usage, nullable reference type warnings, and trim-unsafe calls. **Do not consider a C# change complete until this command passes with zero warnings.**

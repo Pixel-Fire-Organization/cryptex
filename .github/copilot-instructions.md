@@ -2,60 +2,67 @@
 
 ## Project Overview
 
-Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written in C#. The solution consists of four projects:
+Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written in C#. The main projects are:
 
 - **Cryptex** — Core class library implementing the VM execution engine, instruction set, memory model, and data types. Targets `net10.0` with AOT (
   Ahead-of-Time) compilation support.
 - **Cryptex.Test** — xUnit unit test project covering all instructions and VM components.
+- **JavaScriptTranspiler** and **JavaScriptTranspiler.Tests** — compiles a subset of JavaScript into scripts, and its tests.
+- **Cryptex.AotTest** — small program that CI builds with Native AOT and runs.
+- **Cryptex.Benchmarks** — BenchmarkDotNet benchmarks for every instruction.
 - **CryptexTester** — Console application for manually exercising the library.
 
 ## Architecture
 
 ### Core VM (`Cryptex/VM/`)
 
-- **`Execution/`** — `Executor`, `ExecutorMemory`, `OpCodes`, `OpCodesExtensions`
+- **`Execution/`** — `Executor`, `ExecutorLimits`, `ExecutorMemory`, `ConstantsBlock`, `VMValue`
+- **`Execution/OperationCodes/`** — `OpCodes` and `OpCodeInfo`, the table of operand types and implementations
 - **`Execution/Scripts/`** — Script model:
-    - `Script` — top-level container (`[MessagePackObject]`), holds `ScriptChunk[]`, `ScriptName`, `EntryPointName`, `VMVersion`
+    - `Script` — top-level container, holds `ScriptChunk[]`, `ScriptName`, `EntryPointName`, `VMVersion`
     - `ScriptChunk` — named block of `ScriptInstruction[]`
     - `ScriptInstruction` — a single opcode + `ScriptInstructionArgument[]`
     - `ScriptInstructionArgument` — typed argument: `Value` (int) + `InstructionArgumentType` (`Empty`, `Constant`, `MemoryAddress`, `Label`)
-    - `Loaders/ScriptFileLoader` — deserializes binary MessagePack `.script` files
-- **`Execution/Instructions/`** — All instructions implement `IInstruction` (`OpCode` property + `Execute(ScriptInstruction, Executor)` method),
+    - `Loaders/ScriptLoader` — loads, validates and saves binary script files
+    - `Validation/ScriptValidator` — finds all problems of a script before it runs
+- **`Execution/Instructions/`** — All instructions implement `IInstruction` (`OpCode`, `ScriptVersion` and `Execute(ScriptInstruction, Executor)`),
   grouped by category:
     - `MathInstructions/` — `Add`, `Sub`, `Mul`, `Div`, `Inc`, `Dec` (and float variants `AddF`, `SubF`, etc.; and immediate variants `AddImm`,
       `SubImm`, `MulImm`, `DivImm`, `Mod`, `ModImm`)
-    - `BitwiseInstructions/` — `And`, `Or`, `Xor`, `Not`, `Shl`, `Shr`
-    - `MemoryInstructions/` — `Load`, `LoadImm`, `Free`, `Reg`, `UnReg`
+    - `BitwiseInstructions/` — `And`, `Or`, `Xor`, `Not`, `Shl`, `Shr`, `ShlMem`, `ShrMem`
+    - `MemoryInstructions/` — `Load`, `Free`
     - `VMControlInstructions/` — `Nop`, `Exit`, `Crash`, `Term`, `GetError`
-    - `FunctionInstructions/` — `Arg`, `Exec`, `Call`, `Ret`, `Res`
+    - `IntegratedFunctionInstructions/` — `Print`, `Read`, `ReadLine`, `Random`, `RandomF`
     - `LogicInstructions/` — `Cmp`, `Jmp`, `Jeq`, `Jnq`, `Jls`, `Jgr`, `Jge`, `Jle`
-- **`ExternalExecutor/`** — Delegate-based external function integration
+- **`Composition/`** — `ScriptComposer` and `ScriptChunkComposer`, which build scripts in code
+- **`ExternalExecutor/`** — first draft of hooks, not used by the executor
 - **Argument notation** (used in opcode docs and assembly):
     - `X, Y, Z` — constants fetched from the **Constants Block** (integer index into the script's constant table)
     - `$A, $B, $C` — memory address arguments (`InstructionArgumentType.MemoryAddress`)
-    - `L` — label fetched from the **Jump Block** (`InstructionArgumentType.Label`)
+    - `L` — index of an instruction in the same chunk (`InstructionArgumentType.Label`)
 - **VM Flags** — two runtime flags managed by the executor:
-    - `Compare` — set by `cmp`; read and cleared by jump instructions; values: `None`, `Equals`, `NotEquals`, `Greater`, `Less`, `GreaterEquals`,
-      `LessEquals`
-    - `Error` — set by any instruction on data error; cleared/transferred to memory by `geterror`
+    - `Compare` — set by `cmp`; read and cleared by jump instructions; values: `None`, `Equals`, `Greater`, `Less`
+    - `Error` — set by a recoverable error; cleared/transferred to memory by `geterror`
 
 ### Serialization
 
-- Scripts are serialized/deserialized using **MessagePack** (`MessagePack` NuGet package v3.1.4).
-- All script model classes carry `[MessagePackObject(keyAsPropertyName: true)]` attributes.
-- Use `ScriptFileLoader.LoadScript(byte[])` or `ScriptFileLoader.LoadScript(string path)` to load scripts.
+- Script files are binary: a `CRXB` header, then **MessagePack** data. See `Docs/Specs/BinaryFormat.md`.
+- `ScriptMessagePack` reads and writes each field with `MessagePackReader` and `MessagePackWriter`. Do not use `MessagePackSerializer` or its
+  attributes, because they cause AOT warnings.
+- Use `ScriptLoader.LoadAndValidate(...)` to load scripts and `ScriptLoader.Save(...)` to save them.
 
 ### Documentation
 
-- `Cryptex/Docs/` — per-opcode Markdown reference pages, organized by category (VM, Math, Memory, Bitwise, Logic, Function, String, Array).
-- `Cryptex/Docs/OpCodes/OpCodes.md` — master opcode table with implementation status and VM version.
-- `Cryptex/Docs/VM/VM Flags.md` — flag lifecycle documentation.
-- `Cryptex/Docs/ErrorCodes.md` — all VM error codes and their messages.
+- `Docs/Specs/` — how Cryptex works and why. `Design.md` holds the core ideas, `ImplementationGaps.md` what the code does differently.
+- `Docs/OpCodes/` — per-opcode Markdown reference pages, organized by category (VM, Math, Memory, Bitwise, Logic, Function, String, Array).
+- `Docs/OpCodes/OpCodes.md` — master opcode table with implementation status and VM version.
+- `Docs/VM/VM Flags.md` — flag lifecycle documentation.
+- `Docs/ErrorCodes.md` — all VM error codes and their messages.
 
 ### Error Handling
 
 - `ErrorCodes.cs` — VM error code enumeration (e.g., `VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction`)
-- `Exceptions/` — Custom exceptions: `VMRuntimeException`, `InvalidDataType`, `TerminateInstructionFoundException`, `RequiredMessageNotFoundException`
+- `Exceptions/` — Custom exceptions: `VMRuntimeException`, `TerminateInstructionFoundException`
 
 ## Technology Stack
 
@@ -65,7 +72,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 | SDK            | .NET 10.0 SDK (build/CI)                                            |
 | Test Framework | xUnit 2.9.3                                                         |
 | Test Coverage  | coverlet.collector                                                  |
-| Serialization  | MessagePack v3.1.4 (binary script format)                           |
+| Serialization  | MessagePack v3.1.9, reader and writer only (binary script format) |
 | Code Quality   | JetBrains ReSharper InspectCode, `.editorconfig`                    |
 | CI/CD          | GitHub Actions                                                      |
 | Compilation    | Native AOT (cross-platform: win-x64, linux-x64, osx-arm64, osx-x64) |
@@ -77,7 +84,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 - **Unsafe code** is allowed in the `Cryptex` core library.
 - Member naming follows the pattern:
     - Private fields: `m_camelCase` (e.g., `m_script`, `m_memory`)
-    - Private constants / `internal const`: `UPPER_SNAKE_CASE` (e.g., `MAX_FUNCTION_ARGS`)
+    - Private constants / `internal const`: `UPPER_SNAKE_CASE` (e.g., `DEFAULT_HIGHEST_SLOT`)
     - Public properties and methods: `PascalCase`
 - Classes and their members are `sealed` where possible.
 - Instruction classes follow a consistent single-responsibility pattern — one class per opcode variant.
@@ -94,7 +101,7 @@ All C# code in `Cryptex` must follow SOLID principles:
 - **Open/Closed** — add new behaviour by adding new classes; do not modify existing instruction implementations to support unrelated operations.
 - **Liskov Substitution** — every `IInstruction` implementation must be substitutable for any other; the executor must not down-cast or type-check
   instances.
-- **Interface Segregation** — `IInstruction` is intentionally minimal (`OpCode` + `Execute`). Do not bloat it.
+- **Interface Segregation** — `IInstruction` is intentionally minimal. Do not bloat it.
 - **Dependency Inversion** — instructions depend on `Executor` (abstraction), not on concrete memory dictionaries or internal VM state directly.
 
 ### AOT Compatibility
@@ -136,6 +143,8 @@ Instructions execute on every VM tick and lie in the hot path. Follow these rule
 |---------------------------------------------|---------------------|------------------------------------------------------|
 | `.github/workflows/dotnet-build.yml`        | Push                | Restore, build (`Release`), and test                 |
 | `.github/workflows/inspect-code.yml`        | Push                | Run ReSharper InspectCode; upload SARIF              |
+| `.github/workflows/aot.yml`                 | Push                | Publish `Cryptex.AotTest` with Native AOT and run it |
+| `.github/workflows/stress-and-benchmark.yml` | Push               | Stress tests and benchmarks                          |
 | `.github/workflows/publish-cryptex-lib.yml` | `workflow_dispatch` | AOT-publish for all platforms; create GitHub Release |
 
 - All workflows run inside `mcr.microsoft.com/dotnet/sdk:10.0` container (or `actions/setup-dotnet@v4` for AOT matrix).
@@ -147,9 +156,9 @@ Instructions execute on every VM tick and lie in the hot path. Follow these rule
 - Every instruction (opcode) has a dedicated test class in `Cryptex.Test/InstructionsTests/`.
 - Test class naming: `<Instruction>InstructionTest` (e.g., `AddInstructionTest`).
 - Tests construct `ScriptInstruction[]` (with `ScriptInstructionArgument[]`), build a `ScriptChunk` and `Script`, create an `Executor`, call
-  `BeginExecution()`, and assert on memory slot values via `GetValueInMemory(int)`.
+  `ExecuteScript()`, and assert on memory slot values via `GetValueInMemory(int)`.
 - Each instruction is tested for: correct values, wrong argument types, too few arguments, too many arguments, and no arguments.
-- Use `Assert.True`/`Assert.False` for `BeginExecution()` return value; use `Assert.Equal` for memory slot content (always strings).
+- Use `Assert.True`/`Assert.False` for the `ExecuteScript()` return value; use `Assert.Equal` with a `VMValue` for memory slot content.
 - No mocking frameworks are used — tests exercise the real VM.
 
 ## Key Build Commands
@@ -165,7 +174,7 @@ dotnet build --configuration Release
 dotnet test --configuration Release
 
 # Final verification — build with TreatWarningsAsErrors to surface AOT and nullable warnings
-dotnet build --configuration Release -p:TreatWarningsAsErrors=true
+dotnet build Cryptex --configuration Release -p:TreatWarningsAsErrors=true
 
 # AOT publish for a specific platform (example: linux-x64)
 dotnet publish Cryptex/Cryptex.csproj -c Release -r linux-x64 -p:PublishAOT=true -p:TreatWarningsAsErrors=true
