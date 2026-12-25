@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | Not assigned. The instruction is not in the code yet. |
+| Status | [Built], since VM version 1 |
+| Opcode | 70 (`0x46`) |
 | Category | [Math](../OpCodes.md) |
 
 ## Signature
@@ -19,7 +19,8 @@ Raises the integer in `$A` to the power in `$B`. Stores the result in `$A`.
 ### Remarks
 
 - `$A = [$A] ^ [$B]` (power, not XOR)
-- Results grow very fast, so the size limit must be checked before the calculation.
+- `0 ^ 0` is 1.
+- With the base 0, 1 or -1 every exponent works. For other bases the size limit ends it soon.
 
 ## Operands
 
@@ -30,12 +31,16 @@ Raises the integer in `$A` to the power in `$B`. Stores the result in `$A`.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- Slots are in range
-- Both are integers
-- The exponent is not negative
-- Result size
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 2 operands | `VM2002` | Built |
+| Both operands are MemoryAddress | `VM2003` | Built |
+| Both slots hold integers | `VM2011` | Built |
+| The exponent is not negative | `VM2012` | Built |
+| The result is within the size limit. Checked before the calculation, as far as that is possible. | `VM2017` | Built |
 
 ## Example
 

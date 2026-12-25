@@ -43,12 +43,13 @@ An instruction sets the flag when it meets an error that the script can deal wit
 | [`read`](../OpCodes/IntegratedFunctions/Read.md) and [`readline`](../OpCodes/IntegratedFunctions/ReadLine.md) without input | 2037 | [Built] |
 | [`strnum`](../OpCodes/String/StrNum.md) with text that is not a number | 2032 | [Built] |
 | [`strchar`](../OpCodes/String/StrChar.md) and [`strsub`](../OpCodes/String/StrSub.md) outside the string | 2031 | [Built] |
+| [`itof`](../OpCodes/Math/IToF.md) with an integer outside the range of a float | 2040 | [Built] |
 
 All other errors stop the script and never reach the flag. See [Errors](../Specs/Errors.md).
 
 ### Clear condition
 
-[`geterror`](../OpCodes/VM/GetError.md) stores the code in a slot and clears the flag. Nothing else clears it. [`jerr`](../OpCodes/Logic/Jump/JErr.md) will jump on it [Planned].
+[`geterror`](../OpCodes/VM/GetError.md) stores the code in a slot and clears the flag. Nothing else clears it. [`jerr`](../OpCodes/Logic/Jump/JErr.md) jumps if it is set.
 
 If a second error happens before `geterror`, its code replaces the first.
 

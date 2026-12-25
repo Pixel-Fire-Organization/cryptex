@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | Not assigned. The instruction is not in the code yet. |
+| Status | [Built], since VM version 1 |
+| Opcode | 68 (`0x44`) |
 | Category | [Math](../OpCodes.md) |
 
 ## Signature
@@ -18,7 +18,8 @@ Converts the integer in `$A` to a float.
 
 ### Remarks
 
-- Today there is no conversion at all, so an integer and a float can never be used together.
+- Every integer in the range of a float is converted exactly. Nothing is rounded.
+- Outside the range `$A` keeps the integer, and the script can react with [`geterror`](../VM/GetError.md) or [`jerr`](../Logic/Jump/JErr.md).
 
 ## Operands
 
@@ -28,11 +29,19 @@ Converts the integer in `$A` to a float.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script, unless the table says that it sets the `Error` flag. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- Slots are in range
-- `[$A]` is an integer
-- The integer fits in a float (about ±7.9 × 10^28)
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 1 operand | `VM2002` | Built |
+| `$A` is MemoryAddress | `VM2003` | Built |
+| `$A` holds an integer | `VM2011` | Built |
+| The integer is from -79,228,162,514,264,337,593,543,950,335 to the same positive number | `VM2040`, sets the `Error` flag | Built |
+
+## Flags
+
+Sets `Error` when the integer is outside the range of a float.
 
 ## Example
 
@@ -40,10 +49,6 @@ Required by the design. No error codes are assigned yet. The [common checks](../
 load $0, 5
 itof $0          ; 5 as a float
 ```
-
-## Open questions
-
-- An integer with more than 28 digits may not fit exactly. Is it rounded or refused?
 
 ## Related
 

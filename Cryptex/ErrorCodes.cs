@@ -50,6 +50,7 @@ public enum ErrorCodes
     VM2037_NoInputAvailable,
     VM2038_MissingReturn,
     VM2039_HooksNotAttached,
+    VM2040_IntegerOutsideFloatRange,
 }
 
 public static class ErrorCodesExtensions
@@ -62,7 +63,8 @@ public static class ErrorCodesExtensions
         is ErrorCodes.VM2014_InvalidInputProvided
         or ErrorCodes.VM2031_StringPositionOutOfRange
         or ErrorCodes.VM2032_TextIsNotANumber
-        or ErrorCodes.VM2037_NoInputAvailable;
+        or ErrorCodes.VM2037_NoInputAvailable
+        or ErrorCodes.VM2040_IntegerOutsideFloatRange;
 
     public static string ToMessage(this ErrorCodes code)
     {
@@ -152,6 +154,8 @@ public static class ErrorCodesExtensions
                 return "The chunk ended without a return.";
             case ErrorCodes.VM2039_HooksNotAttached:
                 return "The script declares hooks, but none are attached to the executor.";
+            case ErrorCodes.VM2040_IntegerOutsideFloatRange:
+                return "The integer is too large for a float.";
         }
 
         return string.Empty;
