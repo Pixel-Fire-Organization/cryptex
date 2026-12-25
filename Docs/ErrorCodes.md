@@ -10,7 +10,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 |---:|---|---|---|---|
 | 0 | `SYS0000_ErrorCodeNotFound` | Error code is not found! Maybe the error code is not included with the other error messages? Code: | - | Not raised. [`geterror`](OpCodes/VM/GetError.md) stores 0 when no error is pending. |
 | 1000 | `VM1000_NullEmptyStringForExternalFunction` | Tried to invoke an external function, but provided name that is null or empty! | Fatal | Not raised |
-| 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | Fatal | The script has no chunk with the index in `EntryPoint` |
+| 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | Fatal | The script has no chunk with the index in `EntryPoint`, in `ExecuteChunk` or in a `call` |
 | 2001 | `VM2001_WrongOpCodePassedForScriptOpCode` | Script chunk instruction opcode is not equal to vm instruction! | Fatal | Not raised |
 | 2002 | `VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction` | Instruction was supplied with incorrect amount of arguments! | Fatal | Wrong number of operands |
 | 2003 | `VM2003_InvalidArgumentTypeSpecifiedForInstruction` | Instruction was supplied with invalid argument! | Fatal | Wrong operand type, or `crash` with an unknown code |
@@ -37,9 +37,9 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2024 | `VM2024_MemoryLimitExceeded` | The script needs more memory than the host allows. | Fatal | A value or a page of slots does not fit in `ExecutorLimits.MaxMemory`. Arrays and call frames will count too. |
 | 2025 | `VM2025_InstructionBudgetExceeded` | The script ran more instructions than the host allows. | Fatal | A run executes more than `ExecutorLimits.MaxInstructions` |
 | 2026 | `VM2026_ExecutionCancelled` | The host cancelled the script. | Fatal | The host cancels the token that it gave to the run |
-| 2027 | `VM2027_CallDepthExceeded` | Chunks call each other more deeply than the host allows. | Fatal | [Planned], #43: `call` at the deepest allowed level |
-| 2028 | `VM2028_TooManyCallArguments` | A call has more arguments than are allowed. | Fatal | [Planned], #43: `arg` or `call` with too many arguments |
-| 2029 | `VM2029_ReturnWithoutCall` | A chunk that was not called cannot return. | Fatal | [Planned], #43: `ret` without a `call`, if the design makes that an error |
+| 2027 | `VM2027_CallDepthExceeded` | Chunks call each other more deeply than the host allows. | Fatal | A `call` with `ExecutorLimits.MaxCallDepth` open calls |
+| 2028 | `VM2028_TooManyCallArguments` | A call has more arguments than are allowed. | Fatal | An `arg` after `ExecutorLimits.MaxCallArguments` others |
+| 2029 | `VM2029_ReturnWithoutCall` | A chunk that was not called has nobody to give a result to. | Fatal | `res` in the chunk where the run started |
 | 2030 | `VM2030_ArrayIndexOutOfRange` | The index is outside the array. | Fatal | [Planned], #46: `arraccess` or `arrset` with a wrong index |
 | 2031 | `VM2031_StringPositionOutOfRange` | The position is outside the string. | Recoverable | [Planned], #47: `strchar` or `strsub` with a wrong position |
 | 2032 | `VM2032_TextIsNotANumber` | The text is not a number. | Recoverable | [Planned], #47: `strnum` with other text |
@@ -48,6 +48,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2035 | `VM2035_HookFailed` | The hook threw an exception. | Fatal | [Planned], #45: An exception inside a hook |
 | 2036 | `VM2036_WaitLimitExceeded` | The script waits longer than the host allows. | Fatal | A `nop` that would bring all waits of the run above `ExecutorLimits.MaxWaitTime` |
 | 2037 | `VM2037_NoInputAvailable` | There is no more input, or the host did not enable it. | Recoverable | `read` or `readline` at the end of the input, or without a console |
+| 2038 | `VM2038_MissingReturn` | The chunk ended without a return. | Fatal | The last instruction of a chunk is not `ret`. The validator finds this first. |
 
 A **fatal** error stops the script. A **recoverable** one sets the `Error` flag, and the script can ask for it. `ErrorCodesExtensions.IsRecoverable` tells them apart. An instruction cannot report a fatal code through the flag. See [Errors](Specs/Errors.md).
 

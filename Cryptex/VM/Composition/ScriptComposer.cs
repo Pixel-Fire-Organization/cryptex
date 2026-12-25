@@ -1,4 +1,5 @@
 ﻿using Cryptex.VM.Execution;
+using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 
 namespace Cryptex.VM.Composition;
@@ -94,12 +95,14 @@ public sealed class ScriptComposer
         return this;
     }
 
+    /// <summary>Removes a chunk. Calls to it become invalid, and the validator reports them.</summary>
     public ScriptComposer RemoveChunk(string chunkName)
     {
         for (var i = 0; i < m_chunks.Count; i++)
         {
             if (m_chunks[i].ChunkName != chunkName) continue;
             m_chunks.RemoveAt(i);
+            RenumberCalls(i);
             if (i == m_entryPointIndex)
                 m_entryPointIndex = -1;
             else if (i < m_entryPointIndex)
@@ -136,7 +139,43 @@ public sealed class ScriptComposer
         return this;
     }
 
-    public Script Build() => m_entryPoint is null
-        ? new Script(m_name, m_vmVersion, m_entryPointIndex, [.. m_chunks], [.. m_constants])
-        : new Script(m_name, m_vmVersion, m_entryPoint, [.. m_chunks], [.. m_constants]);
+    public Script Build()
+    {
+        ScriptChunk[] chunks = [.. m_chunks.Select(ResolveCalls)];
+        return m_entryPoint is null
+            ? new Script(m_name, m_vmVersion, m_entryPointIndex, chunks, [.. m_constants])
+            : new Script(m_name, m_vmVersion, m_entryPoint, chunks, [.. m_constants]);
+    }
+
+    private ScriptChunk ResolveCalls(ScriptChunk chunk)
+    {
+        if (chunk.CalledNames is not { } names)
+            return chunk;
+
+        return chunk.WithInstructions([.. chunk.Instructions.Select((instruction, i) => names[i] is { } name
+            ? CallTo(instruction, m_chunks.FindIndex(other => other.ChunkName == name))
+            : instruction)]);
+    }
+
+    // Changes copies, because the chunks may belong to a script that was already validated.
+    private void RenumberCalls(int removed)
+    {
+        for (var i = 0; i < m_chunks.Count; i++)
+        {
+            var chunk = m_chunks[i];
+            if (chunk.Instructions.Any(instruction => instruction.Code == OpCodes.Call))
+                m_chunks[i] = chunk.WithInstructions([.. chunk.Instructions.Select(Renumber)], chunk.CalledNames);
+        }
+
+        ScriptInstruction Renumber(ScriptInstruction instruction)
+        {
+            if (instruction.Code != OpCodes.Call || instruction.Args is not [_, { Type: InstructionArgumentType.Label } target])
+                return instruction;
+
+            return CallTo(instruction, target.Value == removed ? -1 : target.Value > removed ? target.Value - 1 : target.Value);
+        }
+    }
+
+    private static ScriptInstruction CallTo(ScriptInstruction call, int chunk)
+        => new(OpCodes.Call, [call.Args[0], new ScriptInstructionArgument(chunk, InstructionArgumentType.Label)]);
 }

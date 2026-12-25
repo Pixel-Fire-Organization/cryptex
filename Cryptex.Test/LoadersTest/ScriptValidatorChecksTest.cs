@@ -23,7 +23,7 @@ public sealed class ScriptValidatorChecksTest
 
     [Theory]
     [InlineData(-1)]
-    [InlineData(2)]
+    [InlineData(3)]
     [InlineData(int.MaxValue)]
     public void JumpOutOfTheChunk_IsReported(int target)
         => AssertError(ScriptValidationErrorCode.InvalidJumpTarget, 1, Errors(One, Load(0), Jump(OpCodes.Jmp, target)));
@@ -90,6 +90,54 @@ public sealed class ScriptValidatorChecksTest
         => AssertError(ScriptValidationErrorCode.InvalidConstantValue, 0,
             Errors(VMValue.FromInteger(new BigInteger(value)), WithConstant(code)));
 
+    [Theory]
+    [InlineData]
+    [InlineData(OpCodes.Ret, OpCodes.Exit)]
+    [InlineData(OpCodes.Jmp)]
+    public void ChunkThatDoesNotEndWithRet_IsReported(params OpCodes[] codes)
+    {
+        var instructions = codes.Select(code => code switch
+        {
+            OpCodes.Exit => WithConstant(code),
+            OpCodes.Jmp => Jump(code, 0),
+            _ => new ScriptInstruction(code)
+        }).ToArray();
+        var script = new Script("end", [Args.Chunk("main", []), new ScriptChunk("open", instructions)], [One]);
+
+        var error = Assert.Single(ScriptValidator.Validate(script).Errors);
+        Assert.Equal((ScriptValidationErrorCode.MissingReturn, "open", codes.Length - 1),
+            (error.Code, error.ChunkName, error.InstructionIndex));
+    }
+
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    [InlineData(int.MaxValue, false)]
+    public void Call_NeedsAnExistingChunk(int chunk, bool valid)
+    {
+        var call = new ScriptInstruction(OpCodes.Call, [Args.Mem(0), Args.Label(chunk)]);
+        var errors = ScriptValidator.Validate(new Script("call", [Args.Chunk("main", [call]), Args.Chunk("other", [])])).Errors;
+
+        if (valid)
+            Assert.Empty(errors);
+        else
+            AssertError(ScriptValidationErrorCode.InvalidCallTarget, 0, errors);
+    }
+
+    [Fact]
+    public void ChunkOfACall_IsNotAJumpTarget()
+    {
+        // Chunk 1 is called. Instruction 1 is a jump that must only be reached through its comparison.
+        var script = new Script("call", [
+            Args.Chunk("main", [Cmp(), Jump(OpCodes.Jeq, 0), new ScriptInstruction(OpCodes.Call, [Args.Mem(0), Args.Label(1)])]),
+            Args.Chunk("other", [])
+        ]);
+
+        Assert.Empty(ScriptValidator.Validate(script).Errors);
+    }
+
     [Fact]
     public void Term_IsReported()
         => AssertError(ScriptValidationErrorCode.TermNotAllowed, 1, Errors(One, Load(0), new ScriptInstruction(OpCodes.Term)));
@@ -98,7 +146,7 @@ public sealed class ScriptValidatorChecksTest
     public void DuplicateChunkNames_AreReported()
     {
         var script = new Script("names",
-            [new ScriptChunk("main", []), new ScriptChunk("a", []), new ScriptChunk("a", []), new ScriptChunk("A", [])]);
+            [Args.Chunk("main", []), Args.Chunk("a", []), Args.Chunk("a", []), Args.Chunk("A", [])]);
 
         var error = Assert.Single(ScriptValidator.Validate(script).Errors);
         Assert.Equal((ScriptValidationErrorCode.DuplicateChunkName, "a"), (error.Code, error.ChunkName));
@@ -111,7 +159,7 @@ public sealed class ScriptValidatorChecksTest
             AssertError(ScriptValidationErrorCode.InvalidOpCode, 0, Errors(One, new ScriptInstruction((OpCodes)value)));
 
         // In the enum, but not built.
-        AssertError(ScriptValidationErrorCode.UnsupportedOpCode, 0, Errors(One, new ScriptInstruction(OpCodes.Call)));
+        AssertError(ScriptValidationErrorCode.UnsupportedOpCode, 0, Errors(One, new ScriptInstruction(OpCodes.StrNum)));
     }
 
     [Fact]

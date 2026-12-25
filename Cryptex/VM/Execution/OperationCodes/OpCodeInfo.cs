@@ -1,5 +1,6 @@
 ﻿using Cryptex.VM.Execution.Instructions;
 using Cryptex.VM.Execution.Instructions.BitwiseInstructions;
+using Cryptex.VM.Execution.Instructions.FunctionInstructions;
 using Cryptex.VM.Execution.Instructions.IntegratedFunctionInstructions;
 using Cryptex.VM.Execution.Instructions.LogicInstructions;
 using Cryptex.VM.Execution.Instructions.MathInstructions;
@@ -111,6 +112,10 @@ internal readonly struct OpCodeInfo
         OpCodes.Jgr => new OpCodeInfo(s_version10, 1, new JgrInstruction(), AllowedArgTypes.Label),
         OpCodes.Jge => new OpCodeInfo(s_version10, 1, new JgeInstruction(), AllowedArgTypes.Label),
         OpCodes.Jle => new OpCodeInfo(s_version10, 1, new JleInstruction(), AllowedArgTypes.Label),
+        OpCodes.Arg => new OpCodeInfo(s_version10, 1, new ArgInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.Call => new OpCodeInfo(s_version10, 2, new CallInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.Label),
+        OpCodes.Ret => new OpCodeInfo(s_version10, 0, new RetInstruction()),
+        OpCodes.Res => new OpCodeInfo(s_version10, 1, new ResInstruction(), AllowedArgTypes.MemoryAddress),
         OpCodes.Shl => new OpCodeInfo(s_version10, 2, new ShlInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.Constant),
         OpCodes.Shr => new OpCodeInfo(s_version10, 2, new ShrInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.Constant),
         OpCodes.And => new OpCodeInfo(s_version10, 2, new AndInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),

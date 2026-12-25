@@ -8,7 +8,7 @@ public sealed class CrashInstructionTest
     public void TestCrash_MemoryAddress()
     {
         // MemoryAddress type — Crash only accepts Constant, so it fails.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Crash, [Args.Mem(1)])
         ]);
         Script script = new Script("script", [mainChunk]);
@@ -20,7 +20,7 @@ public sealed class CrashInstructionTest
     [Fact]
     public void TestCrash_UnknownErrorCode()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Crash, [Args.Const(0)])
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(0x7f)]);
@@ -32,7 +32,7 @@ public sealed class CrashInstructionTest
     [Fact]
     public void TestCrash_IntegerAddress()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Crash, [Args.Const(0)])
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(2000)]);
@@ -44,7 +44,7 @@ public sealed class CrashInstructionTest
     [Fact]
     public void TestCrash_InvalidErrorCode()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Crash, [Args.Const(0)])
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(80000)]);

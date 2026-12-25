@@ -64,5 +64,11 @@ public enum ScriptValidationErrorCode
 
     /// <summary>A release script is not signed, or a signature fits none of the host's keys.</summary>
     InvalidSignature,
+
+    /// <summary>The last instruction of a chunk is not <c>ret</c>.</summary>
+    MissingReturn,
+
+    /// <summary>A <c>call</c> names a chunk that does not exist.</summary>
+    InvalidCallTarget,
 }
 

@@ -114,6 +114,12 @@ public static class ScriptValidator
                 ValidateInstruction(chunk.Instructions[j], j, position, script, limits, errors);
 
             ValidateJumps(chunk.Instructions, position, errors);
+            ValidateCalls(chunk.Instructions, position, script, errors);
+
+            if (chunk.Instructions.LastOrDefault().Code != OpCodes.Ret)
+                errors.Add(new ScriptValidationError(ScriptValidationErrorCode.MissingReturn,
+                    $"Chunk {position} does not end with 'Ret'. Every chunk needs one as its last instruction.",
+                    position, chunk.Instructions.Length - 1));
         }
     }
 
@@ -255,6 +261,9 @@ public static class ScriptValidator
 
         for (var i = 0; i < instructions.Length; i++)
         {
+            if (instructions[i].Code == OpCodes.Call)
+                continue; // Its label is a chunk.
+
             foreach (var arg in instructions[i].Args ?? [])
             {
                 if (arg is not { Type: InstructionArgumentType.Label })
@@ -284,6 +293,23 @@ public static class ScriptValidator
                     ScriptValidationErrorCode.MissingComparison,
                     $"'{instructions[i].Code}' at instruction {i} in chunk {chunk} is the target of a jump, which skips its 'Cmp'.",
                     chunk, i));
+        }
+    }
+
+    private static void ValidateCalls(ScriptInstruction[] instructions, ChunkPosition chunk, Script script,
+        List<ScriptValidationError> errors)
+    {
+        for (var i = 0; i < instructions.Length; i++)
+        {
+            if (instructions[i].Code != OpCodes.Call)
+                continue;
+
+            foreach (var arg in instructions[i].Args ?? [])
+                if (arg is { Type: InstructionArgumentType.Label } && !script.HasChunk(arg.Value))
+                    errors.Add(new ScriptValidationError(
+                        ScriptValidationErrorCode.InvalidCallTarget,
+                        $"'{OpCodes.Call}' at instruction {i} in chunk {chunk} names chunk {arg.Value}, but the script has {script.Chunks.Length}.",
+                        chunk, i));
         }
     }
 

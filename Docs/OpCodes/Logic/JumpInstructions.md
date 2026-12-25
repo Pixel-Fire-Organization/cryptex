@@ -19,7 +19,7 @@ A jump continues at another instruction of the same chunk. Conditional jumps rea
 - In a script that was not validated, without a `cmp` the flag is `None` and no conditional jump is taken.
 - `L` is the zero-based index of an instruction in the current chunk. To run another chunk, use [`call`](../Function/Call.md), which is planned.
 - The validator refuses a target outside the chunk. Without validation it fails with `VM2012` when the jump is taken.
-- The position just after the last instruction is outside the chunk. End the chunk with `exit 0` if a jump needs to reach its end.
+- The position just after the last instruction is outside the chunk. To reach its end, jump to the final `ret`.
 
 ## Patterns
 

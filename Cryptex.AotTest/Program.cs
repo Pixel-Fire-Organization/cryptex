@@ -95,7 +95,8 @@ static Script BuildScript() => new("aot",
             new ScriptInstruction(OpCodes.Load, [Slot(0), Constant(0)]),
             new ScriptInstruction(OpCodes.AddImm, [Slot(0), Constant(1)]),
             new ScriptInstruction(OpCodes.Print, [Slot(0)]),
-            new ScriptInstruction(OpCodes.Exit, [Constant(1)])
+            new ScriptInstruction(OpCodes.Exit, [Constant(1)]),
+            new ScriptInstruction(OpCodes.Ret)
         ])
     ],
     [VMValue.FromInteger(39), VMValue.FromInteger(3)]);
@@ -107,7 +108,8 @@ static Script BuildScriptWithConstants() => new("constants",
             new ScriptInstruction(OpCodes.Load, [Slot(0), Constant(0)]),
             new ScriptInstruction(OpCodes.Print, [Slot(0)]),
             new ScriptInstruction(OpCodes.Load, [Slot(1), Constant(1)]),
-            new ScriptInstruction(OpCodes.Print, [Slot(1)])
+            new ScriptInstruction(OpCodes.Print, [Slot(1)]),
+            new ScriptInstruction(OpCodes.Ret)
         ])
     ],
     [VMValue.FromFloat(1.50m), VMValue.FromString("text")]);

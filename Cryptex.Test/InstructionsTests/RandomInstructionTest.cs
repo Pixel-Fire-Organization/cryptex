@@ -7,7 +7,7 @@ public sealed class RandomInstructionTest
     [Fact]
     public void TestRandom_StoresInteger()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Random, [Args.Mem(1)])
         ]);
         Script script = new Script("script", [chunk]);
@@ -21,7 +21,7 @@ public sealed class RandomInstructionTest
     [Fact]
     public void TestRandomF_StoresFloat()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.RandomF, [Args.Mem(1)])
         ]);
         Script script = new Script("script", [chunk]);
@@ -37,7 +37,7 @@ public sealed class RandomInstructionTest
     [Fact]
     public void TestRandom_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Random, [Args.Const(0)])
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);
@@ -49,7 +49,7 @@ public sealed class RandomInstructionTest
     [Fact]
     public void TestRandomF_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.RandomF, [Args.Const(0)])
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);

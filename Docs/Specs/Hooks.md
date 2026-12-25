@@ -40,7 +40,7 @@ A script passes values with [`arg`](../OpCodes/Function/Arg.md) and calls with [
     load $0, 25
     arg $0
     exec $1, Player::Heal
-    exit 0
+    ret
 ```
 
 The VM checks the number and types of the arguments before the call, and the type of the result after it.

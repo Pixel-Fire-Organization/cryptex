@@ -17,15 +17,15 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `PendingError` | An error that set the `Error` flag and that the script never read, or `null` |
 | `GetExitCode()` | The exit code, a `BigInteger` |
 | `UsedMemory` | The bytes counted against `ExecutorLimits.MaxMemory` |
-| `GetValueInMemory(slot)` | One slot, `Undefined` if it is empty |
-| `DumpMemory()` | All filled slots as text |
+| `GetValueInMemory(slot)` | One slot, `Undefined` if it is empty. After a run that ended inside a call these are the slots of the called chunk. |
+| `DumpMemory()` | All filled slots of the same chunk as text |
 | `VM_VERSION` | The version of this VM, 1.0. See [Versions](../VM/Versions.md). |
 
 ### Results of `ExecuteScript` and `ExecuteChunk`
 
 | How the script ended | Return value | Exit code |
 |---|:---:|---|
-| Ran past the last instruction | `true` | 0 |
+| `ret` in the chunk where the run started | `true` | 0 |
 | `exit X` | `true` | `X` |
 | Runtime error or `crash` | `false` | -1 |
 | `term` | `false` | -2 |
@@ -41,23 +41,21 @@ No exception escapes a run, not even one from the application's own console. [Bu
 
 ```mermaid
 flowchart TD
-    A["Instruction pointer = 0"] --> B{"Past the last instruction, or exit called?"}
-    B -- "yes" --> Z["Chunk ends"]
-    B -- "no" --> C["Look up the opcode"]
+    A["Next instruction = 0"] --> B{"Script finished?"}
+    B -- "yes" --> Z["Run ends"]
+    B -- "no" --> R{"Inside the chunk?"}
+    R -- "no" --> V["Error 2038"]
+    R -- "yes" --> L["Check cancellation and budget"]
+    L --> C["Look up the opcode"]
     C -- "not built" --> X["Error 2008"]
     C --> S["Check slot numbers"]
     S -- "check fails" --> Y
     S --> D["Run the instruction"]
     D -- "check fails" --> Y["Script error"]
-    D --> E{"Jump requested?"}
-    E -- "no" --> F["Pointer + 1"]
-    E -- "yes, inside the chunk" --> G["Pointer = target"]
-    E -- "yes, outside" --> W["Error 2012"]
-    F --> B
-    G --> B
+    D --> B
 ```
 
-An instruction does not move the pointer itself. It asks for a jump, and the loop checks the target. An instruction that fails leaves the changes of earlier instructions in place; there is no rollback.
+The next instruction is the following one, unless the instruction chooses another: a jump inside the chunk, or `call` and `ret` in another chunk. The executor checks the target. One loop runs all chunks, see [Functions](Functions.md). An instruction that fails leaves the changes of earlier instructions in place; there is no rollback.
 
 ## Checks in every instruction [Planned, partly built]
 

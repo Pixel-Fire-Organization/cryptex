@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 27 (`0x1B`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 27 (`0x1B`) |
 | Category | [Functions](../OpCodes.md) |
 
 ## Signature
@@ -18,8 +18,10 @@ Sets the result of the current chunk to the value in `$A`.
 
 ### Remarks
 
-- The result is delivered by [`ret`](Ret.md) to the slot named by the matching [`call`](Call.md).
-- The slot operand is [Proposed], so that a computed value can be returned. The first version of this page gave `res` a constant (`res X`).
+- [`ret`](Ret.md) delivers the result to the slot named by the matching [`call`](Call.md).
+- The chunk goes on after `res`. If it runs `res` again, the last value counts.
+- The value is copied. Later changes of `$A` do not matter.
+- See [Functions](../../Specs/Functions.md) for all rules.
 
 ## Operands
 
@@ -29,9 +31,15 @@ Sets the result of the current chunk to the value in `$A`.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- The chunk was started by a `call`
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 1 operand | `VM2002` | Built |
+| `$A` is MemoryAddress | `VM2003` | Built |
+| The chunk was started by a `call` | `VM2029` | Built |
+| The result fits in the memory limit | `VM2024` | Built |
 
 ## Example
 
@@ -40,10 +48,6 @@ load $0, 1
 res $0
 ret
 ```
-
-## Open questions
-
-- If `res` runs twice, does the last value win?
 
 ## Related
 

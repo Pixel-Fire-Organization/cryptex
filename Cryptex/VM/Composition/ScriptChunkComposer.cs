@@ -8,6 +8,9 @@ public sealed class ScriptChunkComposer
 {
     private string? m_name;
     private readonly List<ScriptInstruction> m_instructions;
+
+    // One entry for each instruction: the name of the chunk that it calls, or null.
+    private readonly List<string?> m_calledNames = [];
     private readonly List<SourcePosition> m_positions = [];
     private readonly List<DebugName> m_labels = [];
     private readonly List<DebugName> m_variables = [];
@@ -23,6 +26,7 @@ public sealed class ScriptChunkComposer
         var composer = new ScriptChunkComposer(chunk.ChunkName);
         foreach (var instruction in chunk.Instructions)
             composer.m_instructions.Add(instruction);
+        composer.m_calledNames.AddRange(chunk.CalledNames ?? new string?[chunk.Instructions.Length]);
 
         if (chunk.DebugData is { } debugData)
         {
@@ -44,31 +48,46 @@ public sealed class ScriptChunkComposer
 
     public ScriptChunkComposer Emit(OpCodes opCode, params ScriptInstructionArgument[] args)
     {
-        m_instructions.Add(new ScriptInstruction(opCode, args));
+        return Emit(new ScriptInstruction(opCode, args));
+    }
+
+    /// <summary>
+    ///     Emits a <c>call</c> to a chunk that may be added later. <see cref="ScriptComposer.Build" /> looks it up. If the
+    ///     script has no chunk with that name, the validator reports the call.
+    /// </summary>
+    public ScriptChunkComposer EmitCall(int resultSlot, string chunkName)
+    {
+        Emit(OpCodes.Call, new ScriptInstructionArgument(resultSlot, InstructionArgumentType.MemoryAddress),
+            new ScriptInstructionArgument(-1, InstructionArgumentType.Label));
+        m_calledNames[^1] = chunkName;
         return this;
     }
 
     public ScriptChunkComposer Emit(ScriptInstruction instruction)
     {
         m_instructions.Add(instruction);
+        m_calledNames.Add(null);
         return this;
     }
 
     public ScriptChunkComposer InsertAt(int index, ScriptInstruction instruction)
     {
         m_instructions.Insert(index, instruction);
+        m_calledNames.Insert(index, null);
         return this;
     }
 
     public ScriptChunkComposer ReplaceAt(int index, ScriptInstruction instruction)
     {
         m_instructions[index] = instruction;
+        m_calledNames[index] = null;
         return this;
     }
 
     public ScriptChunkComposer RemoveAt(int index)
     {
         m_instructions.RemoveAt(index);
+        m_calledNames.RemoveAt(index);
         return this;
     }
 
@@ -102,7 +121,8 @@ public sealed class ScriptChunkComposer
     {
         DebugData = m_positions.Count + m_labels.Count + m_variables.Count == 0
             ? null
-            : new ChunkDebugData { Positions = [.. m_positions], Labels = [.. m_labels], Variables = [.. m_variables] }
+            : new ChunkDebugData { Positions = [.. m_positions], Labels = [.. m_labels], Variables = [.. m_variables] },
+        CalledNames = m_calledNames.Any(name => name is not null) ? [.. m_calledNames] : null
     };
 }
 

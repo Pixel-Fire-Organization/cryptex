@@ -17,13 +17,13 @@ loop:
     inc $0
     cmp $0, $1
     jls loop
-    exit 0
+    ret
 
 .chunk heal_once
-    load $10, 25
-    arg $10
-    exec $11, Player::Heal
-    res $11
+    load $0, 25
+    arg $0
+    exec $1, Player::Heal
+    res $1
     ret
 ```
 
@@ -53,13 +53,13 @@ The assembler produces scripts through the [composer](Composer.md):
 | Constant | An entry in the [constants block](../VM/Constants%20Block.md), and an operand `Constant` with its index |
 | Label in a jump | Operand `Label` with the index of the instruction after `name:` |
 | Hook name in `exec` | Operand of the planned external type |
-| Chunk name in `call` | The index of the chunk. The operand type is open, see [Functions](Functions.md). |
+| Chunk name in `call` | Operand `Label` with the index of the chunk |
 
 The example's `loop:` stands before instruction 2, so `jls loop` becomes `Jls` with `Label 2`.
 
 - Labels belong to their chunk. [Suggested]: two chunks may use the same label name.
 - A label may be used before it is defined, so the assembler needs two passes, or has to fill in jumps later.
-- A label after the last instruction has no target. The assembler should report it, or add `exit 0` in the entry chunk.
+- Every chunk ends with `ret`, so a label before it can always serve as the end. The assembler should report a label after the last instruction.
 - Equal constants can share an entry.
 
 ## Errors

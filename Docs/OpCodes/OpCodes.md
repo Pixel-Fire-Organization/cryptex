@@ -72,11 +72,11 @@ The number is the byte stored in a [binary script](../Specs/BinaryFormat.md). It
 
 | Instruction | Effect | Number | Built | Since (VM version) |
 |---|---|---:|:---:|:---:|
-| [`arg $A`](Function/Arg.md) | Adds the value in `$A` to the arguments of the next `call` or `exec`. | 23 | ✕ | - |
+| [`arg $A`](Function/Arg.md) | Adds the value in `$A` to the arguments of the next `call` or `exec`. | 23 | ✔ | 1 |
 | [`exec $A, E`](Function/Exec.md) | Calls the hook `E`, a function the host application registered, and stores its result in `$A`. | 24 | ✕ | - |
-| [`call $A, L`](Function/Call.md) | Pauses the current chunk, runs the chunk `L`, and stores that chunk's result in `$A`. | 25 | ✕ | - |
-| [`ret`](Function/Ret.md) | Ends the current chunk and returns to the chunk that called it. | 26 | ✕ | - |
-| [`res $A`](Function/Res.md) | Sets the result of the current chunk to the value in `$A`. | 27 | ✕ | - |
+| [`call $A, L`](Function/Call.md) | Pauses the current chunk, runs the chunk `L`, and stores that chunk's result in `$A`. | 25 | ✔ | 1 |
+| [`ret`](Function/Ret.md) | Ends the current chunk and returns to the chunk that called it. | 26 | ✔ | 1 |
+| [`res $A`](Function/Res.md) | Sets the result of the current chunk to the value in `$A`. | 27 | ✔ | 1 |
 
 ## Comparison and jumps
 
