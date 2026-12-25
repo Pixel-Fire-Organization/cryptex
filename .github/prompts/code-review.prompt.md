@@ -17,7 +17,7 @@ Perform a thorough code review of the changes in the current working branch or t
 - [ ] Are new classes `sealed` unless inheritance is explicitly required?
 - [ ] Is `internal` visibility used for implementation details?
 - [ ] Are nullable reference types handled correctly (no unguarded `!` suppressions)?
-- [ ] Does library code use `PrintingDelegates.WriteError` instead of `Console.Write*`?
+- [ ] Does library code avoid `Console`? Scripts print through `Executor.Console`, and errors go to `Executor.LastError`.
 - [ ] Are domain-specific exceptions from `Cryptex.Exceptions/` used instead of generic ones?
 
 ### Tests

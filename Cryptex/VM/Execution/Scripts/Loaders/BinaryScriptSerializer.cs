@@ -48,7 +48,6 @@ public static class BinaryScriptSerializer
         }
         catch (Exception ex)
         {
-            PrintingDelegates.WriteException(ex);
             problem = Unreadable(ex.Message);
             return null;
         }

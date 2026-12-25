@@ -4,7 +4,6 @@ using Cryptex.VM.Execution.Scripts.Validation;
 
 namespace Cryptex.Test;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class RunResultTest
 {
     private static readonly VMValue[] s_constants = [VMValue.FromInteger(5), VMValue.FromInteger(0), VMValue.FromInteger(2015)];
@@ -33,15 +32,15 @@ public sealed class RunResultTest
                 }
             });
 
-        var text = ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript()));
+        Assert.False(executor.ExecuteScript());
 
         var error = executor.LastError!;
         Assert.Equal(ErrorCodes.VM2015_DivisionByZero, error.Code);
         Assert.Equal((1, "main", 2), (error.ChunkIndex, error.ChunkName, error.InstructionIndex));
         Assert.Equal(new SourcePosition(1, 2, 3), error.Source);
         Assert.Null(error.Cause);
-        Assert.Contains(
-            "2015 | Division by zero attempted. In chunk 'main' at instruction 2. Source: line 2, column 3.", text);
+        Assert.Equal(
+            "2015 | Division by zero attempted. In chunk 'main' at instruction 2. Source: line 2, column 3.", error.ToString());
     }
 
     [Fact]
@@ -119,37 +118,19 @@ public sealed class RunResultTest
     public void ErrorThatTheScriptIgnored_IsVisible()
     {
         var executor = Validated(Main(new ScriptInstruction(OpCodes.Read, [Args.Mem(0)])));
-        var original = Console.In;
-        Console.SetIn(new StringReader("no number"));
-        try
-        {
-            Assert.True(executor.ExecuteScript());
-        }
-        finally
-        {
-            Console.SetIn(original);
-        }
 
-        Assert.Equal(ErrorCodes.VM2014_InvalidInputProvided, executor.PendingError);
+        Assert.True(executor.ExecuteScript());
+        Assert.Equal(ErrorCodes.VM2037_NoInputAvailable, executor.PendingError);
         Assert.Null(executor.LastError);
     }
 
     [Fact]
-    public void ExceptionsFromTheHostsHandlers_DoNotEscape()
+    public void ExceptionsFromTheHostsConsole_DoNotEscape()
     {
         var executor = Validated(Main(Load(0, 0), new ScriptInstruction(OpCodes.Print, [Args.Mem(0)])));
-        var (message, error) = (PrintingDelegates.WriteMessage, PrintingDelegates.WriteError);
-        PrintingDelegates.WriteMessage = _ => throw new IOException("message");
-        PrintingDelegates.WriteError = _ => throw new IOException("error");
-        try
-        {
-            Assert.False(executor.ExecuteScript());
-        }
-        finally
-        {
-            (PrintingDelegates.WriteMessage, PrintingDelegates.WriteError) = (message, error);
-        }
+        executor.Console = new ScriptConsole { Output = _ => throw new IOException("message") };
 
+        Assert.False(executor.ExecuteScript());
         Assert.Equal(ErrorCodes.VM2018_UnexpectedInternalError, executor.LastError!.Code);
         Assert.Equal("message", Assert.IsType<IOException>(executor.LastError.Cause).Message);
     }

@@ -30,7 +30,7 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 | Cap on call depth | [Proposed] |
 | Cap on the highest slot number | [Built] |
 | No exception escapes the executor | [Built] |
-| Console only if the host enables it | [Proposed] |
+| Console only if the host enables it | [Built] |
 | Patched serialization library | [Proposed] |
 
 > [!WARNING]
@@ -49,7 +49,7 @@ The host sets the limits for each executor. Passing one is a fatal error, and a 
 | Instruction budget | Endless loops | Built, but **off by default**: a host that sets no budget has to cancel the run |
 | Wait of `nop` | Blocking a thread | Built: one minute for each run by default |
 | Call depth | Endless recursion | Calls do not exist yet |
-| Length of `read` and `readline` | Very long input | Built: the memory that is left, or the size of one integer |
+| Length of `read` and `readline` | Very long input | Built: `read` takes one character, `readline` what fits into the memory that is left |
 | Time in hooks | Not covered | The hook's author sets a timeout |
 
 The instruction budget counts instructions, not time. One `mul` of two huge numbers takes far longer than one `inc`, so the budget protects only together with the limit on integer size.

@@ -9,7 +9,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | Code | Name | Message | Kind | Raised when |
 |---:|---|---|---|---|
 | 0 | `SYS0000_ErrorCodeNotFound` | Error code is not found! Maybe the error code is not included with the other error messages? Code: | - | Not raised. [`geterror`](OpCodes/VM/GetError.md) stores 0 when no error is pending. |
-| 1000 | `VM1000_NullEmptyStringForExternalFunction` | Tried to invoke an external function, but provided name that is null or empty! | Fatal | Not raised. `ExternalExecutor.Invoke` writes the text "VM1000: " instead. |
+| 1000 | `VM1000_NullEmptyStringForExternalFunction` | Tried to invoke an external function, but provided name that is null or empty! | Fatal | Not raised |
 | 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | Fatal | The script has no chunk with the index in `EntryPoint` |
 | 2001 | `VM2001_WrongOpCodePassedForScriptOpCode` | Script chunk instruction opcode is not equal to vm instruction! | Fatal | Not raised |
 | 2002 | `VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction` | Instruction was supplied with incorrect amount of arguments! | Fatal | Wrong number of operands |
@@ -24,10 +24,10 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2011 | `VM2011_InvalidDataTypeAtSpecifiedLocation` | Data at memory location is not valid or not in the specified format! | Fatal | A slot is empty or holds the wrong kind, or a constant has the wrong kind |
 | 2012 | `VM2012_InstructionArgumentIsOutOfRange` | An argument of an instruction is out of it's range! | Fatal | A jump leaves the chunk, or the value for `nop`, `crash` or a shift is too large (or negative, for `nop`) |
 | 2013 | `VM2013_UnknownInstructionOverloadSpecified` | An unknown instruction overload is specified in an instruction! | Fatal | Not raised |
-| 2014 | `VM2014_InvalidInputProvided` | The provided input could not be converted to the expected data type. | Recoverable | `read` gets invalid input. It sets the `Error` flag and the script continues. |
+| 2014 | `VM2014_InvalidInputProvided` | The provided input could not be converted to the expected data type. | Recoverable | Not raised. `read` accepts every character. |
 | 2015 | `VM2015_DivisionByZero` | Division by zero attempted. | Fatal | `div`, `divf`, `divimm`, `mod` or `modimm` with a zero divisor |
 | 2016 | `VM2016_FloatOverflow` | The result is outside the range of a float. | Fatal | `addf`, `subf`, `mulf`, `divf`, `incf` or `decf` with a result outside the range of `decimal` |
-| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | Fatal | An integer above `ExecutorLimits.MaxIntegerSize`, as a result or from `read` |
+| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | Fatal | A result above `ExecutorLimits.MaxIntegerSize` |
 | 2018 | `VM2018_UnexpectedInternalError` | An unexpected error occurred inside the VM. | Fatal | Any .NET exception that the VM did not expect. It stops the script and does not reach the host. |
 | 2019 | `VM2019_NegativeShiftAmount` | An integer cannot be shifted by a negative number of bits. | Fatal | `shl`, `shr`, `shlmem` or `shrmem` with a negative amount |
 | 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Fatal | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
@@ -47,6 +47,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2034 | `VM2034_HookSignatureMismatch` | The hook has other arguments or another result. | Fatal | [Planned], #45: `exec` with a wrong number or kind of arguments, or a hook that returns the wrong kind |
 | 2035 | `VM2035_HookFailed` | The hook threw an exception. | Fatal | [Planned], #45: An exception inside a hook |
 | 2036 | `VM2036_WaitLimitExceeded` | The script waits longer than the host allows. | Fatal | A `nop` that would bring all waits of the run above `ExecutorLimits.MaxWaitTime` |
+| 2037 | `VM2037_NoInputAvailable` | There is no more input, or the host did not enable it. | Recoverable | `read` or `readline` at the end of the input, or without a console |
 
 A **fatal** error stops the script. A **recoverable** one sets the `Error` flag, and the script can ask for it. `ErrorCodesExtensions.IsRecoverable` tells them apart. An instruction cannot report a fatal code through the flag. See [Errors](Specs/Errors.md).
 

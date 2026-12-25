@@ -5,15 +5,8 @@ using MessagePack;
 
 namespace Cryptex.Test.LoadersTest;
 
-[Collection(ErrorOutput.NAME)]
-public sealed class ScriptHeaderTest : IDisposable
+public sealed class ScriptHeaderTest
 {
-    private readonly Action<Exception> m_writeException = PrintingDelegates.WriteException;
-
-    public ScriptHeaderTest() => PrintingDelegates.WriteException = _ => { };
-
-    public void Dispose() => PrintingDelegates.WriteException = m_writeException;
-
     private static byte[] Sample() => ScriptLoader.Save(Args.Build("a", [], new ScriptInstruction(OpCodes.Print, [Args.Mem(0)])));
 
     private static string Refusal(byte[] data)

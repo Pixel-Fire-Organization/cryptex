@@ -20,7 +20,7 @@ internal sealed class PrintInstruction : IInstruction
         if (val.IsUndefined)
             throw new VMRuntimeException(ErrorCodes.VM2007_InvalidMemoryLocationSpecifiedAsArgument);
 
-        PrintingDelegates.WriteMessage(val.ToString());
+        vm.Console?.Output?.Invoke(val.ToString());
     }
 }
 

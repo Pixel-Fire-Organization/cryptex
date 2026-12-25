@@ -7,18 +7,12 @@ using Cryptex.VM.Execution.Scripts.Validation;
 
 namespace Cryptex.Test.LoadersTest;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class ReleaseFileTest : IDisposable
 {
     private readonly ECDsa m_key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
     private readonly ECDsa m_otherKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-    private readonly Action<Exception> m_writeException = PrintingDelegates.WriteException;
-
-    public ReleaseFileTest() => PrintingDelegates.WriteException = _ => { };
-
     public void Dispose()
     {
-        PrintingDelegates.WriteException = m_writeException;
         m_key.Dispose();
         m_otherKey.Dispose();
     }

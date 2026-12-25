@@ -3,7 +3,6 @@ using Cryptex.VM.Execution.OperationCodes;
 
 namespace Cryptex.Test;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class RunLimitTest
 {
     // Much more than any wait below should take, and much less than the waits that are cut short.

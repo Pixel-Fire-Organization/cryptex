@@ -14,18 +14,9 @@ public class ScriptCompilerTests
         Assert.True(validation.IsValid);
 
         var output = new List<string>();
-        var original = PrintingDelegates.WriteMessage;
-        PrintingDelegates.WriteMessage = output.Add;
-        try
-        {
-            var executor = new Executor(script!);
-            Assert.True(executor.ExecuteScript());
-            return (output, (int)executor.GetExitCode());
-        }
-        finally
-        {
-            PrintingDelegates.WriteMessage = original;
-        }
+        var executor = new Executor(script!) { Console = new ScriptConsole { Output = output.Add } };
+        Assert.True(executor.ExecuteScript());
+        return (output, (int)executor.GetExitCode());
     }
 
     [Theory]

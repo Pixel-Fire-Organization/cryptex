@@ -5,7 +5,6 @@ using Cryptex.VM.Execution.Scripts.Validation;
 namespace Cryptex.Test.InstructionsTests;
 
 /// <summary>Runs all four shift instructions through the validator and then through the executor.</summary>
-[Collection(ErrorOutput.NAME)]
 public sealed class ShiftInstructionTest
 {
     private static bool TakesConstant(OpCodes code) => code is OpCodes.Shl or OpCodes.Shr;

@@ -56,6 +56,12 @@ public sealed class Executor
     /// <summary>Runs one chunk, like <see cref="ExecuteScript" />.</summary>
     public bool ExecuteChunk(int index, CancellationToken cancellationToken = default) => Run(index, cancellationToken);
 
+    /// <summary>
+    ///     The console of the script. <c>null</c>, the default, means that it has none. A change takes effect at the next
+    ///     instruction.
+    /// </summary>
+    public ScriptConsole? Console { get; set; }
+
     /// <summary>Why the last run failed, or <c>null</c> if it did not.</summary>
     public ScriptRuntimeError? LastError { get; private set; }
 
@@ -227,14 +233,5 @@ public sealed class Executor
             Source = chunk?.FindSource(m_instructionIndex),
             Cause = cause
         };
-
-        try
-        {
-            PrintingDelegates.WriteError($"Execution of script threw a runtime exception: {LastError}");
-        }
-        catch
-        {
-            // The host's own handler failed. The error is still in LastError.
-        }
     }
 }

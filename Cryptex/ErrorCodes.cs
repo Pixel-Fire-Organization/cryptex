@@ -46,6 +46,7 @@ public enum ErrorCodes
     VM2034_HookSignatureMismatch,
     VM2035_HookFailed,
     VM2036_WaitLimitExceeded,
+    VM2037_NoInputAvailable,
 }
 
 public static class ErrorCodesExtensions
@@ -57,7 +58,8 @@ public static class ErrorCodesExtensions
     public static bool IsRecoverable(this ErrorCodes code) => code
         is ErrorCodes.VM2014_InvalidInputProvided
         or ErrorCodes.VM2031_StringPositionOutOfRange
-        or ErrorCodes.VM2032_TextIsNotANumber;
+        or ErrorCodes.VM2032_TextIsNotANumber
+        or ErrorCodes.VM2037_NoInputAvailable;
 
     public static string ToMessage(this ErrorCodes code)
     {
@@ -143,6 +145,8 @@ public static class ErrorCodesExtensions
                 return "The hook threw an exception.";
             case ErrorCodes.VM2036_WaitLimitExceeded:
                 return "The script waits longer than the host allows.";
+            case ErrorCodes.VM2037_NoInputAvailable:
+                return "There is no more input, or the host did not enable it.";
         }
 
         return string.Empty;

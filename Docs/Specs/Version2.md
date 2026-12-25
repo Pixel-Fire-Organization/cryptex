@@ -8,7 +8,7 @@ Two concepts are [Planned] for version 2 and are deliberately left out of versio
 
 What version 1 should avoid making harder:
 
-- State belongs to an executor or a host instance, never to a static field. `PrintingDelegates` is static today.
+- State belongs to an executor or a host instance, never to a static field.
 - Memory has no locks. If threads share slots, every instruction is affected. Threads with their own memory that exchange messages would keep the rule "one memory unit, one owner".
 - Limits must count for the whole script. Otherwise a script escapes its budget by starting threads.
 
