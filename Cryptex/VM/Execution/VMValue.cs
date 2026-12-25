@@ -11,37 +11,39 @@ public readonly struct VMValue : IEquatable<VMValue>
 {
     public static readonly VMValue Undefined = default;
 
-    private readonly BigInteger m_intValue;
+    private readonly long m_smallInteger;
     private readonly decimal m_floatValue;
-    private readonly string? m_stringValue;
+    private readonly object? m_content; // A string, or a BigInteger that does not fit in a long.
 
     // What .NET adds to an array or a string, rounded up.
     private const int OBJECT_OVERHEAD = 24;
 
-    private VMValue(VMValueKind kind, BigInteger intValue, decimal floatValue, string? stringValue, uint contentBytes = 0)
+    // The array inside the BigInteger, and the object that holds the BigInteger itself.
+    private const int LARGE_INTEGER_OVERHEAD = OBJECT_OVERHEAD + 32;
+
+    private VMValue(VMValueKind kind, long smallInteger, decimal floatValue, object? content, uint contentBytes = 0)
     {
         ContentBytes = contentBytes;
         Kind = kind;
-        m_intValue = intValue;
+        m_smallInteger = smallInteger;
         m_floatValue = floatValue;
-        m_stringValue = stringValue;
+        m_content = content;
     }
 
+    public static VMValue FromInteger(long value) => new(VMValueKind.Integer, value, 0, null);
+
+    // Each number has only one representation. Equality, hash codes and comparisons depend on that.
     public static VMValue FromInteger(BigInteger value)
-        => new(VMValueKind.Integer, value, 0, null, IntegerContentBytes(value));
+        => value >= long.MinValue && value <= long.MaxValue
+            ? FromInteger((long)value)
+            : new VMValue(VMValueKind.Integer, 0, 0, value,
+                LARGE_INTEGER_OVERHEAD + (uint)(value.GetBitLength() / 8) + 1);
 
     public static VMValue FromFloat(decimal value)
-        => new(VMValueKind.Float, default, value, null);
+        => new(VMValueKind.Float, 0, value, null);
 
     public static VMValue FromString(string value)
-        => new(VMValueKind.String, default, 0, value, OBJECT_OVERHEAD + (uint)value.Length * sizeof(char));
-
-    // An integer of up to 32 bits is stored in the value itself.
-    private static uint IntegerContentBytes(BigInteger value)
-    {
-        var bits = value.GetBitLength();
-        return bits < 32 ? 0 : OBJECT_OVERHEAD + (uint)(bits / 8) + 1;
-    }
+        => new(VMValueKind.String, 0, 0, value, OBJECT_OVERHEAD + (uint)value.Length * sizeof(char));
 
     public VMValueKind Kind { get; }
 
@@ -51,8 +53,8 @@ public readonly struct VMValue : IEquatable<VMValue>
     /// </summary>
     internal uint ContentBytes { get; }
 
-    /// <summary>The size of an integer in bytes, or 0 if it has at most 32 bits.</summary>
-    internal uint LargeIntegerBytes => IsInteger && ContentBytes > 0 ? ContentBytes - OBJECT_OVERHEAD : 0;
+    /// <summary>The size of an integer in bytes, or 0 if it fits in a <c>long</c>.</summary>
+    internal uint LargeIntegerBytes => IsInteger && ContentBytes > 0 ? ContentBytes - LARGE_INTEGER_OVERHEAD : 0;
 
     public bool IsUndefined => Kind == VMValueKind.Undefined;
     public bool IsInteger   => Kind == VMValueKind.Integer;
@@ -63,7 +65,16 @@ public readonly struct VMValue : IEquatable<VMValue>
     {
         if (Kind != VMValueKind.Integer)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
-        return m_intValue;
+        return IntegerValue;
+    }
+
+    private BigInteger IntegerValue => m_content is null ? m_smallInteger : (BigInteger)m_content;
+
+    /// <summary>Gets an integer that fits in a <c>long</c>. Fails for larger ones and for every other kind.</summary>
+    internal bool TryGetSmallInteger(out long value)
+    {
+        value = m_smallInteger;
+        return Kind == VMValueKind.Integer && m_content is null;
     }
 
     public decimal AsFloat()
@@ -77,7 +88,7 @@ public readonly struct VMValue : IEquatable<VMValue>
     {
         if (Kind != VMValueKind.String)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
-        return m_stringValue!;
+        return (string)m_content!;
     }
 
     /// <summary>
@@ -91,9 +102,11 @@ public readonly struct VMValue : IEquatable<VMValue>
     public override string ToString() =>
         Kind switch
         {
-            VMValueKind.Integer => m_intValue.ToString(CultureInfo.InvariantCulture),
+            VMValueKind.Integer => m_content is null
+                ? m_smallInteger.ToString(CultureInfo.InvariantCulture)
+                : IntegerValue.ToString(CultureInfo.InvariantCulture),
             VMValueKind.Float   => m_floatValue.ToString(CultureInfo.InvariantCulture),
-            VMValueKind.String  => m_stringValue ?? string.Empty,
+            VMValueKind.String  => (string)m_content!,
             _                   => string.Empty
         };
 
@@ -105,9 +118,9 @@ public readonly struct VMValue : IEquatable<VMValue>
 
         return Kind switch
         {
-            VMValueKind.Integer => m_intValue == other.m_intValue,
+            VMValueKind.Integer => m_smallInteger == other.m_smallInteger && Equals(m_content, other.m_content),
             VMValueKind.Float   => m_floatValue == other.m_floatValue,
-            VMValueKind.String  => m_stringValue == other.m_stringValue,
+            VMValueKind.String  => (string)m_content! == (string)other.m_content!,
             _                   => true // both Undefined
         };
     }
@@ -119,9 +132,9 @@ public readonly struct VMValue : IEquatable<VMValue>
     public override int GetHashCode() =>
         Kind switch
         {
-            VMValueKind.Integer => HashCode.Combine(Kind, m_intValue),
+            VMValueKind.Integer => HashCode.Combine(Kind, m_smallInteger, m_content),
             VMValueKind.Float   => HashCode.Combine(Kind, m_floatValue),
-            VMValueKind.String  => HashCode.Combine(Kind, m_stringValue),
+            VMValueKind.String  => HashCode.Combine(Kind, m_content),
             _                   => (int)Kind
         };
 
