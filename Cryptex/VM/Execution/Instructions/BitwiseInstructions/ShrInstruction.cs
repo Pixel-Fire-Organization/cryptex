@@ -34,7 +34,7 @@ internal sealed class ShrInstruction : IInstruction
         if (shiftAmount < int.MinValue || shiftAmount > int.MaxValue)
             throw new VMRuntimeException(ErrorCodes.VM2012_InstructionArgumentIsOutOfRange);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(val.AsInteger() >> (int)shiftAmount));
+        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(CheckedMath.ShiftRight(val.AsInteger(), (int)shiftAmount)));
     }
 }
 

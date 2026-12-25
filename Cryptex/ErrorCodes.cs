@@ -22,6 +22,9 @@ public enum ErrorCodes
     VM2013_UnknownInstructionOverloadSpecified,
     VM2014_InvalidInputProvided,
     VM2015_DivisionByZero,
+    VM2016_FloatOverflow,
+    VM2017_IntegerTooLarge,
+    VM2018_UnexpectedInternalError,
 }
 
 public static class ErrorCodesExtensions
@@ -68,6 +71,12 @@ public static class ErrorCodesExtensions
                 return "The provided input could not be converted to the expected data type.";
             case ErrorCodes.VM2015_DivisionByZero:
                 return "Division by zero attempted.";
+            case ErrorCodes.VM2016_FloatOverflow:
+                return "The result is outside the range of a float.";
+            case ErrorCodes.VM2017_IntegerTooLarge:
+                return "The result is too large for an integer.";
+            case ErrorCodes.VM2018_UnexpectedInternalError:
+                return "An unexpected error occurred inside the VM.";
         }
 
         return string.Empty;

@@ -42,7 +42,7 @@ public sealed class Executor
 
         try
         {
-            m_script.Execute(this);
+            RunChunk("main");
         }
         catch (VMRuntimeException ex)
         {
@@ -70,7 +70,7 @@ public sealed class Executor
 
         try
         {
-            m_script.Execute(this, chunkName);
+            RunChunk(chunkName);
         }
         catch (VMRuntimeException ex)
         {
@@ -139,6 +139,22 @@ public sealed class Executor
         target = m_jumpTarget;
         m_jumpPending = false;
         return true;
+    }
+
+    /// <summary>
+    ///     Runs a chunk and turns every exception that is not the VM's own into a script error,
+    ///     so that a script can never crash the host.
+    /// </summary>
+    private void RunChunk(string chunkName)
+    {
+        try
+        {
+            m_script.Execute(this, chunkName);
+        }
+        catch (Exception ex) when (ex is not (VMRuntimeException or TerminateInstructionFoundException))
+        {
+            throw new VMRuntimeException(ErrorCodes.VM2018_UnexpectedInternalError, ex);
+        }
     }
 
     private void WarnIfInCompatibilityMode()

@@ -29,7 +29,7 @@ internal sealed class DivFInstruction : IInstruction
         if (bVal.AsFloat() == 0m)
             throw new VMRuntimeException(ErrorCodes.VM2015_DivisionByZero);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromFloat(aVal.AsFloat() / bVal.AsFloat()));
+        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromFloat(CheckedMath.Divide(aVal.AsFloat(), bVal.AsFloat())));
     }
 }
 

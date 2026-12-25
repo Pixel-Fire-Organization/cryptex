@@ -76,7 +76,7 @@ Floats are .NET `decimal`, not binary floating point.
 | Scale | Kept: `1.50 + 2.50` prints `4.00` |
 | Infinity, NaN | Do not exist. Overflow and division by zero are errors. |
 
-A result outside the range must be a script error. Today it escapes as a .NET exception, see [G2](ImplementationGaps.md).
+A result outside the range is a script error, `VM2016`.
 
 ## Strings
 

@@ -49,7 +49,7 @@ For a fatal error `ExecuteScript` returns `false`, the exit code is -1, and one 
 Execution of script threw a runtime exception: Runtime exception: 2015 | Division by zero attempted.
 ```
 
-**No exception may escape the executor** [Proposed]. An application must be able to run any script without wrapping the call in `try`. Known cases that escape today: float overflow, a very large shift, and `term` through `ExecuteChunk`. Running out of memory is not caught either. See [Implementation gaps](ImplementationGaps.md).
+**No exception may escape the executor** [Proposed]. An application must be able to run any script without wrapping the call in `try`. An unexpected .NET exception becomes the script error `VM2018`. Known case that escapes today: `term` through `ExecuteChunk`. See [Implementation gaps](ImplementationGaps.md).
 
 ## Exceptions in the code
 

@@ -26,6 +26,9 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2013 | `VM2013_UnknownInstructionOverloadSpecified` | An unknown instruction overload is specified in an instruction! | Not raised |
 | 2014 | `VM2014_InvalidInputProvided` | The provided input could not be converted to the expected data type. | `read` gets invalid input. The only **recoverable** error: it sets the `Error` flag and the script continues. |
 | 2015 | `VM2015_DivisionByZero` | Division by zero attempted. | `div`, `divf`, `divimm`, `mod` or `modimm` with a zero divisor |
+| 2016 | `VM2016_FloatOverflow` | The result is outside the range of a float. | `addf`, `subf`, `mulf`, `divf`, `incf` or `decf` with a result outside the range of `decimal` |
+| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | `shl`, `shr`, `mul` or `mulimm` with a result that .NET cannot represent |
+| 2018 | `VM2018_UnexpectedInternalError` | An unexpected error occurred inside the VM. | Any .NET exception that the VM did not expect. It stops the script and does not reach the host. |
 
 Two rules would keep codes stable [Suggested]:
 
@@ -34,7 +37,7 @@ Two rules would keep codes stable [Suggested]:
 
 ### Codes the design still needs
 
-The [design](Specs/Design.md) asks for checks that have no code yet: slot above the maximum, slot outside the region, memory limit, integer size, float overflow, negative shift, instruction budget, cancellation, call depth, too many arguments, `ret` without `call`, array or string index, unknown hook, hook signature, and an exception inside a hook. Their names and numbers are an open question.
+The [design](Specs/Design.md) asks for checks that have no code yet: slot above the maximum, slot outside the region, memory limit, integer size limit, negative shift, instruction budget, cancellation, call depth, too many arguments, `ret` without `call`, array or string index, unknown hook, hook signature, and an exception inside a hook. Their names and numbers are an open question.
 
 ## Validation codes
 

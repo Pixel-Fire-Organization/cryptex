@@ -26,7 +26,7 @@ internal sealed class AddFInstruction : IInstruction
         if (!aVal.IsFloat || !bVal.IsFloat)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromFloat(aVal.AsFloat() + bVal.AsFloat()));
+        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromFloat(CheckedMath.Add(aVal.AsFloat(), bVal.AsFloat())));
     }
 }
 

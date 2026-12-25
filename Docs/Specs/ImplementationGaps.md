@@ -11,7 +11,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | # | Gap | Effect |
 |---|---|---|
 | G1 | `read` parses a line, not a character | Differs from the design |
-| G2 | `OverflowException` escapes the executor | A script can crash the host |
 | G3 | `ExecuteChunk` handles errors differently from `ExecuteScript` | A script can crash the host |
 | G4 | The entry point is ignored | The wrong chunk runs |
 | G5 | `exit` cannot be undone on an executor | Later runs do nothing |
@@ -28,22 +27,13 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G16 | Release files cannot be used | Wrong name, no exports |
 | G17 | Leftovers of removed features | Misleading for contributors |
 
-G2, G3, G4 and G7 look the most urgent. G2, G3 and G7 let a script or file crash a host that does not catch the exception. G4 runs the wrong code without a sign.
+G3, G4 and G7 look the most urgent. G3 and G7 let a script or file crash a host that does not catch the exception. G4 runs the wrong code without a sign.
 
 ## Running
 
 ### G1: `read` parses a line
 
 **Design:** `read` reads one character as an integer. **Code:** `ReadInstruction` calls `Console.ReadLine` and parses the line as an integer. The input `42` stores 42. The design has to say first whether the integer is the character's code or its digit value.
-
-### G2: `OverflowException` escapes the executor
-
-`ExecuteScript` catches only the VM's own exceptions. These throw `System.OverflowException` into the host:
-
-- `addf`, `subf`, `mulf`, `divf`, `incf`, `decf` with a result outside the range of `decimal`, for example the largest value plus itself.
-- `shl` by a very large amount, for example 2^31 - 1.
-
-**Fix:** check in the instructions and assign an error code. As a second line of defence, the executor should turn any unexpected exception into a script error.
 
 ### G3: `ExecuteChunk` differs from `ExecuteScript`
 

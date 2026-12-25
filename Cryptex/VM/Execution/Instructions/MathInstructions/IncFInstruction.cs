@@ -23,7 +23,7 @@ internal sealed class IncFInstruction : IInstruction
         if (!val.IsFloat)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromFloat(val.AsFloat() + 1m));
+        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromFloat(CheckedMath.Add(val.AsFloat(), 1m)));
     }
 }
 
