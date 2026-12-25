@@ -39,7 +39,7 @@ public sealed class Executor
     public bool ExecuteScript()
     {
         WarnIfInCompatibilityMode();
-        return Run("main");
+        return Run(m_script.EntryPointName);
     }
 
     public bool ExecuteChunk(string chunkName = "main")

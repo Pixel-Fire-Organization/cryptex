@@ -89,6 +89,5 @@ Rules for the `Execute` method: check first, change last. No reflection or gener
 
 As of `d52e7f4`:
 
-- **`ExecuteScript` always runs the chunk `main`.** It ignores `EntryPointName`, although the validator checks it ([G4](ImplementationGaps.md)).
 - After `exit`, the same executor runs nothing more, but still returns `true` ([G5](ImplementationGaps.md)).
 - The table entry and the instruction object are created again for **every** instruction that runs, 56 bytes for `inc` ([G11](ImplementationGaps.md)).
