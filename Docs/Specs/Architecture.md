@@ -44,9 +44,13 @@ Two rules follow from the design:
 | Project | Kind | Contents |
 |---|---|---|
 | `Cryptex` | Library, `net10.0` | The VM: model, composer, loader, validator, executor, hooks |
+| `Cryptex.Compiler` | Library, `net10.0` | Kinds and code generation, shared by all front ends |
 | `JavaScriptTranspiler` | Console app, `net10.0` | JavaScript front end. Also runs a `.js` file. |
+| `Cryptex.Cli` | Console app, `net10.0` | The [command line](CommandLine.md) tool `cryptex` |
 | `CryptexTester` | Console app | Runs one fixed sample script, for trying things by hand |
 | `Cryptex.Test` | xUnit | Unit and stress tests of the VM |
+| `Cryptex.Cli.Tests`, `Cryptex.Compiler.Tests` | xUnit | Tests of the tool and of the shared code generation |
+| `Cryptex.TranspilerTesting` | Library | [Tests](Testing.md#source-languages) that every source language passes |
 | `JavaScriptTranspiler.Tests` | xUnit | Tests of the front end |
 | `Cryptex.Benchmarks` | BenchmarkDotNet | Speed of each instruction |
 | `Cryptex.AotTest` | Console app | Built with Native AOT and run by CI |

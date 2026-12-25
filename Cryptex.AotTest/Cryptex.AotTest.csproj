@@ -17,6 +17,7 @@
     <!-- Compile all of these, so that problems in code that the checks do not reach are reported as well. -->
     <ItemGroup>
         <TrimmerRootAssembly Include="Cryptex" />
+        <TrimmerRootAssembly Include="Cryptex.Compiler" />
         <TrimmerRootAssembly Include="JavaScriptTranspiler" />
     </ItemGroup>
 
