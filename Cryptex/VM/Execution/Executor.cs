@@ -39,46 +39,13 @@ public sealed class Executor
     public bool ExecuteScript()
     {
         WarnIfInCompatibilityMode();
-
-        try
-        {
-            RunChunk("main");
-        }
-        catch (VMRuntimeException ex)
-        {
-            PrintingDelegates.WriteError.Invoke($"Execution of script threw a runtime exception: {ex.Message}");
-            m_exitCode = -1;
-            return false;
-        }
-        catch (TerminateInstructionFoundException)
-        {
-            PrintingDelegates.WriteError(
-                "Critical error - a `term` instruction found in the current script chunk! Recovering from this might be impossible.");
-            m_exitCode = -2;
-            return false;
-        }
-
-        return true;
+        return Run("main");
     }
 
     public bool ExecuteChunk(string chunkName = "main")
     {
         WarnIfInCompatibilityMode();
-
-        if (m_script.GetChunk(chunkName) is null)
-            return false;
-
-        try
-        {
-            RunChunk(chunkName);
-        }
-        catch (VMRuntimeException ex)
-        {
-            PrintingDelegates.WriteError.Invoke($"Execution of script threw a runtime exception: {ex.Message}");
-            return false;
-        }
-
-        return true;
+        return m_script.GetChunk(chunkName) is not null && Run(chunkName);
     }
 
     internal ExecutorMemory GetMemory() => m_memory;
@@ -142,18 +109,29 @@ public sealed class Executor
     }
 
     /// <summary>
-    ///     Runs a chunk and turns every exception that is not the VM's own into a script error,
-    ///     so that a script can never crash the host.
+    ///     Runs a chunk and turns every exception into a failed run, so that a script can never crash the host.
     /// </summary>
-    private void RunChunk(string chunkName)
+    private bool Run(string chunkName)
     {
         try
         {
             m_script.Execute(this, chunkName);
+            return true;
         }
-        catch (Exception ex) when (ex is not (VMRuntimeException or TerminateInstructionFoundException))
+        catch (TerminateInstructionFoundException)
         {
-            throw new VMRuntimeException(ErrorCodes.VM2018_UnexpectedInternalError, ex);
+            PrintingDelegates.WriteError(
+                "Critical error - a `term` instruction found in the current script chunk! Recovering from this might be impossible.");
+            m_exitCode = -2;
+            return false;
+        }
+        catch (Exception ex)
+        {
+            var error = ex as VMRuntimeException ??
+                        new VMRuntimeException(ErrorCodes.VM2018_UnexpectedInternalError, ex);
+            PrintingDelegates.WriteError($"Execution of script threw a runtime exception: {error.Message}");
+            m_exitCode = -1;
+            return false;
         }
     }
 

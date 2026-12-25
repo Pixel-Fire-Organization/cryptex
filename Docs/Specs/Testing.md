@@ -6,7 +6,7 @@ Tests, benchmarks and automation. Design section 14.4. [Built]
 
 | Project | Tests | Covers |
 |---|---:|---|
-| `Cryptex.Test` | 254 | Every built instruction except `term` (`mod` only in a stress test), memory, executor, loader, serializers, validator, stress |
+| `Cryptex.Test` | 254 | Every built instruction (`mod` only in a stress test), memory, executor, loader, serializers, validator, stress |
 | `JavaScriptTranspiler.Tests` | 65 | Expressions, conditions, loops, scope, rejected code, positions, stress |
 
 All pass on `d52e7f4`.

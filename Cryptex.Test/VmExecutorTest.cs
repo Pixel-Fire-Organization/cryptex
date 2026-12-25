@@ -40,7 +40,9 @@ public sealed class VmExecutorTest
     public void TestExecuteChunk_OnErrorInScript()
     {
         Script script = new Script("script", [MixedAddChunk()], Constants);
-        Assert.False(new Executor(script).ExecuteChunk());
+        Executor executor = new Executor(script);
+        Assert.False(executor.ExecuteChunk());
+        Assert.Equal(-1, executor.GetExitCode());
     }
 
     [Fact]
