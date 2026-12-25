@@ -35,13 +35,15 @@ dotnet run --project JavaScriptTranspiler -- script.js
 | Exit code | Meaning |
 |---:|---|
 | Value of `return` in the script | The script ended in a regular way |
-| 1 | Runtime error |
-| 2 | Wrong arguments |
+| 1 | Wrong arguments |
+| 2 | The file cannot be read |
+| 3 | Compile error |
+| 4 | Runtime error |
+| 5 | The value of `return` does not fit in 32 bits |
 
-A script that returns 1 or 2 looks the same as a failure.
+Each failure writes one line to the error output, for compile errors in the form `file.js(line,column): message`. A script that returns 1 to 5 has the same exit code as a failure, but writes nothing there. Linux and macOS keep only the lowest 8 bits of an exit code.
 
 ## Open questions
 
 - The name of the tool and the file extension for compiled scripts.
-- Exit codes that separate the script's result from failures of the tool.
 - Options of `run` for limits, such as memory and instruction budget.
