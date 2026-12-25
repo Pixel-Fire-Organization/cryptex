@@ -66,7 +66,7 @@ What would be charged. The design names slots, strings, arrays and call frames; 
 
 - What is the default byte limit?
 - `load` copies a value, but .NET shares the text of a string between copies. Is each copy charged in full? Charging in full is simpler and can only overcount.
-- Do constants count against the limit, or only against a limit on file size?
+- Do constants count against the limit, or only against the limit on file size?
 
 ## Regions [Planned]
 

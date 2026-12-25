@@ -25,21 +25,11 @@ public sealed class BinaryScriptSerializer : IScriptSerializer
         return result;
     }
 
-    public Script? Deserialize(byte[] data)
-    {
-        if (data.Length >= Magic.Length && data.AsSpan().StartsWith(Magic))
-            return DeserializeEnvelope(data);
-        
-        try
-        {
-            return MessagePackSerializer.Deserialize<Script>(data);
-        }
-        catch (Exception ex)
-        {
-            PrintingDelegates.WriteException(ex);
-            return null;
-        }
-    }
+    public Script? Deserialize(byte[] data, out string? problem) => ScriptReader.TryRead(
+        () => data.AsSpan().StartsWith(Magic)
+            ? ReadEnvelope(data.AsMemory(Magic.Length))
+            : ScriptReader.Read<Script?>(data),
+        out problem);
 
     private static ScriptBinaryEnvelope BuildEnvelope(Script script)
     {
@@ -53,28 +43,17 @@ public sealed class BinaryScriptSerializer : IScriptSerializer
         return new ScriptBinaryEnvelope { Script = script, Constants = constants };
     }
 
-    private static Script? DeserializeEnvelope(byte[] data)
+    private static Script? ReadEnvelope(ReadOnlyMemory<byte> data)
     {
-        try
-        {
-            var payload = data.AsSpan(Magic.Length).ToArray();
-            var envelope = MessagePackSerializer.Deserialize<ScriptBinaryEnvelope>(payload);
-            if (envelope.Script is null)
-                return null;
-
-            var constants = ReconstructConstants(envelope.Constants ?? []);
-            return new Script(
-                envelope.Script.ScriptName,
-                envelope.Script.VMVersion,
-                envelope.Script.EntryPointName,
-                envelope.Script.Chunks,
-                constants);
-        }
-        catch (Exception ex)
-        {
-            PrintingDelegates.WriteException(ex);
+        var envelope = ScriptReader.Read<ScriptBinaryEnvelope?>(data);
+        if (envelope?.Script is not { } script)
             return null;
-        }
+
+        if (script.Chunks is null)
+            throw new MessagePackSerializationException("The script has no list of chunks.");
+
+        return new Script(script.ScriptName, script.VMVersion, script.EntryPointName, script.Chunks,
+            ReconstructConstants(envelope.Constants ?? []));
     }
 
     private static VMValue[] ReconstructConstants(ScriptConstantEntry[] entries)
@@ -83,13 +62,16 @@ public sealed class BinaryScriptSerializer : IScriptSerializer
         for (var i = 0; i < entries.Length; i++)
         {
             var entry = entries[i];
+            if (entry?.Value is null)
+                throw new MessagePackSerializationException($"Constant {i} is null.");
+
             result[i] = (VMValueKind)entry.Kind switch
             {
                 VMValueKind.Integer => VMValue.FromInteger(BigInteger.Parse(entry.Value, CultureInfo.InvariantCulture)),
                 VMValueKind.Float   => VMValue.FromFloat(decimal.Parse(entry.Value, CultureInfo.InvariantCulture)),
-                VMValueKind.String  => VMValue.FromString(
-                    entry.Value ?? throw new MessagePackSerializationException($"String constant {i} is null.")),
-                _                   => VMValue.Undefined
+                VMValueKind.String  => VMValue.FromString(entry.Value),
+                VMValueKind.Undefined => VMValue.Undefined,
+                _ => throw new MessagePackSerializationException($"Constant {i} has the unknown kind {entry.Kind}.")
             };
         }
         return result;

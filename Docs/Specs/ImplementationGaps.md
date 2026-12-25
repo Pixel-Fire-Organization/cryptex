@@ -15,8 +15,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G6 | The host cannot read the error code | Only text |
 | G9 | Public methods throw an internal exception type | Hosts cannot catch it by type |
 | G11 | Each executed instruction creates new objects | Slower than needed |
-| G12 | Constants of unknown kind are accepted | Damaged files load |
-| G13 | Extra bytes after the script are ignored | Damaged files load |
 | G14 | The hook types do not fit the design | To be replaced |
 | G15 | Rough edges in the JavaScript tool | Confusing messages |
 | G16 | Release files cannot be used | Wrong name, no exports |
@@ -39,16 +37,6 @@ The code of a runtime error or `crash` appears only in the text given to `Printi
 ### G11: objects created for every instruction
 
 `OpCodeInfo.Get` creates the instruction object, and an array of operand types where there are operands, each time an instruction runs. That is 56 bytes for `inc`. The project's own rules for contributors forbid allocations in this path. A table built once per executor avoids it.
-
-## Loading and validating
-
-### G12: unknown constant kinds
-
-A constant with an unknown kind, such as 9, becomes `Undefined` without an error.
-
-### G13: extra bytes
-
-Bytes after the MessagePack object are ignored. With a signature over the whole file this is harmless; until then a damaged file can pass.
 
 ## Interfaces
 
