@@ -148,6 +148,9 @@ public class ScriptCompilerTests
     [InlineData("console.log(1, 2);")]
     [InlineData("console.log(0x10);")]
     [InlineData("switch (1) {}")]
+    [InlineData("let x = 1 ?? 2;")]
+    [InlineData("if (1 ?? 2) {}")]
+    [InlineData("let f = 1.5 + 99999999999999999999999999999999;")]
     public void UnsupportedCodeIsRejected(string source)
     {
         Assert.Throws<ScriptCompileException>(() => ScriptCompiler.Compile(source));

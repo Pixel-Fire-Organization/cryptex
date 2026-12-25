@@ -266,7 +266,7 @@ internal sealed class CodeGenerator
                 return Temporary(variable.Slot, variable.Kind);
             }
             case BinaryExpression binary when IsComparison(binary.Operator):
-            case LogicalExpression:
+            case LogicalExpression { Operator: "&&" or "||" }:
             case UnaryExpression { Operator: "!" }:
                 return Boolean(expression);
             case BinaryExpression binary:
@@ -313,7 +313,7 @@ internal sealed class CodeGenerator
     // The result overwrites the left operand, which must therefore be a temporary.
     private Operand Arithmetic(INode node, string op, Operand left, Operand right)
     {
-        (left, right) = Promote(left, right);
+        (left, right) = Promote(node, left, right);
 
         var code = (op, left.Kind, right.Kind) switch
         {
@@ -376,7 +376,7 @@ internal sealed class CodeGenerator
         }
 
         if (variable.Kind == Kind.Float && value is { Kind: Kind.Integer, Literal: not null })
-            value = ToFloat(value);
+            value = ToFloat(assignment, value);
 
         if (value.Kind != variable.Kind)
             throw Error(assignment, $"A {variable.Kind} variable cannot take a {value.Kind}.");
@@ -441,7 +441,7 @@ internal sealed class CodeGenerator
 
     private void Compare(BinaryExpression binary, bool jumpWhen, Label target)
     {
-        var (left, right) = Promote(Evaluate(binary.Left), Evaluate(binary.Right));
+        var (left, right) = Promote(binary, Evaluate(binary.Left), Evaluate(binary.Right));
         var equality = binary.Operator is "==" or "===" or "!=" or "!==";
 
         if (left.Kind != right.Kind || left.Kind == Kind.String || (left.Kind == Kind.Boolean && !equality))
@@ -461,19 +461,23 @@ internal sealed class CodeGenerator
         Jump(jumpWhen ? whenTrue : whenFalse, target);
     }
 
-    private (Operand, Operand) Promote(Operand left, Operand right)
+    private (Operand, Operand) Promote(INode node, Operand left, Operand right)
     {
         if (left.Kind == Kind.Float && right is { Kind: Kind.Integer, Literal: not null })
-            right = ToFloat(right);
+            right = ToFloat(node, right);
         else if (right.Kind == Kind.Float && left is { Kind: Kind.Integer, Literal: not null })
-            left = ToFloat(left);
+            left = ToFloat(node, left);
 
         return (left, right);
     }
 
-    private Operand ToFloat(Operand literal)
+    private Operand ToFloat(INode node, Operand literal)
     {
-        var value = VMValue.FromFloat((decimal)literal.Literal!.Value.AsInteger());
+        var integer = literal.Literal!.Value.AsInteger();
+        if (BigInteger.Abs(integer) > (BigInteger)decimal.MaxValue)
+            throw Error(node, $"The number {integer} is out of range for a decimal.");
+
+        var value = VMValue.FromFloat((decimal)integer);
         Emit(OpCodes.Load, Slot(literal.Slot), ConstantArgument(value));
         return new Operand(literal.Slot, Kind.Float, value);
     }

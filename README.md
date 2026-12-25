@@ -49,7 +49,8 @@ Differences from JavaScript:
 - `&&` and `||` can only be used as values when both sides are booleans.
 
 Anything else, including functions, arrays, objects, string operations, shifts and hooks, is rejected with a
-`ScriptCompileException` that gives the line and column.
+`ScriptCompileException` that gives the line and column. Syntax the parser does not model, such as `?.`, fails with an
+`InvalidOperationException` without a position.
 
 ## CI / Workflows
 
