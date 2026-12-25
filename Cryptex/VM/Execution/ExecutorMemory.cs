@@ -15,6 +15,9 @@ public sealed class ExecutorMemory
     private const int PAGE_SHIFT = 10; // log₂(PAGE_SIZE)
     private const int PAGE_MASK = PAGE_SIZE - 1;
 
+    /// <summary>The longest string that .NET can hold.</summary>
+    internal const int MAX_STRING_LENGTH = 0x3FFFFFDF;
+
     private static readonly int s_pageBytes = PAGE_SIZE * Unsafe.SizeOf<VMValue>();
 
     private readonly List<VMValue[]> m_pages = [];
@@ -96,6 +99,17 @@ public sealed class ExecutorMemory
         Replace(ref At(position), value);
         if (slot >= m_usedSlots)
             m_usedSlots = slot + 1;
+    }
+
+    /// <summary>
+    ///     Fails if a string of that length does not fit in the slot. For instructions to call before they create one,
+    ///     because a script can double a string with each instruction.
+    /// </summary>
+    internal void CheckRoomForString(int slot, long length)
+    {
+        var bytes = VMValue.BytesOfString(length) - GetSlot(slot).ContentBytes;
+        if (length > MAX_STRING_LENGTH || bytes > Limits.MaxMemory - UsedBytes)
+            throw new VMRuntimeException(ErrorCodes.VM2024_MemoryLimitExceeded);
     }
 
     public VMValue GetSlot(int slot)

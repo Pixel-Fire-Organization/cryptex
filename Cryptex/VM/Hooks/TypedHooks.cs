@@ -33,10 +33,7 @@ public abstract class Hook<T1, TResult>(string name)
     protected internal sealed override VMValue Execute(ReadOnlySpan<VMValue> arguments, CancellationToken cancellationToken)
         => HookType<TResult>.ToValue(Execute(HookType<T1>.FromValue(arguments[0]), cancellationToken));
 
-    internal sealed override void CheckRanges(ReadOnlySpan<VMValue> arguments)
-    {
-        HookType<T1>.CheckRange(arguments[0]);
-    }
+    internal sealed override void CheckRanges(ReadOnlySpan<VMValue> arguments) => HookType<T1>.CheckRange(arguments[0]);
 }
 
 /// <summary>

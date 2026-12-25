@@ -44,7 +44,9 @@ public readonly struct VMValue : IEquatable<VMValue>
         => new(VMValueKind.Float, 0, value, null);
 
     public static VMValue FromString(string value)
-        => new(VMValueKind.String, 0, 0, value, OBJECT_OVERHEAD + (uint)value.Length * sizeof(char));
+        => new(VMValueKind.String, 0, 0, value, (uint)BytesOfString(value.Length));
+
+    internal static long BytesOfString(long length) => OBJECT_OVERHEAD + length * sizeof(char);
 
     /// <summary>Copies the elements into a new array, for example as the result of a hook.</summary>
     /// <exception cref="ArgumentException">

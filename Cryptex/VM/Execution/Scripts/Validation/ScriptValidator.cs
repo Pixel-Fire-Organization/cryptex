@@ -306,15 +306,15 @@ public static class ScriptValidator
             if (!instructions[i].Code.IsConditionalJump())
                 continue;
 
-            if (i == 0 || instructions[i - 1].Code != OpCodes.Cmp)
+            if (i == 0 || !instructions[i - 1].Code.IsComparison())
                 errors.Add(new ScriptValidationError(
                     ScriptValidationErrorCode.MissingComparison,
-                    $"'{instructions[i].Code}' at instruction {i} in chunk {chunk} does not directly follow a 'Cmp'.",
+                    $"'{instructions[i].Code}' at instruction {i} in chunk {chunk} does not directly follow a 'Cmp' or 'StrCmp'.",
                     chunk, i));
             else if (targets.Contains(i))
                 errors.Add(new ScriptValidationError(
                     ScriptValidationErrorCode.MissingComparison,
-                    $"'{instructions[i].Code}' at instruction {i} in chunk {chunk} is the target of a jump, which skips its 'Cmp'.",
+                    $"'{instructions[i].Code}' at instruction {i} in chunk {chunk} is the target of a jump, which skips its comparison.",
                     chunk, i));
         }
     }

@@ -1,12 +1,9 @@
 ﻿# StrAppend
 
-> [!IMPORTANT]
-> This API is still in the planning phase and may change in the future.
-
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 53 (`0x35`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 53 (`0x35`) |
 | Category | [Strings](../OpCodes.md) |
 
 ## Signature
@@ -22,6 +19,8 @@ Appends the string in `$B` to the end of the string in `$A`.
 ### Remarks
 
 - `$A = [$A] + [$B]`
+- Creates a new string. Other slots that hold the old one keep it.
+- See [Arrays and strings](../../Specs/ArraysAndStrings.md) for the rules of strings.
 
 ## Operands
 
@@ -32,10 +31,15 @@ Appends the string in `$B` to the end of the string in `$A`.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script, unless the table says that it sets the `Error` flag. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- Both slots hold strings
-- The result fits in the memory limit
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 2 operands | `VM2002` | Built |
+| All operands are MemoryAddress | `VM2003` | Built |
+| Both slots hold strings | `VM2011` | Built |
+| The result fits in the memory limit. Checked before it is created. | `VM2024` | Built |
 
 ## Example
 

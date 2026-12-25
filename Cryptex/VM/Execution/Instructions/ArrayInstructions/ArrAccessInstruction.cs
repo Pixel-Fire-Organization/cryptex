@@ -15,10 +15,13 @@ internal sealed class ArrAccessInstruction : IInstruction
 
         if (c.Args[0].Type != InstructionArgumentType.MemoryAddress ||
             c.Args[1].Type != InstructionArgumentType.MemoryAddress ||
-            c.Args[2].Type is not (InstructionArgumentType.MemoryAddress or InstructionArgumentType.Constant))
+            !IntegerOperand.IsAllowed(c.Args[2]))
             throw new VMRuntimeException(ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
         var array = vm.GetMemory().GetSlot(c.Args[1].Value).ArrayContent;
-        vm.GetMemory().SetSlot(c.Args[0].Value, array.Items[ArrayOperands.GetIndex(vm, c.Args[2], array)]);
+        if (!IntegerOperand.TryGetPosition(vm, c.Args[2], array.Items.Length, out var index))
+            throw new VMRuntimeException(ErrorCodes.VM2030_ArrayIndexOutOfRange);
+
+        vm.GetMemory().SetSlot(c.Args[0].Value, array.Items[index]);
     }
 }
