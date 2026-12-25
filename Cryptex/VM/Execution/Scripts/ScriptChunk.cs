@@ -5,7 +5,7 @@ namespace Cryptex.VM.Execution.Scripts;
 
 public sealed class ScriptChunk
 {
-    public ScriptChunk(string chunkName, ScriptInstruction[] instructions)
+    public ScriptChunk(string? chunkName, ScriptInstruction[] instructions)
     {
         ChunkName = chunkName;
 
@@ -17,7 +17,12 @@ public sealed class ScriptChunk
     }
 
     public ScriptInstruction[] Instructions { get; set; }
-    public string ChunkName { get; set; }
+
+    /// <summary><c>null</c> in a script from a release file. Chunks are found by their index.</summary>
+    public string? ChunkName { get; set; }
+
+    /// <summary><c>null</c> if the front end gave none, and in a script from a release file.</summary>
+    public ChunkDebugData? DebugData { get; set; }
 
     internal void Execute(Executor vm)
     {

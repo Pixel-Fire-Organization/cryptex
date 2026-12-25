@@ -8,16 +8,17 @@ public sealed class MissingDataTest
 {
     private const string INC = """{"Code":5,"Args":[{"Value":0,"Type":2}]}""";
 
-    private static byte[] File(string script, string constants = "[]") =>
-        FileBytes.FromJson($$"""{"Script":{{script}},"Constants":{{constants}}}""");
+    private const string EMPTY_SCRIPT = """{"EntryPoint":0,"Chunks":[{"Instructions":[]}]}""";
 
-    private static string ScriptJson(string chunks, string name = "\"a\"", string entryPoint = "\"main\"") =>
-        $$"""{"ScriptName":{{name}},"EntryPointName":{{entryPoint}},"Chunks":{{chunks}}}""";
+    private static byte[] File(string script, string constants = "[]", string debug = "{}") =>
+        FileBytes.FromJson($$"""{"Script":{{script}},"Constants":{{constants}},"Debug":{{debug}}}""");
 
-    private static string MainChunk(string instructions) => $$"""[{"Instructions":{{instructions}},"ChunkName":"main"}]""";
+    private static string ScriptJson(string chunks) => $$"""{"EntryPoint":0,"Chunks":{{chunks}}}""";
+
+    private static string MainChunk(string instructions) => $$"""[{"Instructions":{{instructions}}}]""";
 
     [Fact]
-    public void Load_CompleteFile_Succeeds() => Assert.NotNull(ScriptLoader.Load(File(ScriptJson(MainChunk($"[{INC}]")))));
+    public void Load_CompleteFile_Succeeds() => Assert.NotNull(ScriptLoader.Load(File(ScriptJson(MainChunk($"[{INC}]"))), FileBytes.AllowDebug));
 
     [Theory]
     [InlineData("""{"Code":6,"Args":null}""")]
@@ -26,38 +27,68 @@ public sealed class MissingDataTest
     [InlineData("""{"Code":1,"Args":null}""")]
     public void Load_NullOperands_ReportsPosition(string instruction)
     {
-        var data = File(ScriptJson(MainChunk($"[{INC},{instruction}]")));
+        var data = File(ScriptJson(MainChunk($"[{INC},{instruction}]")),
+            debug: """{"Chunks":[{"Index":0,"Name":"main"}]}""");
 
-        Assert.Null(ScriptLoader.Load(data));
-        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result));
+        Assert.Null(ScriptLoader.Load(data, FileBytes.AllowDebug));
+        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug));
         var error = Assert.Single(result.Errors);
         Assert.Equal(ScriptValidationErrorCode.MissingData, error.Code);
         Assert.Equal("main", error.ChunkName);
+        Assert.Equal(0, error.ChunkIndex);
         Assert.Equal(1, error.InstructionIndex);
     }
 
-    [Theory]
-    [InlineData("""[{"Instructions":[],"ChunkName":"main"},null]""", "\"a\"", "\"main\"")]
-    [InlineData("""[{"Instructions":[],"ChunkName":"main"},{"Instructions":[],"ChunkName":null}]""", "\"a\"", "\"main\"")]
-    [InlineData("""[{"Instructions":[],"ChunkName":"main"}]""", "null", "\"main\"")]
-    [InlineData("""[{"Instructions":[],"ChunkName":"main"}]""", "\"a\"", "null")]
-    public void Load_NullChunksAndNames_ReportsMissingData(string chunks, string name, string entryPoint)
+    [Fact]
+    public void Load_NullChunk_ReportsMissingData()
     {
-        Assert.Null(ScriptLoader.LoadAndValidate(File(ScriptJson(chunks, name, entryPoint)), out var result));
+        var data = File(ScriptJson("""[{"Instructions":[]},null]"""), debug: """{"Chunks":[{"Index":1,"Name":"a"}]}""");
+
+        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug));
         Assert.Equal(ScriptValidationErrorCode.MissingData, Assert.Single(result.Errors).Code);
     }
 
     [Theory]
     [InlineData("null", "[]")]
-    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":null}""", "[]")]
-    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":null,"ChunkName":"main"}]}""", "[]")]
-    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", "[null]")]
-    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", """[{"Kind":3,"Value":null}]""")]
-    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", """[{"Kind":1,"Value":null}]""")]
-    public void Load_UnreadableFile_ReportsCouldNotLoad(string script, string constants)
+    [InlineData("""{"EntryPoint":0}""", "[]")]
+    [InlineData("""{"EntryPoint":0,"Chunks":null}""", "[]")]
+    [InlineData("""{"Chunks":[{"Instructions":[]}]}""", "[]")]
+    [InlineData("""{"EntryPoint":0,"Chunks":[{"Instructions":null}]}""", "[]")]
+    [InlineData(EMPTY_SCRIPT, "[null]")]
+    [InlineData(EMPTY_SCRIPT, """[{"Kind":3,"Value":null}]""")]
+    [InlineData(EMPTY_SCRIPT, """[{"Kind":1,"Value":null}]""")]
+    [InlineData(EMPTY_SCRIPT, "[]", """{"Chunks":[{"Name":"a"}]}""")]
+    [InlineData(EMPTY_SCRIPT, "[]", """{"Chunks":[{"Index":1,"Name":"a"}]}""")]
+    [InlineData(EMPTY_SCRIPT, "[]", """{"Chunks":[{"Index":-1,"Name":"a"}]}""")]
+    [InlineData(EMPTY_SCRIPT, "[]", """{"Chunks":[{"Index":0,"Name":"a"},{"Index":0,"Name":"b"}]}""")]
+    [InlineData(EMPTY_SCRIPT, "[]", """{"Chunks":[{"Index":0,"Variables":[{"Number":0}]}]}""")]
+    public void Load_UnreadableFile_ReportsCouldNotLoad(string script, string constants, string debug = "{}")
     {
-        Assert.Null(ScriptLoader.LoadAndValidate(File(script, constants), out var result));
+        Assert.Null(ScriptLoader.LoadAndValidate(File(script, constants, debug), out var result, FileBytes.AllowDebug));
         Assert.Equal(ScriptValidationErrorCode.CouldNotLoad, Assert.Single(result.Errors).Code);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void Load_EntryPointOutsideTheScript_IsReported(int entryPoint)
+    {
+        var data = File($$"""{"EntryPoint":{{entryPoint}},"Chunks":[{"Instructions":[]}]}""");
+
+        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug));
+        Assert.Equal(ScriptValidationErrorCode.InvalidEntryPoint, Assert.Single(result.Errors).Code);
+    }
+
+    [Fact]
+    public void Load_DebugDataBeforeTheScript_IsApplied()
+    {
+        var data = FileBytes.FromJson(
+            $$"""{"Debug":{"ScriptName":"a","Chunks":[{"Index":0,"Name":"start"}]},"Script":{{EMPTY_SCRIPT}}}""");
+
+        var script = ScriptLoader.Load(data, FileBytes.AllowDebug);
+
+        Assert.Equal("a", script!.ScriptName);
+        Assert.Equal("start", script.Chunks[0].ChunkName);
     }
 
     [Fact]

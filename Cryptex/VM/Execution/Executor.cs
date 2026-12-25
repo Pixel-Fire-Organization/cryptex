@@ -25,10 +25,13 @@ public sealed class Executor
         m_memory = new ExecutorMemory((limits ?? ExecutorLimits.Default).HighestSlot);
     }
 
-    public bool ExecuteScript() => Run(m_script.EntryPointName);
+    public bool ExecuteScript() => Run(m_script.EntryPoint);
 
-    public bool ExecuteChunk(string chunkName = "main")
-        => m_script.GetChunk(chunkName) is not null && Run(chunkName);
+    /// <summary>Works only while the script has names. Use the index for scripts from release files.</summary>
+    public bool ExecuteChunk(string chunkName = "main") => ExecuteChunk(m_script.FindChunk(chunkName));
+
+    /// <returns><c>false</c> if the chunk does not exist or its run failed.</returns>
+    public bool ExecuteChunk(int index) => m_script.HasChunk(index) && Run(index);
 
     internal ExecutorMemory GetMemory() => m_memory;
 
@@ -93,14 +96,14 @@ public sealed class Executor
     /// <summary>
     ///     Runs a chunk and turns every exception into a failed run, so that a script can never crash the host.
     /// </summary>
-    private bool Run(string chunkName)
+    private bool Run(int chunk)
     {
         try
         {
             if (!VM_VERSION.CanRun(m_script.VMVersion))
                 throw new VMRuntimeException(ErrorCodes.VM2021_IncompatibleScriptVersion);
 
-            m_script.Execute(this, chunkName);
+            m_script.Execute(this, chunk);
             return true;
         }
         catch (TerminateInstructionFoundException)

@@ -10,7 +10,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 |---:|---|---|---|
 | 0 | `SYS0000_ErrorCodeNotFound` | Error code is not found! Maybe the error code is not included with the other error messages? Code: | Not raised. [`geterror`](OpCodes/VM/GetError.md) stores 0 when no error is pending. |
 | 1000 | `VM1000_NullEmptyStringForExternalFunction` | Tried to invoke an external function, but provided name that is null or empty! | Not raised. `ExternalExecutor.Invoke` writes the text "VM1000: " instead. |
-| 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | The script has no chunk with the name in `EntryPointName` |
+| 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | The script has no chunk with the index in `EntryPoint` |
 | 2001 | `VM2001_WrongOpCodePassedForScriptOpCode` | Script chunk instruction opcode is not equal to vm instruction! | Not raised |
 | 2002 | `VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction` | Instruction was supplied with incorrect amount of arguments! | Wrong number of operands |
 | 2003 | `VM2003_InvalidArgumentTypeSpecifiedForInstruction` | Instruction was supplied with invalid argument! | Wrong operand type, or `crash` with an unknown code |
@@ -49,14 +49,14 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | Code | Reported when |
 |---|---|
 | `InvalidVersion` | The script's VM version is below 1 |
-| `InvalidEntryPoint` | No chunk has the name in `EntryPointName` |
+| `InvalidEntryPoint` | No chunk has the index in `EntryPoint`, or the name that was given for it |
 | `UnsupportedOpCode` | The opcode is not built, or is newer than the script's version |
 | `InvalidOpCode` | The opcode byte is not in the `OpCodes` enum |
 | `ArgumentCountMismatch` | Too few or too many operands |
 | `InvalidArgumentType` | The operand type is not allowed at that position |
 | `ConstantsIndexOutOfRange` | The constant index is outside the constants block |
 | `CouldNotLoad` | The file does not exist, or its data could not be read as a script. The message says why. |
-| `MissingData` | A name, chunk, instruction list, operand list or operand is null |
+| `MissingData` | A chunk, instruction list, operand list or operand is null |
 | `SlotOutOfRange` | A slot number is negative or above the highest slot |
 | `InvalidJumpTarget` | A jump leads out of its chunk |
 | `InvalidConstantKind` | The constant has a kind that the opcode cannot use |
@@ -65,6 +65,8 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `DuplicateChunkName` | A second chunk has the same name |
 | `TermNotAllowed` | The script contains `term` |
 | `IncompatibleVersion` | The script was made for another major or a newer minor version |
+| `DebugNotAllowed` | The file is a debug script, and `ScriptLoadOptions.AllowDebugScripts` is not set |
+| `InvalidSignature` | A release script is not signed, or a signature fits none of the host's public keys |
 | `FileTooLarge` | The file has more bytes than `ExecutorLimits.MaxFileSize` |
 
 `ScriptValidationWarningCode` has no members at present.

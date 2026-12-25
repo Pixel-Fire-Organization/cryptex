@@ -75,6 +75,7 @@ internal sealed class CodeGenerator
     private void Statement(Statement node)
     {
         EnsureStack(node);
+        Locate(node);
         switch (node)
         {
             case VariableDeclaration declaration:
@@ -140,6 +141,7 @@ internal sealed class CodeGenerator
             variable.IsConstant = declaration.Kind == VariableDeclarationKind.Const;
             variable.Kind = value.Kind;
             variable.Slot = m_nextSlot++;
+            m_code.NameVariable(variable.Slot, id.Name);
             Copy(variable.Slot, value.Slot);
         }
     }
@@ -178,6 +180,7 @@ internal sealed class CodeGenerator
             return;
         }
 
+        Locate(branch);
         Jump(OpCodes.Jmp, end);
         Mark(otherwise);
         Statement(branch.Alternate);
@@ -192,6 +195,7 @@ internal sealed class CodeGenerator
         Mark(top);
         Condition(loop.Test, false, end);
         Body(loop.Body, new Loop(end, top));
+        Locate(loop);
         Jump(OpCodes.Jmp, top);
         Mark(end);
     }
@@ -205,6 +209,7 @@ internal sealed class CodeGenerator
         Mark(top);
         Body(loop.Body, new Loop(end, test));
         Mark(test);
+        Locate(loop.Test);
         Condition(loop.Test, true, top);
         Mark(end);
     }
@@ -227,6 +232,7 @@ internal sealed class CodeGenerator
             Condition(loop.Test, false, end);
         Body(loop.Body, new Loop(end, update));
         Mark(update);
+        Locate(loop.Update ?? (Node)loop);
         if (loop.Update is not null)
             Evaluate(loop.Update);
         Jump(OpCodes.Jmp, top);
@@ -559,6 +565,9 @@ internal sealed class CodeGenerator
         m_labels.Add(label);
         return label;
     }
+
+    // Has to be repeated after a nested statement, because a position holds until the next one.
+    private void Locate(Node node) => m_code.MarkSource(node.Location.Start.Line, node.Location.Start.Column + 1);
 
     private void Mark(Label label) => label.Target = m_code.Count;
 

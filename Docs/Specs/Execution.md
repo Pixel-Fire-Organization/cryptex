@@ -10,7 +10,8 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 |---|---|
 | `new Executor(script, limits)` | Creates empty memory and cleared flags. Runs nothing. `limits` is optional, see [Sandbox](Sandbox.md). |
 | `ExecuteScript()` | Runs the script from its entry point |
-| `ExecuteChunk(name = "main")` | Runs one chunk. Returns `false` if it does not exist. |
+| `ExecuteChunk(name = "main")` | Runs the chunk with that name. Returns `false` if it does not exist. Chunks of release scripts have no names. |
+| `ExecuteChunk(index)` | Runs one chunk. Returns `false` if it does not exist. |
 | `GetExitCode()` | The exit code, a `BigInteger` |
 | `GetValueInMemory(slot)` | One slot, `Undefined` if it is empty |
 | `DumpMemory()` | All filled slots as text |
