@@ -53,7 +53,7 @@ internal readonly struct OpCodeInfo
     ///     opcode is implemented; check <see cref="IsSupported" /> on the returned
     ///     <see cref="OpCodeInfo" /> for that.
     /// </summary>
-    internal static bool IsKnownOpCode(OpCodes code) => (uint)code <= (uint)OpCodes.__LAST;
+    internal static bool IsKnownOpCode(OpCodes code) => code < OpCodes.__LAST;
 
     /// <summary>
     ///     Returns the <see cref="OpCodeInfo" /> for <paramref name="code" />,

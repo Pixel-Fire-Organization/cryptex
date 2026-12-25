@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.8 (draft for review) |
+| Version | 0.9 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -82,7 +82,7 @@ flowchart TD
 |---|---|---|
 | Composer (`ScriptComposer`, `ScriptChunkComposer`) | Build and edit scripts in code | [Built] |
 | `ScriptLoader` and binary serializer | Save and load scripts | [Built] |
-| `ScriptValidator` | Reject bad scripts before execution | [Built], partial (A2) |
+| `ScriptValidator` | Reject bad scripts before execution | [Built], partial |
 | `Executor` | Run chunks, hold flags and exit code | [Built] |
 | Memory (`ExecutorMemory`) | Typed slots in pages | [Built], no limit |
 | Hooks | App functions callable from scripts | [Planned] |
@@ -213,7 +213,7 @@ Integer forms need integers, `f` forms need floats. All check that slots are in 
 | `jls L`, `jgr L` | Less, greater | As `jmp` |
 | `jle L`, `jge L` | Less or equal, greater or equal | As `jmp` |
 
-Each conditional jump clears the flag, so it needs its own `cmp`. The reference page says a jump must follow `cmp`; the validator does not check that yet.
+Each conditional jump clears the flag, so it needs its own `cmp`. The jump must directly follow the `cmp`, and no other jump may lead to it. The validator checks both.
 
 ### 6.4 Bitwise [Built]
 
@@ -382,7 +382,7 @@ A build flag alone cannot prevent tampering, because other tools can edit the by
 
 ### 9.1 Validation before running [Built]
 
-The validator collects all problems: VM version, entry point, unknown or unimplemented opcodes, argument count and type, and constant index range. [Proposed]: also check jump targets, slot numbers, constant kinds, `cmp` and jump pairing, and hooks.
+The validator collects all problems: VM version, entry point, chunk names, unknown or unimplemented opcodes, `term`, argument count and type, slot numbers, constants, jump targets, and that each conditional jump has its `cmp`. [Proposed]: also check hooks.
 
 ### 9.2 Checks in every instruction [Planned]
 
@@ -641,7 +641,6 @@ All were reproduced on `d52e7f4`, where all tests pass. Fixed defects are remove
 
 | # | Defect | Effect |
 |---|---|---|
-| A2 | Jump targets are not validated | Such scripts pass validation and fail while running |
 | A4 | The JavaScript transpiler parses JSON by reflection, which AOT disables | The AOT-built transpiler crashes on its first script |
 
 ## Appendix B: Code changes this design requires
@@ -667,3 +666,4 @@ All were reproduced on `d52e7f4`, where all tests pass. Fixed defects are remove
 | 0.6 | 2026-12-25 | Updated to `master` with the JavaScript compiler |
 | 0.7 | 2026-12-25 | Added `shlmem` and `shrmem`, defect A3 fixed |
 | 0.8 | 2026-12-25 | Highest slot decided: 65,535 by default, set per executor. Defect A1 fixed |
+| 0.9 | 2026-12-25 | The validator rejects `term` and checks jumps, constants and chunk names. Defect A2 fixed |

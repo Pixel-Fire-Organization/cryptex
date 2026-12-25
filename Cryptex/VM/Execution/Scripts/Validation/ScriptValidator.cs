@@ -6,7 +6,7 @@ namespace Cryptex.VM.Execution.Scripts.Validation;
 /// <summary>
 ///     Validates a <see cref="Script" /> without executing it.
 ///     Checks for missing parts, VM-version compatibility, entry-point presence, and per-instruction
-///     opcode support, argument counts, argument types, and constant-index bounds.
+///     opcode support, arguments, constants, jumps and comparisons.
 ///     All errors are collected; validation does not stop at the first finding.
 ///     Non-fatal conditions (e.g. compatibility mode) are reported as <see cref="ScriptValidationWarning" />
 ///     and do not cause <see cref="ScriptValidationResult.IsValid" /> to return <c>false</c>.
@@ -70,6 +70,7 @@ public static class ScriptValidator
         }
 
         var complete = true;
+        var names = new HashSet<string>();
         for (var i = 0; i < script.Chunks.Length; i++)
         {
             var chunk = script.Chunks[i];
@@ -82,6 +83,10 @@ public static class ScriptValidator
 
             if (chunk.ChunkName is null)
                 errors.Add(MissingData($"Chunk {i} has no name."));
+            else if (!names.Add(chunk.ChunkName))
+                errors.Add(new ScriptValidationError(ScriptValidationErrorCode.DuplicateChunkName,
+                    $"Chunk {i} is the second one with the name '{chunk.ChunkName}', so it could never run.",
+                    chunk.ChunkName));
 
             if (chunk.Instructions is null)
                 errors.Add(MissingData($"Chunk {i} has no list of instructions.", chunk.ChunkName));
@@ -112,6 +117,8 @@ public static class ScriptValidator
 
             for (var i = 0; i < chunk.Instructions.Length; i++)
                 ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, limits, errors);
+
+            ValidateJumps(chunk, errors);
         }
     }
 
@@ -123,6 +130,15 @@ public static class ScriptValidator
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.InvalidOpCode,
                 $"Unknown opcode 0x{(byte)instruction.Code:X2} at instruction {index} in chunk '{chunkName}'.",
+                chunkName, index));
+            return;
+        }
+
+        if (instruction.Code == OpCodes.Term)
+        {
+            errors.Add(new ScriptValidationError(
+                ScriptValidationErrorCode.TermNotAllowed,
+                $"'Term' at instruction {index} in chunk '{chunkName}' marks corrupt data and cannot be part of a script.",
                 chunkName, index));
             return;
         }
@@ -193,14 +209,80 @@ public static class ScriptValidator
                     chunkName, index));
             }
 
-            if (arg.Type is InstructionArgumentType.Constant &&
-                (uint)arg.Value >= (uint)script.ConstantsBlock.Count)
+            if (arg.Type is InstructionArgumentType.Constant)
+                ValidateConstant(instruction.Code, arg.Value, j, index, chunkName, script.ConstantsBlock, errors);
+        }
+    }
+
+    private static void ValidateConstant(OpCodes code, int constantIndex, int argument, int index, string chunkName,
+        ConstantsBlock constants, List<ScriptValidationError> errors)
+    {
+        if ((uint)constantIndex >= (uint)constants.Count)
+        {
+            errors.Add(new ScriptValidationError(
+                ScriptValidationErrorCode.ConstantsIndexOutOfRange,
+                $"Argument {argument} of '{code}' at instruction {index} in chunk '{chunkName}' references constant index {constantIndex}, but the constants block has {constants.Count} entr{(constants.Count == 1 ? "y" : "ies")}.",
+                chunkName, index));
+            return;
+        }
+
+        if (!ConstantRules.NeedsInteger(code))
+            return;
+
+        var value = constants.Get(constantIndex);
+        if (!value.IsInteger)
+        {
+            errors.Add(new ScriptValidationError(
+                ScriptValidationErrorCode.InvalidConstantKind,
+                $"'{code}' at instruction {index} in chunk '{chunkName}' needs an integer constant, but constant {constantIndex} is of kind {value.Kind}.",
+                chunkName, index));
+        }
+        else if (ConstantRules.FindProblem(code, value.AsInteger()) is { } problem)
+        {
+            errors.Add(new ScriptValidationError(
+                ScriptValidationErrorCode.InvalidConstantValue,
+                $"'{code}' at instruction {index} in chunk '{chunkName}' cannot use constant {constantIndex}: {problem}.",
+                chunkName, index));
+        }
+    }
+
+    private static void ValidateJumps(ScriptChunk chunk, List<ScriptValidationError> errors)
+    {
+        var instructions = chunk.Instructions;
+        var chunkName = chunk.ChunkName ?? "";
+        var targets = new HashSet<int>();
+
+        for (var i = 0; i < instructions.Length; i++)
+        {
+            foreach (var arg in instructions[i].Args ?? [])
             {
-                errors.Add(new ScriptValidationError(
-                    ScriptValidationErrorCode.ConstantsIndexOutOfRange,
-                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk '{chunkName}' references constant index {arg.Value}, but the constants block has {script.ConstantsBlock.Count} entr{(script.ConstantsBlock.Count == 1 ? "y" : "ies")}.",
-                    chunkName, index));
+                if (arg is not { Type: InstructionArgumentType.Label })
+                    continue;
+
+                targets.Add(arg.Value);
+                if ((uint)arg.Value >= (uint)instructions.Length)
+                    errors.Add(new ScriptValidationError(
+                        ScriptValidationErrorCode.InvalidJumpTarget,
+                        $"'{instructions[i].Code}' at instruction {i} in chunk '{chunkName}' leads to instruction {arg.Value}, but the chunk has {instructions.Length}.",
+                        chunkName, i));
             }
+        }
+
+        for (var i = 0; i < instructions.Length; i++)
+        {
+            if (!instructions[i].Code.IsConditionalJump())
+                continue;
+
+            if (i == 0 || instructions[i - 1].Code != OpCodes.Cmp)
+                errors.Add(new ScriptValidationError(
+                    ScriptValidationErrorCode.MissingComparison,
+                    $"'{instructions[i].Code}' at instruction {i} in chunk '{chunkName}' does not directly follow a 'Cmp'.",
+                    chunkName, i));
+            else if (targets.Contains(i))
+                errors.Add(new ScriptValidationError(
+                    ScriptValidationErrorCode.MissingComparison,
+                    $"'{instructions[i].Code}' at instruction {i} in chunk '{chunkName}' is the target of a jump, which skips its 'Cmp'.",
+                    chunkName, i));
         }
     }
 

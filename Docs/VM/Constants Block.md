@@ -38,7 +38,7 @@ The kind of a constant is fixed when it is created and is stored with it. In tex
 | The index is inside the block | Validation | `ConstantsIndexOutOfRange` |
 | The index is inside the block | Each use | `VM2006` |
 | The kind fits the instruction | Each use | `VM2011` |
-| The kind fits the instruction | Validation [Proposed] | Not built |
+| The kind and the value fit the instruction | Validation | `InvalidConstantKind`, `InvalidConstantValue` |
 
 ## Creating constants
 
