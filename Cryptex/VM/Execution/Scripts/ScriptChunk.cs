@@ -21,6 +21,7 @@ public sealed class ScriptChunk
 
     internal void Execute(Executor vm)
     {
+        var opCodes = vm.OpCodeTable;
         var ip = 0;
         while (ip < Instructions.Length)
         {
@@ -28,12 +29,12 @@ public sealed class ScriptChunk
                 return;
 
             var instruction = Instructions[ip];
-            var info = instruction.Code.GetInfo(vm.ScriptVersion);
-            if (info.Instruction is null)
+            var implementation = opCodes[(byte)instruction.Code].Instruction;
+            if (implementation is null)
                 throw new VMRuntimeException(ErrorCodes.VM2008_InvalidInstructionFoundInScriptChunk);
 
             CheckSlots(instruction, vm);
-            info.Instruction.Execute(instruction, vm);
+            implementation.Execute(instruction, vm);
 
             if (vm.TryConsumeJump(out var target))
             {
