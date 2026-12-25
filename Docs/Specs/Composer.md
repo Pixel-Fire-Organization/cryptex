@@ -1,6 +1,6 @@
 # Composer
 
-The composer builds scripts in code. Front ends and the planned assembler use it too. The constructors of `Script` and `ScriptChunk` also work, and suit short fixed scripts. Design section 3. [Built]
+The composer builds scripts in code. Front ends and the [assembler](Assembly.md) use it too. The constructors of `Script` and `ScriptChunk` also work, and suit short fixed scripts. Design section 3. [Built]
 
 ## ScriptComposer
 
