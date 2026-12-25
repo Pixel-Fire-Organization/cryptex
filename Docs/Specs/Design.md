@@ -361,7 +361,7 @@ Constants are stored once per script and referenced by index, so no text is pars
 
 ### 8.1 Binary only
 
-Scripts are distributed only in binary form: a `CRXB` header, then MessagePack of the script and its constants. [Built] The JSON serializer in the code is to be removed. [Planned]
+Scripts are distributed only in binary form: a `CRXB` header, then MessagePack of the script and its constants. [Built]
 
 [Proposed] header additions: format version, VM version (major and minor), build type and signature.
 
@@ -641,7 +641,6 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 
 | Change | Today on `master` |
 |---|---|
-| Binary only | A JSON serializer exists (and loses constants on save) |
 | `major.minor` versions, no cross-major runs | One integer. Older scripts run, newer ones run with a warning. |
 | Update `Compatibility Mode.md` | Promises that all older scripts run |
 | Update `Constants Block.md` | Still describes hex constants and string arguments |

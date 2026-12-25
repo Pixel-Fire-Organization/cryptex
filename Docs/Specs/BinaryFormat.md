@@ -75,5 +75,3 @@ Field sizes, order and byte order are open questions.
 As of `d52e7f4`:
 
 - Data without `CRXB` is read as an older form: a bare Script object without constants. Such a script fails validation as soon as an instruction uses a constant.
-- MessagePack 3.1.4 has known vulnerabilities according to the build warnings, and it reads untrusted files here. The design proposes a patched version.
-- `JsonScriptSerializer` still exists. It loses all constants on save. The design removes it [Planned].
