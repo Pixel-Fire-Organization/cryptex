@@ -16,7 +16,7 @@ Carries the result of a comparison to a conditional jump.
 - `jmp` neither reads nor clears it.
 - No other instruction clears it.
 
-A conditional jump should directly follow its `cmp`. The validator does not check this yet [Proposed].
+A conditional jump must directly follow its `cmp`. The validator checks this.
 
 ### Values
 

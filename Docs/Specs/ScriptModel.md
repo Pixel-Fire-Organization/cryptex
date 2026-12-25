@@ -46,7 +46,7 @@ A named list of instructions, and the unit that [`call`](../OpCodes/Function/Cal
 
 Execution starts at instruction 0 and ends after the last one. An empty chunk is valid and does nothing.
 
-Chunk names are case-sensitive. They should be unique: `GetChunk` returns the first match, so a second chunk with the same name can never run. The validator does not report this ([G8](ImplementationGaps.md)).
+Chunk names are case-sensitive. They should be unique: `GetChunk` returns the first match, so a second chunk with the same name could never run. The validator refuses such a script.
 
 ## ScriptInstruction
 

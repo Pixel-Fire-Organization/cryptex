@@ -2,7 +2,7 @@
 
 Where the code at `d52e7f4` differs from the design, or has a problem the design does not mention. Found while these specs were written, by reading the code and running small scripts against it.
 
-[Design](Design.md) lists the defects **A2 and A4** (appendix A) and the large planned changes (appendix B). They are not repeated here. The entries below are **G1 to G17**.
+[Design](Design.md) lists the defect **A4** (appendix A) and the large planned changes (appendix B). They are not repeated here. The entries below are **G1 to G17**.
 
 When an entry is fixed, delete it here and remove the note from the page that links to it.
 
@@ -13,9 +13,7 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G1 | `read` parses a line, not a character | Differs from the design |
 | G5 | `exit` cannot be undone on an executor | Later runs do nothing |
 | G6 | The host cannot read the error code | Only text |
-| G8 | Duplicate chunk names are accepted | A chunk never runs |
 | G9 | Public methods throw an internal exception type | Hosts cannot catch it by type |
-| G10 | Unknown opcode bytes are reported as unsupported | Misleading message |
 | G11 | Each executed instruction creates new objects | Slower than needed |
 | G12 | Constants of unknown kind are accepted | Damaged files load |
 | G13 | Extra bytes after the script are ignored | Damaged files load |
@@ -43,14 +41,6 @@ The code of a runtime error or `crash` appears only in the text given to `Printi
 `OpCodeInfo.Get` creates the instruction object, and an array of operand types where there are operands, each time an instruction runs. That is 56 bytes for `inc`. The project's own rules for contributors forbid allocations in this path. A table built once per executor avoids it.
 
 ## Loading and validating
-
-### G8: duplicate chunk names
-
-Two chunks with the same name pass validation. The first always wins.
-
-### G10: unknown opcode bytes
-
-The last member of `OpCodes` has the value 254, and the check for known opcodes compares with it. Bytes 64 to 254 are therefore reported as "not implemented" and only 255 as unknown.
 
 ### G12: unknown constant kinds
 

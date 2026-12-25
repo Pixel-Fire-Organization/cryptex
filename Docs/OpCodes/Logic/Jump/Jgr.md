@@ -39,8 +39,8 @@ Made in this order each time the instruction runs. A failed check stops the scri
 |---|---|---|
 | Exactly 1 operand | `VM2002` | Built |
 | `L` is Label | `VM2003` | Built |
-| `L` is inside the current chunk | `VM2012`, when the jump is taken | Built at run time. The validator does not check it (A2 in [Design](../../../Specs/Design.md)). |
-| A `cmp` comes first | Validation error, code not assigned | Missing. The check is [Proposed] for the validator. |
+| `L` is inside the current chunk | `InvalidJumpTarget` from the validator, `VM2012` when the jump is taken | Built (validator and run time) |
+| A `cmp` comes directly before, and no other jump leads here | `MissingComparison` from the validator | Built. Not checked at run time, where the jump is then not taken. |
 
 ## Flags
 
