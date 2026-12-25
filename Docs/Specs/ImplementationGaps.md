@@ -2,7 +2,7 @@
 
 Where the code at `d52e7f4` differs from the design, or has a problem the design does not mention. Found while these specs were written, by reading the code and running small scripts against it.
 
-[Design](Design.md) lists the defect **A4** (appendix A) and the large planned changes (appendix B). They are not repeated here. The entries below are **G1 to G17**.
+[Design](Design.md) lists known defects (appendix A) and the large planned changes (appendix B). They are not repeated here. The entries below are **G1 to G17**.
 
 When an entry is fixed, delete it here and remove the note from the page that links to it.
 
@@ -52,7 +52,6 @@ The code of a runtime error or `crash` appears only in the text given to `Printi
 
 ### G15: JavaScript tool
 
-- `for (const x of ...)` is refused with "ForInStatement is not supported".
 - `Program.Main` does not catch compile errors or a missing file, so the user sees a stack trace.
 - `Program.Main` converts the exit code to a 32-bit number. A `return` with a larger number throws.
 
