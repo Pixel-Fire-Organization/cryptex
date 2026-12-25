@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.19 (draft for review) |
+| Version | 0.20 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -125,7 +125,7 @@ Every slot and constant holds a `VMValue`:
 | Kind | Backed by |
 |---|---|
 | Undefined | nothing (an empty slot) |
-| Integer | `BigInteger`, limited only by the host (section 5.3). A `long` form is planned (section 5.4) |
+| Integer | `long`, or `BigInteger` if it does not fit (section 5.4). Limited only by the host (section 5.3). |
 | Float | `decimal` |
 | String | .NET `string` |
 
@@ -149,11 +149,11 @@ One memory unit per executor owns every slot, string, array and call frame, and 
 
 ### 5.4 Large integers
 
-Integers are `BigInteger` on purpose, so that scripts can work beyond 64 bits. [Built]
+Integers have no fixed size on purpose, so that scripts can work beyond 64 bits. [Built]
 
 SIMD helps less than it might seem. Adding big numbers means passing a carry from each part to the next, and SIMD lanes do not carry into each other. A [2026 study](https://arxiv.org/pdf/2604.21566) with AVX-512 reports gains that are modest at 512 to 4,096 bits and larger from 6,144 bits up. With SSE and AVX2 the gains for addition were small or negative.
 
-**Representation [Planned].** An integer is held as a 64-bit `long` while it fits. When a result no longer fits, it becomes a `BigInteger`. Very large numbers are expected to be rare, but they stay supported. Scripts see no difference.
+**Representation [Built].** An integer is held as a 64-bit `long` while it fits. When a result no longer fits, it becomes a `BigInteger`. Very large numbers are expected to be rare, but they stay supported. Scripts see no difference.
 
 - Arithmetic on two `long` values checks for overflow and, if it overflows, redoes the operation with `BigInteger`.
 - **Upcast:** a result too large for 64 bits becomes a `BigInteger`.
@@ -164,7 +164,7 @@ Further speed work is [Proposed], only if benchmarks call for it:
 1. **Use runtime improvements.** A [rewrite of `BigInteger`](https://github.com/dotnet/runtime/pull/125799), merged during .NET 11 development, roughly doubles some multiplications using 64-bit parts and CPU carry instructions, not SIMD. A [reported issue](https://github.com/dotnet/runtime/issues/138076) says small multiplications became slower, so benchmark before upgrading.
 2. **SIMD or a native library** only if benchmarks show that very large numbers are a real workload.
 
-Each script also needs a size limit per integer, enforced by the memory unit.
+The memory unit enforces a size limit for each integer (section 5.3).
 
 ## 6. Instruction set
 
@@ -673,3 +673,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.17 | 2026-12-25 | Memory unit with a byte limit, 64 MiB by default, and integers of at most 8 KiB by default |
 | 0.18 | 2026-12-25 | Instruction budget (off by default), cancellation, and one minute for all waits of a run |
 | 0.19 | 2026-12-25 | Console per executor, off by default. `read` stores the code of one character. No static output |
+| 0.20 | 2026-12-25 | Integers are held as `long` while they fit |

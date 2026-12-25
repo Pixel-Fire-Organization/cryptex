@@ -26,6 +26,6 @@ internal sealed class ShrMemInstruction : IInstruction
         if (!shift.IsInteger)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(val.AsInteger() >> CheckedMath.ShiftAmount(shift)));
+        vm.GetMemory().SetSlot(c.Args[0].Value, IntegerMath.ShiftRight(val, shift));
     }
 }

@@ -23,7 +23,7 @@ internal sealed class AddImmInstruction : IInstruction
         if (!aVal.IsInteger || !xVal.IsInteger)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(aVal.AsInteger() + xVal.AsInteger()));
+        vm.GetMemory().SetSlot(c.Args[0].Value, IntegerMath.Add(aVal, xVal));
     }
 }
 

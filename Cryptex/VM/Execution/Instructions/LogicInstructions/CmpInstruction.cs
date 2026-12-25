@@ -25,7 +25,7 @@ internal sealed class CmpInstruction : IInstruction
 
         int cmp;
         if (aVal.IsInteger)
-            cmp = aVal.AsInteger().CompareTo(bVal.AsInteger());
+            cmp = IntegerMath.Compare(aVal, bVal);
         else
             cmp = aVal.AsFloat().CompareTo(bVal.AsFloat());
 
