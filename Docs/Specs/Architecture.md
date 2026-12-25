@@ -15,7 +15,7 @@ The parts of Cryptex, how they depend on each other, and what happens to a scrip
 | Hooks | Application functions that scripts can call | [Built] | [Hooks](Hooks.md) |
 | Transpiler front ends | Source languages to Cryptex | JavaScript subset [Built] | [Transpiler](Transpiler.md) |
 | Assembler | Text assembly to Cryptex, and back | [Built] | [Text assembly](Assembly.md) |
-| Command line | Compile, check, run, inspect | [Planned] | [Command line](CommandLine.md) |
+| Command line | Compile, check, run, inspect | [Built] | [Command line](CommandLine.md) |
 
 ## Dependencies
 

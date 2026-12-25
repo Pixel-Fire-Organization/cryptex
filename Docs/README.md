@@ -53,7 +53,7 @@ A page may explain a consequence of the design in more detail than the design do
 | [Builds and signing](Specs/Builds.md) | Debug and release scripts | Planned |
 | [Transpiler](Specs/Transpiler.md) | JavaScript and later languages | JavaScript subset built |
 | [AOT and distribution](Specs/Distribution.md) | Native AOT, NuGet, C bindings | Partial |
-| [Command line](Specs/CommandLine.md) | `compile`, `check`, `run`, `inspect` | Planned |
+| [Command line](Specs/CommandLine.md) | `compile`, `check`, `run`, `inspect` | Built |
 | [Testing](Specs/Testing.md) | Tests, benchmarks and CI | Built |
 | [Version 2](Specs/Version2.md) | Threading and networking | Planned for v2 |
 | [Implementation gaps](Specs/ImplementationGaps.md) | Where the code differs from the design | |

@@ -41,3 +41,13 @@ jobs:
       - name: Run the checks
         shell: bash
         run: ./aot/Cryptex.AotTest
+
+      - name: Publish the command line tool
+        run: dotnet publish Cryptex.Cli -c Release -r ${{ matrix.rid }} --output cli
+
+      - name: Test the command line tool
+        shell: bash
+        run: |
+          export CRYPTEX_PROGRAM="$PWD/cli/cryptex"
+          if [ "$RUNNER_OS" = Windows ]; then export CRYPTEX_PROGRAM="$(cygpath -w "$CRYPTEX_PROGRAM.exe")"; fi
+          dotnet test Cryptex.Cli.Tests -c Release

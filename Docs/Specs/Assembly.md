@@ -102,4 +102,4 @@ Both classes are part of the `Cryptex` library, in `Cryptex.VM.Assembler`.
 - Names of slots become comments: `; $0 is counter`.
 - Characters that are invisible, or that change the order of the text around them, are printed as `\uXXXX`.
 
-`inspect` in the [command line](CommandLine.md) will print a debug script this way.
+`inspect` in the [command line](CommandLine.md) prints a debug script this way.
