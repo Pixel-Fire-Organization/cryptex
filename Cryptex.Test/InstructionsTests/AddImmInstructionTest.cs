@@ -13,7 +13,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestAddImm_CorrectValues()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.AddImm, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -28,7 +28,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestSubImm_CorrectValues()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.SubImm, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -43,7 +43,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestMulImm_CorrectValues()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.MulImm, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -58,7 +58,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestDivImm_CorrectValues()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.DivImm, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -73,7 +73,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestModImm_CorrectValues()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.ModImm, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -88,7 +88,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestAddImm_FloatInMemory()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.AddImm, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -103,7 +103,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestAddImm_FloatConstant()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.AddImm, [Args.Mem(1), Args.Const(2)])
         ]);
@@ -118,7 +118,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestAddImm_MemArgInsteadOfConst()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.AddImm, [Args.Mem(1), Args.Mem(2)])
         ]);
@@ -131,7 +131,7 @@ public sealed class AddImmInstructionTest
     [Fact]
     public void TestDivImm_ByZero()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.DivImm, [Args.Mem(1), Args.Const(1)])
         ]);

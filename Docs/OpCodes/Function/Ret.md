@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 26 (`0x1A`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 26 (`0x1A`) |
 | Category | [Functions](../OpCodes.md) |
 
 ## Signature
@@ -18,15 +18,20 @@ Ends the current chunk and returns to the chunk that called it.
 
 ### Remarks
 
-- Clears the slots the chunk used, so nothing leaks between calls.
-- The value set by [`res`](Res.md) goes to the slot named by the `call`.
-- Functions are designed in [Functions](../../Specs/Functions.md).
+- Clears the slots of the chunk, so nothing leaks between calls.
+- The value set by [`res`](Res.md) goes to the slot named by the `call`. Without `res` that slot is emptied.
+- In the chunk where the run started it ends the script with exit code 0. The slots stay readable for the host.
+- **Every chunk needs a `ret` as its last instruction.** The validator reports `MissingReturn` otherwise.
+- See [Functions](../../Specs/Functions.md) for all rules.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- There is a matching `call`
+| Check | Error | State |
+|---|---|---|
+| No operands | `VM2002` | Built |
+| A chunk does not run past its last instruction | `VM2038` | Built. Possible only if the script was changed after the validation. |
 
 ## Example
 
@@ -34,11 +39,6 @@ Required by the design. No error codes are assigned yet. The [common checks](../
 res $0
 ret
 ```
-
-## Open questions
-
-- What does `ret` do in the entry chunk? The first version of this page said that execution stops; the design requires a matching `call`.
-- What happens when a called chunk reaches its end without `ret`?
 
 ## Related
 

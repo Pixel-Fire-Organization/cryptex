@@ -14,6 +14,7 @@ Carries the result of a comparison to a conditional jump.
 
 - Every conditional [jump](../OpCodes/Logic/JumpInstructions.md) reads the flag and sets it back to `None`, whether or not it jumps.
 - `jmp` neither reads nor clears it.
+- [`call`](../OpCodes/Function/Call.md) and [`ret`](../OpCodes/Function/Ret.md) clear it.
 - No other instruction clears it.
 
 A conditional jump must directly follow its `cmp`. The validator checks this.

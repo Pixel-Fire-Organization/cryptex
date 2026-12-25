@@ -1,5 +1,6 @@
 using System.Numerics;
 using Cryptex.Exceptions;
+using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 
 namespace Cryptex.VM.Execution;
@@ -9,18 +10,20 @@ public sealed class Executor
     public static VMVersion VM_VERSION { get; } = new(1, 0); // This must be changed on each publish.
 
     private readonly ExecutorMemory m_memory;
+    private readonly CallStack m_calls;
     private readonly Script m_script;
     private readonly ExecutorLimits m_limits;
     private BigInteger m_exitCode = 0;
-    private bool m_vmExited;
+    private bool m_finished;
 
     private CompareFlag m_compareFlag;
     private bool m_hasError;
     private ErrorCodes m_errorCode;
-    private bool m_jumpPending;
-    private int m_jumpTarget;
 
+    private int m_chunkIndex;
+    private ScriptInstruction[] m_instructions = [];
     private int m_instructionIndex;
+    private int m_nextInstruction;
     private long m_instructionsLeft;
     private TimeSpan m_waitTimeLeft;
     private CancellationToken m_cancellationToken;
@@ -30,6 +33,7 @@ public sealed class Executor
         m_script = script;
         m_limits = limits ?? ExecutorLimits.Default;
         m_memory = new ExecutorMemory(m_limits);
+        m_calls = new CallStack(m_memory);
     }
 
     /// <summary>
@@ -70,11 +74,8 @@ public sealed class Executor
     /// </summary>
     public ErrorCodes? PendingError => m_hasError ? m_errorCode : null;
 
-    /// <summary>Notes the position for errors, and checks whether the script may go on.</summary>
-    internal void BeginInstruction(int index)
+    private void CheckRunLimits()
     {
-        m_instructionIndex = index;
-
         if (m_cancellationToken.IsCancellationRequested)
             throw new VMRuntimeException(ErrorCodes.VM2026_ExecutionCancelled);
         if (m_instructionsLeft == 0)
@@ -98,6 +99,7 @@ public sealed class Executor
 
     internal ExecutorMemory GetMemory() => m_memory;
 
+    /// <summary>The slots of the chunk that ran last. That is a called chunk if the run ended inside of it.</summary>
     public string DumpMemory() => m_memory.DumpMemory();
 
     /// <summary>The bytes that the script uses, as counted against <see cref="ExecutorLimits.MaxMemory" />.</summary>
@@ -105,17 +107,16 @@ public sealed class Executor
 
     public BigInteger GetExitCode() => m_exitCode;
 
+    /// <summary>One slot of the chunk that ran last, like <see cref="DumpMemory" />.</summary>
     public VMValue GetValueInMemory(int location) => m_memory.GetSlot(location);
-    
+
     internal VMValue GetConstant(int index) => m_script.ConstantsBlock.Get(index);
 
     internal void ExitInstructionCall(BigInteger code)
     {
-        m_vmExited = true;
+        m_finished = true;
         m_exitCode = code;
     }
-
-    internal bool HasExitBeenCalled() => m_vmExited;
 
     internal CompareFlag GetCompareFlag() => m_compareFlag;
     internal void SetCompareFlag(CompareFlag flag) => m_compareFlag = flag;
@@ -146,21 +147,45 @@ public sealed class Executor
 
     internal void RequestJump(int instructionIndex)
     {
-        m_jumpPending = true;
-        m_jumpTarget = instructionIndex;
+        if ((uint)instructionIndex >= (uint)m_instructions.Length)
+            throw new VMRuntimeException(ErrorCodes.VM2012_InstructionArgumentIsOutOfRange);
+
+        m_nextInstruction = instructionIndex;
     }
 
-    internal bool TryConsumeJump(out int target)
+    internal void AddArgument(VMValue value) => m_calls.AddArgument(value);
+
+    internal void SetResult(VMValue value) => m_calls.SetResult(value);
+
+    internal void Call(int chunk, int resultSlot)
     {
-        if (!m_jumpPending)
+        if (!m_script.HasChunk(chunk))
+            throw new VMRuntimeException(ErrorCodes.VM2000_NoChunkFoundToExecute);
+
+        m_calls.Enter(m_chunkIndex, m_nextInstruction, resultSlot);
+        EnterChunk(chunk, 0);
+    }
+
+    /// <summary>Goes back to the caller. In the chunk where the run started it ends the script.</summary>
+    internal void Return()
+    {
+        if (m_calls.IsEmpty)
         {
-            target = 0;
-            return false;
+            m_finished = true;
+            return;
         }
 
-        target = m_jumpTarget;
-        m_jumpPending = false;
-        return true;
+        var caller = m_calls.Leave();
+        EnterChunk(caller.Chunk, caller.NextInstruction);
+    }
+
+    private void EnterChunk(int chunk, int instruction)
+    {
+        m_chunkIndex = chunk;
+        m_instructions = m_script.Chunks[chunk].Instructions;
+        m_instructionIndex = -1;
+        m_nextInstruction = instruction;
+        m_compareFlag = CompareFlag.None;
     }
 
     /// <summary>
@@ -173,37 +198,71 @@ public sealed class Executor
         try
         {
             CheckRunnable(chunk);
-            m_script.Chunks[chunk].Execute(this);
+            EnterChunk(chunk, 0);
+            RunInstructions();
             return true;
         }
         catch (TerminateInstructionFoundException ex)
         {
             m_exitCode = -2;
-            Fail(ErrorCodes.VM2008_InvalidInstructionFoundInScriptChunk, ex.Message, chunk);
+            Fail(ErrorCodes.VM2008_InvalidInstructionFoundInScriptChunk, ex.Message);
         }
         catch (VMRuntimeException ex)
         {
             m_exitCode = -1;
-            Fail(ex.Code, ex.Code.ToMessage(), chunk);
+            Fail(ex.Code, ex.Code.ToMessage());
         }
         catch (Exception ex)
         {
             m_exitCode = -1;
-            Fail(ErrorCodes.VM2018_UnexpectedInternalError, ErrorCodes.VM2018_UnexpectedInternalError.ToMessage(), chunk, ex);
+            Fail(ErrorCodes.VM2018_UnexpectedInternalError, ErrorCodes.VM2018_UnexpectedInternalError.ToMessage(), ex);
         }
 
         return false;
     }
 
+    // One loop for all chunks. If each call started its own, deep calls would overflow the stack of .NET.
+    private void RunInstructions()
+    {
+        var opCodes = OpCodeInfo.Table;
+        while (!m_finished)
+        {
+            var index = m_nextInstruction;
+            if ((uint)index >= (uint)m_instructions.Length)
+                throw new VMRuntimeException(ErrorCodes.VM2038_MissingReturn);
+
+            m_instructionIndex = index;
+            m_nextInstruction = index + 1;
+            CheckRunLimits();
+
+            ref readonly var instruction = ref m_instructions[index];
+            var implementation = opCodes[(byte)instruction.Code].Instruction;
+            if (implementation is null)
+                throw new VMRuntimeException(ErrorCodes.VM2008_InvalidInstructionFoundInScriptChunk);
+
+            CheckSlots(instruction);
+            implementation.Execute(instruction, this);
+        }
+    }
+
+    // Done here for every instruction, so that none can forget it and a rejected one has changed nothing.
+    private void CheckSlots(in ScriptInstruction instruction)
+    {
+        foreach (var arg in instruction.Args)
+            if (arg.Type == InstructionArgumentType.MemoryAddress)
+                m_memory.CheckSlot(arg.Value);
+    }
+
     private void Reset()
     {
+        m_calls.Clear();
         m_memory.Clear();
         m_exitCode = 0;
-        m_vmExited = false;
+        m_finished = false;
         m_compareFlag = CompareFlag.None;
         m_hasError = false;
         m_errorCode = default;
-        m_jumpPending = false;
+        m_chunkIndex = -1;
         m_instructionIndex = -1;
         m_instructionsLeft = m_limits.MaxInstructions;
         m_waitTimeLeft = m_limits.MaxWaitTime;
@@ -220,14 +279,14 @@ public sealed class Executor
             throw new VMRuntimeException(ErrorCodes.VM2000_NoChunkFoundToExecute);
     }
 
-    private void Fail(ErrorCodes code, string message, int chunkIndex, Exception? cause = null)
+    private void Fail(ErrorCodes code, string message, Exception? cause = null)
     {
-        var chunk = m_instructionIndex < 0 ? null : m_script.Chunks[chunkIndex];
+        var chunk = m_chunkIndex < 0 ? null : m_script.Chunks[m_chunkIndex];
         LastError = new ScriptRuntimeError
         {
             Code = code,
             Message = message,
-            ChunkIndex = chunk is null ? -1 : chunkIndex,
+            ChunkIndex = m_chunkIndex,
             ChunkName = chunk?.ChunkName,
             InstructionIndex = m_instructionIndex,
             Source = chunk?.FindSource(m_instructionIndex),

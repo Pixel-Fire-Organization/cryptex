@@ -19,6 +19,11 @@ public sealed class ExecutorMemory
 
     private readonly List<VMValue[]> m_pages = [];
 
+    // Each call has its own slots, which start behind those that its caller has used. The caller waits meanwhile, so
+    // it cannot use more of them.
+    private long m_firstSlot;
+    private int m_usedSlots;
+
     public ExecutorMemory(ExecutorLimits? limits = null) => Limits = limits ?? ExecutorLimits.Default;
 
     internal ExecutorLimits Limits { get; }
@@ -42,7 +47,29 @@ public sealed class ExecutorMemory
     internal void Clear()
     {
         m_pages.Clear();
+        m_firstSlot = 0;
+        m_usedSlots = 0;
         UsedBytes = 0;
+    }
+
+    /// <summary>Gives a called chunk its own empty slots, numbered from 0.</summary>
+    /// <returns>The slots of the caller, for <see cref="CloseWindow" />.</returns>
+    internal MemoryWindow OpenWindow()
+    {
+        var caller = new MemoryWindow(m_firstSlot, m_usedSlots);
+        m_firstSlot += m_usedSlots;
+        m_usedSlots = 0;
+        return caller;
+    }
+
+    /// <summary>Empties the slots of a called chunk and goes back to those of its caller.</summary>
+    internal void CloseWindow(MemoryWindow caller)
+    {
+        for (var slot = 0; slot < m_usedSlots; slot++)
+            RemoveSlot(slot);
+
+        m_firstSlot = caller.FirstSlot;
+        m_usedSlots = caller.UsedSlots;
     }
 
     /// <summary>Fails when a script may not use the slot, whether to read or to write.</summary>
@@ -61,88 +88,54 @@ public sealed class ExecutorMemory
         if (value.LargeIntegerBytes > Limits.MaxIntegerSize)
             throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge);
 
-        var pageIndex = slot >> PAGE_SHIFT;
-        EnsurePage(pageIndex);
-        ref var target = ref m_pages[pageIndex][slot & PAGE_MASK];
+        var position = m_firstSlot + slot;
+        EnsurePage((int)(position >> PAGE_SHIFT));
+        ref var target = ref At(position);
         // Copies of a string or integer share their data in .NET, but each is charged in full. That can only overcount.
         Charge((long)value.ContentBytes - target.ContentBytes);
         target = value;
+        if (slot >= m_usedSlots)
+            m_usedSlots = slot + 1;
     }
 
     public VMValue GetSlot(int slot)
     {
-        if (slot < 0)
-            return VMValue.Undefined;
-
-        var pageIndex = slot >> PAGE_SHIFT;
-        return pageIndex < m_pages.Count
-            ? m_pages[pageIndex][slot & PAGE_MASK]
-            : VMValue.Undefined;
+        // Also keeps a chunk away from the slots of its caller, which are the ones before slot 0.
+        return IsUsed(slot) ? At(m_firstSlot + slot) : VMValue.Undefined;
     }
-    
+
     public VMValue RemoveSlot(int slot)
     {
-        if (slot < 0)
+        if (!IsUsed(slot))
             return VMValue.Undefined;
 
-        var pageIndex = slot >> PAGE_SHIFT;
-        if (pageIndex >= m_pages.Count)
-            return VMValue.Undefined;
-
-        var offset = slot & PAGE_MASK;
-        var val = m_pages[pageIndex][offset];
+        ref var target = ref At(m_firstSlot + slot);
+        var val = target;
         Charge(-val.ContentBytes);
-        m_pages[pageIndex][offset] = VMValue.Undefined;
+        target = VMValue.Undefined;
         return val;
     }
 
     /// <summary>
-    ///     Returns a human-readable dump of every set memory slot, in ascending slot order.
+    ///     Returns a human-readable dump of every set memory slot of the current chunk, in ascending slot order.
     ///     Returns <c>"&lt;EMPTY&gt;"</c> when no slots have been written.
     /// </summary>
     public string DumpMemory()
     {
-        // Fast path: check for any non-undefined value before building a StringBuilder.
-        if (!HasAnyValue())
-            return "<EMPTY>";
-
         StringBuilder sb = new();
-
-        for (var pageIndex = 0; pageIndex < m_pages.Count; pageIndex++)
+        for (var slot = 0; slot < m_usedSlots; slot++)
         {
-            var page = m_pages[pageIndex];
-            for (var offset = 0; offset < PAGE_SIZE; offset++)
-            {
-                var val = page[offset];
-                if (val.IsUndefined)
-                    continue;
-
-                var slot = (pageIndex << PAGE_SHIFT) | offset;
-                sb.Append('[');
-                sb.Append(slot);
-                sb.Append("]: `");
-                sb.Append(val.ToString());
-                sb.Append("`\n");
-            }
+            var val = GetSlot(slot);
+            if (!val.IsUndefined)
+                sb.Append('[').Append(slot).Append("]: `").Append(val.ToString()).Append("`\n");
         }
 
-        return sb.ToString();
+        return sb.Length == 0 ? "<EMPTY>" : sb.ToString();
     }
 
-    private bool HasAnyValue()
-    {
-        for (var p = 0; p < m_pages.Count; p++)
-        {
-            var page = m_pages[p];
-            for (var o = 0; o < PAGE_SIZE; o++)
-            {
-                if (!page[o].IsUndefined)
-                    return true;
-            }
-        }
+    private bool IsUsed(int slot) => (uint)slot < (uint)m_usedSlots;
 
-        return false;
-    }
+    private ref VMValue At(long position) => ref m_pages[(int)(position >> PAGE_SHIFT)][position & PAGE_MASK];
 
     private void EnsurePage(int pageIndex)
     {

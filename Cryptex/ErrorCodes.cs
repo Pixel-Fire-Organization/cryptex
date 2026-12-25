@@ -47,6 +47,7 @@ public enum ErrorCodes
     VM2035_HookFailed,
     VM2036_WaitLimitExceeded,
     VM2037_NoInputAvailable,
+    VM2038_MissingReturn,
 }
 
 public static class ErrorCodesExtensions
@@ -130,7 +131,7 @@ public static class ErrorCodesExtensions
             case ErrorCodes.VM2028_TooManyCallArguments:
                 return "A call has more arguments than are allowed.";
             case ErrorCodes.VM2029_ReturnWithoutCall:
-                return "A chunk that was not called cannot return.";
+                return "A chunk that was not called has nobody to give a result to.";
             case ErrorCodes.VM2030_ArrayIndexOutOfRange:
                 return "The index is outside the array.";
             case ErrorCodes.VM2031_StringPositionOutOfRange:
@@ -147,6 +148,8 @@ public static class ErrorCodesExtensions
                 return "The script waits longer than the host allows.";
             case ErrorCodes.VM2037_NoInputAvailable:
                 return "There is no more input, or the host did not enable it.";
+            case ErrorCodes.VM2038_MissingReturn:
+                return "The chunk ended without a return.";
         }
 
         return string.Empty;

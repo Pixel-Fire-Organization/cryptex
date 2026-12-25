@@ -10,7 +10,7 @@ public sealed class PrintInstructionTest
         var printed = new List<string>();
         var console = new ScriptConsole { Output = printed.Add };
 
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,  [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Print, [Args.Mem(1)])
         ]);
@@ -29,7 +29,7 @@ public sealed class PrintInstructionTest
         var printed = new List<string>();
         var console = new ScriptConsole { Output = printed.Add };
 
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,  [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Print, [Args.Mem(1)])
         ]);
@@ -45,7 +45,7 @@ public sealed class PrintInstructionTest
     [Fact]
     public void TestPrint_UndefinedSlot_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Print, [Args.Mem(99)])
         ]);
         Script script = new Script("script", [chunk]);
@@ -57,7 +57,7 @@ public sealed class PrintInstructionTest
     [Fact]
     public void TestPrint_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Print, [Args.Const(0)])
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(1)]);

@@ -27,12 +27,13 @@ public sealed class ReleaseFileTest : IDisposable
         composer.AddConstant(VMValue.FromInteger(result));
         return composer
             .WithEntryPoint("secret start")
-            .AddChunk("secret helper", c => c.Emit(OpCodes.Load, Args.Mem(0), Args.Const(0)))
+            .AddChunk("secret helper", c => c.Emit(OpCodes.Load, Args.Mem(0), Args.Const(0)).Emit(OpCodes.Ret))
             .AddChunk("secret start", c => c
                 .MarkSource(3, 5)
                 .NameLabel("secret label")
                 .NameVariable(1, "secret variable")
-                .Emit(OpCodes.Load, Args.Mem(1), Args.Const(0)))
+                .Emit(OpCodes.Load, Args.Mem(1), Args.Const(0))
+                .Emit(OpCodes.Ret))
             .Build();
     }
 

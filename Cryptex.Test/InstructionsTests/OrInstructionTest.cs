@@ -9,7 +9,7 @@ public sealed class OrInstructionTest
     [Fact]
     public void TestOr_MemoryAddresses()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Or, [Args.Mem(1), Args.Mem(2)])
@@ -27,7 +27,7 @@ public sealed class OrInstructionTest
     public void TestOr_MemoryAddressAndDecimalValue()
     {
         // Constant type — Or only accepts MemoryAddress for the second operand.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Or, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -42,7 +42,7 @@ public sealed class OrInstructionTest
     [Fact]
     public void TestOr_FloatingInMemoryAddresses()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Or, [Args.Mem(1), Args.Mem(2)])
@@ -60,7 +60,7 @@ public sealed class OrInstructionTest
     [Fact]
     public void TestOr_MemoryAddresses_Floating()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Or, [Args.Mem(1), Args.Mem(2)])
@@ -80,7 +80,7 @@ public sealed class OrInstructionTest
     public void TestOr_MemoryAddressAndDecimalValue_Floating()
     {
         // Constant type — invalid type, fails immediately.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Or, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -96,7 +96,7 @@ public sealed class OrInstructionTest
     [Fact]
     public void TestOr_IncorrectFirstArgument()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Or, [Args.Const(0), Args.Const(1)])
         ]);

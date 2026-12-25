@@ -8,17 +8,19 @@ public sealed class MissingDataTest
 {
     private const string INC = """{"Code":5,"Args":[{"Value":0,"Type":2}]}""";
 
-    private const string EMPTY_SCRIPT = """{"EntryPoint":0,"Chunks":[{"Instructions":[]}]}""";
+    private const string EMPTY_CHUNK = """{"Instructions":[{"Code":26,"Args":[]}]}""";
+
+    private const string EMPTY_SCRIPT = """{"EntryPoint":0,"Chunks":[{"Instructions":[{"Code":26,"Args":[]}]}]}""";
 
     private static byte[] File(string script, string constants = "[]", string debug = "{}") =>
         FileBytes.FromJson($$"""{"Script":{{script}},"Constants":{{constants}},"Debug":{{debug}}}""");
 
     private static string ScriptJson(string chunks) => $$"""{"EntryPoint":0,"Chunks":{{chunks}}}""";
 
-    private static string MainChunk(string instructions) => $$"""[{"Instructions":{{instructions}}}]""";
+    private static string MainChunk(string instructions) => $$"""[{"Instructions":[{{instructions}},{"Code":26,"Args":[]}]}]""";
 
     [Fact]
-    public void Load_CompleteFile_Succeeds() => Assert.NotNull(ScriptLoader.Load(File(ScriptJson(MainChunk($"[{INC}]"))), FileBytes.AllowDebug));
+    public void Load_CompleteFile_Succeeds() => Assert.NotNull(ScriptLoader.Load(File(ScriptJson(MainChunk(INC))), FileBytes.AllowDebug));
 
     [Theory]
     [InlineData("""{"Code":6,"Args":null}""")]
@@ -27,7 +29,7 @@ public sealed class MissingDataTest
     [InlineData("""{"Code":1,"Args":null}""")]
     public void Load_NullOperands_ReportsPosition(string instruction)
     {
-        var data = File(ScriptJson(MainChunk($"[{INC},{instruction}]")),
+        var data = File(ScriptJson(MainChunk($"{INC},{instruction}")),
             debug: """{"Chunks":[{"Index":0,"Name":"main"}]}""");
 
         Assert.Null(ScriptLoader.Load(data, FileBytes.AllowDebug));
@@ -42,7 +44,7 @@ public sealed class MissingDataTest
     [Fact]
     public void Load_NullChunk_ReportsMissingData()
     {
-        var data = File(ScriptJson("""[{"Instructions":[]},null]"""), debug: """{"Chunks":[{"Index":1,"Name":"a"}]}""");
+        var data = File(ScriptJson($"""[{EMPTY_CHUNK},null]"""), debug: """{"Chunks":[{"Index":1,"Name":"a"}]}""");
 
         Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug));
         Assert.Equal(ScriptValidationErrorCode.MissingData, Assert.Single(result.Errors).Code);
@@ -73,7 +75,7 @@ public sealed class MissingDataTest
     [InlineData(1)]
     public void Load_EntryPointOutsideTheScript_IsReported(int entryPoint)
     {
-        var data = File($$"""{"EntryPoint":{{entryPoint}},"Chunks":[{"Instructions":[]}]}""");
+        var data = File($$"""{"EntryPoint":{{entryPoint}},"Chunks":[{{EMPTY_CHUNK}}]}""");
 
         Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug));
         Assert.Equal(ScriptValidationErrorCode.InvalidEntryPoint, Assert.Single(result.Errors).Code);
@@ -96,7 +98,7 @@ public sealed class MissingDataTest
     {
         var script = new Script("a",
         [
-            new ScriptChunk("main", [new ScriptInstruction(OpCodes.Add, null!), new ScriptInstruction(OpCodes.Inc, [null!])]),
+            Args.Chunk("main", [new ScriptInstruction(OpCodes.Add, null!), new ScriptInstruction(OpCodes.Inc, [null!])]),
             new ScriptChunk("other", []) { Instructions = null! }
         ]);
 

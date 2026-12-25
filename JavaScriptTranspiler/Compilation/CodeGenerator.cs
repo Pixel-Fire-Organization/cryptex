@@ -65,8 +65,8 @@ internal sealed class CodeGenerator
                 throw Error(node, $"The script needs more than the {m_highestSlot + 1L} slots that are allowed.");
         }
 
-        // Jumps past the last statement need an instruction to land on.
-        Exit(0);
+        // Also what jumps past the last statement land on.
+        Emit(OpCodes.Ret);
         PatchJumps();
 
         return m_script.AddChunk(m_code.Build()).Build();

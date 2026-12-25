@@ -39,7 +39,10 @@ public sealed class SlotLimitTest
     [MemberData(nameof(OpCodeTableTest.BuiltOpCodes), MemberType = typeof(OpCodeTableTest))]
     public void EveryInstruction_ChecksEverySlotOperand(OpCodes code)
     {
-        foreach (var operands in OpCodeTableTest.ValidOperandLists(code))
+        var lists = OpCodeTableTest.ValidOperandLists(code).ToArray();
+        // A conditional jump is never valid alone. It has no slot operands.
+        Assert.True(lists.Length > 0 || code is >= OpCodes.Jeq and <= OpCodes.Jle);
+        foreach (var operands in lists)
         {
             for (var i = 0; i < operands.Length; i++)
             {
@@ -84,7 +87,7 @@ public sealed class SlotLimitTest
 
     private static void AssertRejected(OpCodes code, ScriptInstructionArgument[] operands, int runtimeError)
     {
-        var script = Args.Build("slot", [OpCodeTableTest.ConstantFor(code)], new ScriptInstruction(code, operands));
+        var script = OpCodeTableTest.BuildScript(code, operands);
         var error = Assert.Single(ScriptValidator.Validate(script).Errors);
         Assert.Equal(ScriptValidationErrorCode.SlotOutOfRange, error.Code);
         Assert.Equal(("main", 0), (error.ChunkName, error.InstructionIndex));

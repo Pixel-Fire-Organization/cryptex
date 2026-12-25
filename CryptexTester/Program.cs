@@ -26,7 +26,8 @@ ScriptChunk main = new("main",
     new(OpCodes.Inc, [Mem(2)]), // 7: i++
     new(OpCodes.Cmp, [Mem(2), Mem(3)]), // 8: cmp i, limit
     new(OpCodes.Jle, [Label(3)]), // 9: i <= 1000 → jump to 3
-    new(OpCodes.Print, [Mem(1)]), // 3: print sum
+    new(OpCodes.Print, [Mem(1)]), // 10: print sum
+    new(OpCodes.Ret) // 11
 ]);
 
 Script script = new("loop-test", [main], constants);

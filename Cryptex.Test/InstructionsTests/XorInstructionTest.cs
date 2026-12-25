@@ -9,7 +9,7 @@ public sealed class XorInstructionTest
     [Fact]
     public void TestXor_MemoryAddresses()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Xor, [Args.Mem(1), Args.Mem(2)])
@@ -27,7 +27,7 @@ public sealed class XorInstructionTest
     public void TestXor_MemoryAddressAndConstant()
     {
         // Constant type — Xor only accepts MemoryAddress for the second operand.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Xor, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -43,7 +43,7 @@ public sealed class XorInstructionTest
     public void TestXor_MemoryAddressAndDecimalValue()
     {
         // Constant type — Xor only accepts MemoryAddress for the second operand.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Xor, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -58,7 +58,7 @@ public sealed class XorInstructionTest
     [Fact]
     public void TestXor_FloatingInMemoryAddresses()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Xor, [Args.Mem(1), Args.Mem(2)])
@@ -76,7 +76,7 @@ public sealed class XorInstructionTest
     [Fact]
     public void TestXor_MemoryAddresses_Floating()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Xor, [Args.Mem(1), Args.Mem(2)])
@@ -95,7 +95,7 @@ public sealed class XorInstructionTest
     public void TestXor_MemoryAddressAndConstant_Floating()
     {
         // Constant type — invalid type, fails immediately regardless of the constant's value.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Xor, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -112,7 +112,7 @@ public sealed class XorInstructionTest
     public void TestXor_MemoryAddressAndDecimalValue_Floating()
     {
         // Constant type — invalid type, fails immediately.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Xor, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -128,7 +128,7 @@ public sealed class XorInstructionTest
     [Fact]
     public void TestXor_IncorrectFirstArgument()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Xor, [Args.Const(0), Args.Const(1)])
         ]);
