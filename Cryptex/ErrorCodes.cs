@@ -45,6 +45,7 @@ public enum ErrorCodes
     VM2033_UnknownHook,
     VM2034_HookSignatureMismatch,
     VM2035_HookFailed,
+    VM2036_WaitLimitExceeded,
 }
 
 public static class ErrorCodesExtensions
@@ -140,6 +141,8 @@ public static class ErrorCodesExtensions
                 return "The hook has other arguments or another result.";
             case ErrorCodes.VM2035_HookFailed:
                 return "The hook threw an exception.";
+            case ErrorCodes.VM2036_WaitLimitExceeded:
+                return "The script waits longer than the host allows.";
         }
 
         return string.Empty;

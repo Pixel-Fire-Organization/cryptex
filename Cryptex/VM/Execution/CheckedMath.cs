@@ -57,10 +57,10 @@ internal static class CheckedMath
         }
     }
 
-    /// <param name="maxBytes">
-    ///     A larger result is refused before it is calculated. It may still be one byte too large, which the memory
-    ///     notices.
-    /// </param>
+    /// <summary>
+    ///     Refuses a result above the given size before it is calculated. It may still be one byte too large, which the
+    ///     memory notices.
+    /// </summary>
     internal static BigInteger Multiply(BigInteger left, BigInteger right, int maxBytes)
     {
         CheckBits(left.IsZero || right.IsZero ? 0 : Bits(left) + Bits(right) - 1, maxBytes);
