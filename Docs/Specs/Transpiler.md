@@ -17,23 +17,22 @@ Or for a file: `dotnet run --project JavaScriptTranspiler -- script.js`. The pro
 
 | Exception | Cause |
 |---|---|
-| `JavaScriptASTParseException` | The source is not valid JavaScript |
-| `ScriptCompileException` | Valid, but outside the subset. Has `Line` and `Column`, both starting at 1. |
-| `InvalidOperationException` | Syntax the C# tree does not know, such as `?.` or `import()`. No position. Also used for an invalid result, which would be a bug in the compiler. |
+| `JavaScriptASTParseException` | The source is not valid JavaScript, or nested too deeply to read. Has `Line` and `Column`, both starting at 1. |
+| `ScriptCompileException` | Valid, but outside the subset, or an expression that is too long to walk. Has `Line` and `Column`, both starting at 1. |
+| `InvalidOperationException` | The generated script is invalid, which would be a bug in the compiler |
 
 ## Pipeline
 
 ```mermaid
 flowchart LR
-    S["Source text"] --> A["acorn.js in Jint"]
-    A --> J["Syntax tree as JSON"]
-    J --> T["C# syntax tree"]
+    S["Source text"] --> A["Acornima"]
+    A --> T["Syntax tree"]
     T --> G["CodeGenerator"]
     G --> C["Composer"]
     C --> V["Validator"]
 ```
 
-`acorn` parses ECMAScript 2022, with `return` allowed at the top level. `CodeGenerator` walks the tree once and writes one chunk, `main`.
+[Acornima](https://github.com/adams85/acornima), a parser written in C#, reads ECMAScript 2022, with `return` allowed at the top level. `CodeGenerator` walks the tree once and writes one chunk, `main`.
 
 ## Supported language
 
@@ -98,17 +97,13 @@ end:
 
 As of `d52e7f4`:
 
-- The front end crashes in an AOT build, because it reads JSON by reflection (A4).
-- `for (const x of ...)` is refused with a message about `ForInStatement` ([G15](ImplementationGaps.md)).
 - The console app does not catch compile errors, so the user sees a .NET stack trace ([G15](ImplementationGaps.md)).
-- If `acorn.js` is missing next to the program, a line on the console says so and `Compile` throws `InvalidOperationException`.
 
 ## Next steps [Proposed]
 
 - **Functions, arrays, strings and hooks**, as the VM gains them. A call on a declared application object, `Player.heal(25)`, becomes a [hook](Hooks.md) call.
 - **A shared intermediate form** before the second language, so that code generation is written once. The code generator already separates its work into kinds, labels and slots; those parts can move there.
 - **Separate packages** for front ends, so that the runtime stays small.
-- **[Acornima](https://github.com/adams85/acornima)** in place of `acorn.js` and Jint. It is written in C#, and a small test ran under AOT. This would fix A4 and also remove the JSON step.
 
 ## Requirements for a front end
 
