@@ -1,7 +1,6 @@
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts.Loaders;
 using Cryptex.VM.Execution.Scripts.Validation;
-using MessagePack;
 
 namespace Cryptex.Test.LoadersTest;
 
@@ -10,7 +9,7 @@ namespace Cryptex.Test.LoadersTest;
 public sealed class DamagedFileTest : IDisposable
 {
     private const string EMPTY_SCRIPT =
-        """{"VMVersion":1,"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""";
+        """{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""";
 
     private readonly Action<Exception> m_writeException = PrintingDelegates.WriteException;
 
@@ -41,8 +40,8 @@ public sealed class DamagedFileTest : IDisposable
     [Fact]
     public void UnknownConstantKind_IsRefusedWithReason()
     {
-        byte[] data = [.. "CRXB"u8, .. MessagePackSerializer.ConvertFromJson(
-            $$"""{"Script":{{EMPTY_SCRIPT}},"Constants":[{"Kind":1,"Value":"1"},{"Kind":9,"Value":"1"}]}""")];
+        var data = FileBytes.FromJson(
+            $$"""{"Script":{{EMPTY_SCRIPT}},"Constants":[{"Kind":1,"Value":"1"},{"Kind":9,"Value":"1"}]}""");
 
         var error = AssertRefused(data);
 
@@ -60,10 +59,6 @@ public sealed class DamagedFileTest : IDisposable
         Assert.Equal(ScriptValidationErrorCode.CouldNotLoad, error.Code);
         Assert.Contains($"{count} unexpected byte(s)", error.Message);
     }
-
-    [Fact]
-    public void ExtraBytesInTheOldForm_AreRefused()
-        => AssertRefused([.. MessagePackSerializer.ConvertFromJson(EMPTY_SCRIPT), 0]);
 
     [Fact]
     public void UndefinedConstant_StillLoads()
@@ -122,12 +117,13 @@ public sealed class DamagedFileTest : IDisposable
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData("CRXB")]
-    public void RandomBytes_NeverThrow(string prefix)
+    [InlineData(0)]
+    [InlineData(4)]
+    [InlineData(18)]
+    public void RandomBytesAfterPartOfTheHeader_NeverThrow(int headerBytes)
     {
         var random = new Random(28);
-        byte[] start = [.. prefix.Select(c => (byte)c)];
+        var start = FileBytes.Header[..headerBytes];
         for (var i = 0; i < 5_000; i++)
         {
             var bytes = new byte[random.Next(200)];
@@ -142,9 +138,8 @@ public sealed class DamagedFileTest : IDisposable
         var nested = new byte[1_000_000];
         Array.Fill(nested, (byte)0x91); // An array with one element, which is again an array.
 
-        AssertRefused([.. "CRXB"u8, .. nested]);
-        AssertRefused([.. nested]);
+        AssertRefused([.. FileBytes.Header, .. nested]);
         // Under a key that the envelope does not know, which is skipped.
-        AssertRefused([.. "CRXB"u8, 0x81, 0xA1, (byte)'x', .. nested]);
+        AssertRefused([.. FileBytes.Header, 0x81, 0xA1, (byte)'x', .. nested]);
     }
 }

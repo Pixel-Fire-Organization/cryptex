@@ -4,12 +4,26 @@ The bytes of a script file. Design section 8.1. Binary is the only format in whi
 
 ## Layout [Built]
 
-| Offset | Size | Content |
-|---:|---:|---|
-| 0 | 4 | The letters `CRXB`: `43 52 58 42` |
-| 4 | rest | One [MessagePack](https://msgpack.org) object, the envelope |
+| Offset | Size | Field | Content today |
+|---:|---:|---|---|
+| 0 | 4 | Magic | The letters `CRXB`: `43 52 58 42` |
+| 4 | 2 | Format version | 1 |
+| 6 | 4 | VM version, major | 1 |
+| 10 | 2 | VM version, minor | 0 |
+| 12 | 1 | Build type | 0 debug, 1 release |
+| 13 | 1 | Reserved | 0 |
+| 14 | 4 | Signature length *n* | 0 |
+| 18 | *n* | Signature | Empty |
+| 18 + *n* | rest | Content | One [MessagePack](https://msgpack.org) object, the envelope |
 
-There is no length field, no checksum and no format version. Bytes after the envelope and constants of an unknown kind make the file unreadable. A file may have at most 16 MiB, unless the host sets `ExecutorLimits.MaxFileSize`.
+All header numbers are little-endian. The first 18 bytes decide whether the file is read at all:
+
+- A file without `CRXB` or with another format version is refused, whatever follows. This includes all files from before format version 1. They have to be compiled again.
+- The format version changes when this layout or the envelope changes in a way that older loaders would misread.
+- Release files and signatures are refused until they can be verified. See [Builds and signing](Builds.md).
+- A reserved byte that is not 0 is refused, so that it can get a meaning later.
+
+Bytes after the envelope and constants of an unknown kind make the file unreadable. A file may have at most 16 MiB, unless the host sets `ExecutorLimits.MaxFileSize`.
 
 ### Envelope
 
@@ -18,7 +32,7 @@ All objects are MessagePack **maps with property names as keys**. `ScriptMessage
 | Object | Keys |
 |---|---|
 | Envelope | `Script`, `Constants` |
-| Script | `VMVersion` (int), `ScriptName` (string), `EntryPointName` (string), `Chunks` (array) |
+| Script | `ScriptName` (string), `EntryPointName` (string), `Chunks` (array) |
 | Chunk | `Instructions` (array), `ChunkName` (string) |
 | Instruction | `Code` (int, the [opcode number](../OpCodes/OpCodes.md)), `Args` (array) |
 | Operand | `Value` (int), `Type` (int, see [Script model](ScriptModel.md)) |
@@ -28,12 +42,11 @@ A constant is stored as text whatever its kind: `"5"`, `"1.50"`, `"x"`. Numbers 
 
 ### Example
 
-A script named `demo` with one instruction, `load $0, 5`, and three constants takes 198 bytes. After the `CRXB` header the content, shown as JSON, is:
+A script named `demo` with one instruction, `load $0, 5`, and three constants takes 201 bytes. After the header the content, shown as JSON, is:
 
 ```json
 {
   "Script": {
-    "VMVersion": 1,
     "ScriptName": "demo",
     "EntryPointName": "main",
     "Chunks": [
@@ -55,23 +68,8 @@ A script named `demo` with one instruction, `load $0, 5`, and three constants ta
 
 ## Numbers that must stay stable
 
-Opcode numbers, operand types and value kinds are written as plain numbers. Changing one silently changes the meaning of every saved script. [Proposed]: every opcode gets an explicit number, and within a major version new ones are added only at the end. Today the opcode numbers are just positions in an enum.
+Opcode numbers, operand types and value kinds are written as plain numbers. Changing one silently changes the meaning of every saved script, so each has an explicit number in the code and `StoredNumbersTest` fixes them all. Within a major version, new opcodes are added only at the end. [Built]
 
-## Header additions [Proposed]
+## Signature [Suggested]
 
-| Field | Purpose |
-|---|---|
-| Format version | Lets the loader refuse a layout it does not know |
-| VM version, major and minor | Lets the loader reject a script before it parses it. See [Compatibility Mode](../VM/Compatibility%20Mode.md). |
-| Build type | Debug or release. See [Builds and signing](Builds.md). |
-| Signature | Proves that a release file was not changed |
-
-[Suggested]: the signature covers the other header fields as well as the content. If it did not, someone could change a release file's build type without breaking the signature.
-
-Field sizes, order and byte order are open questions.
-
-## Current implementation
-
-As of `d52e7f4`:
-
-- Data without `CRXB` is read as an older form: a bare Script object without constants. Such a script fails validation as soon as an instruction uses a constant.
+The signature covers the header fields as well as the content. If it did not, someone could change a release file's build type without breaking the signature.

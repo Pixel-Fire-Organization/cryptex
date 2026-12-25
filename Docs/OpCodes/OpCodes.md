@@ -26,7 +26,7 @@ chunk.Emit(OpCodes.Add,
 
 ## Numbers
 
-The number is the byte stored in a [binary script](../Specs/BinaryFormat.md). Today it is only the position in the `OpCodes` enum, so inserting or reordering a member breaks every saved script. [Proposed]: give each opcode an explicit number and add new ones only at the end within a major version.
+The number is the byte stored in a [binary script](../Specs/BinaryFormat.md). It is written explicitly in the `OpCodes` enum and never changes within a major version. [Proposed]: give each opcode an explicit number and add new ones only at the end within a major version.
 
 ## VM control
 
