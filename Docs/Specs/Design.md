@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.27 (draft for review) |
+| Version | 0.28 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -88,7 +88,7 @@ flowchart TD
 | Hooks | App functions callable from scripts | [Built] |
 | Transpiler front ends | Source languages to Cryptex | JavaScript subset [Built], others [Planned] |
 | Assembler | Text assembly to Cryptex, and back | [Built] |
-| CLI | Compile, check, run, inspect | [Planned] |
+| CLI | Compile, check, run, inspect | [Built] |
 
 ## 4. Script lifecycle
 
@@ -373,8 +373,8 @@ Every opcode has an explicit number. Within a major version, new opcodes are onl
 | | Debug | Release |
 |---|---|---|
 | Names and source positions | Included | Left out |
-| CLI inspection [Planned] | Allowed | Refused |
-| CLI modification [Planned] | Allowed | Refused |
+| CLI inspection | Allowed | Refused |
+| CLI modification (no command does this yet) | Allowed | Refused |
 | Signature | Optional | Required |
 
 A build flag alone cannot prevent tampering, because other tools can edit the bytes and flip the flag. So release files are signed with a private key, and the host verifies them with the public key. A changed file then fails to load. Signing does not hide the contents. The algorithm is ECDSA with P-256 and SHA-256, which is built into .NET.
@@ -611,8 +611,8 @@ CI publishes `Cryptex.AotTest` for all four platforms and runs it. Any warning f
 
 | Item | Status |
 |---|---|
-| CLI: `compile`, `check`, `run` | [Planned]. The transpiler already runs a `.js` file. |
-| CLI: `inspect` for debug scripts only (section 8.2) | [Planned], replaces the removed WPF inspector |
+| CLI: `compile`, `check`, `run` | [Built] |
+| CLI: `inspect` for debug scripts only (section 8.2) | [Built], replaces the removed WPF inspector |
 | Unit and stress tests (254 core and 65 transpiler, all passing), benchmarks | [Built] |
 
 ## 15. Roadmap
@@ -680,3 +680,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.25 | 2026-12-25 | String instructions: UTF-16 units, comparison by character code, positions from slots |
 | 0.26 | 2026-12-25 | Conversions, `pow`, `neg`, `abs`, `min`, `max`, `swap`, `type` and `jerr`. All planned instructions are built. |
 | 0.27 | 2026-12-25 | Text assembler and disassembler |
+| 0.28 | 2026-12-25 | Command line tool `cryptex` |

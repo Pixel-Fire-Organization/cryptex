@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using Cryptex.VM.Execution.Scripts.Validation;
+using MessagePack;
 
 namespace Cryptex.VM.Execution.Scripts.Loaders;
 
@@ -39,6 +40,23 @@ public static class ScriptLoader
         return IsTooLarge(new FileInfo(path).Length, options, out validationResult)
             ? null
             : LoadAndValidate(File.ReadAllBytes(path), out validationResult, options);
+    }
+
+    /// <summary>
+    ///     Tells which kind of file this claims to be, without checking its signature or content. A file can lie about
+    ///     it, so this only suits error messages and honest tools.
+    /// </summary>
+    /// <returns><c>null</c> if the data is no script file that this VM can read.</returns>
+    public static ScriptBuildType? ReadBuildType(ReadOnlySpan<byte> data)
+    {
+        try
+        {
+            return ScriptHeader.Read(data).BuildType;
+        }
+        catch (MessagePackSerializationException)
+        {
+            return null;
+        }
     }
 
     private static bool IsTooLarge(long size, ScriptLoadOptions? options, out ScriptValidationResult result)
