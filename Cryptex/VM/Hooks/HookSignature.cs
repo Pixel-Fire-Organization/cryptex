@@ -5,8 +5,8 @@ namespace Cryptex.VM.Hooks;
 
 /// <summary>
 ///     The name of a hook, the kinds of its parameters and the kind of its result. As text:
-///     <c>Player::Heal(int, string) -> int</c>. The types are <c>int</c>, <c>float</c> and <c>string</c>. Without an
-///     arrow the hook has no result.
+///     <c>Player::Heal(int, string) -> int</c>. The types are <c>int</c>, <c>float</c>, <c>string</c> and
+///     <c>array</c>. Without an arrow the hook has no result.
 /// </summary>
 public sealed class HookSignature : IEquatable<HookSignature>
 {
@@ -26,7 +26,7 @@ public sealed class HookSignature : IEquatable<HookSignature>
 
         m_parameters = [.. parameters];
         if (Array.Exists(m_parameters, kind => TypeName(kind) is null))
-            throw new ArgumentException("A parameter must be an integer, a float or a string.", nameof(parameters));
+            throw new ArgumentException("A parameter must be an integer, a float, a string or an array.", nameof(parameters));
         if (result is not VMValueKind.Undefined && TypeName(result) is null)
             throw new ArgumentOutOfRangeException(nameof(result));
 
@@ -89,6 +89,7 @@ public sealed class HookSignature : IEquatable<HookSignature>
             "int" => VMValueKind.Integer,
             "float" => VMValueKind.Float,
             "string" => VMValueKind.String,
+            "array" => VMValueKind.Array,
             _ => VMValueKind.Undefined
         };
         return kind is not VMValueKind.Undefined;
@@ -99,6 +100,7 @@ public sealed class HookSignature : IEquatable<HookSignature>
         VMValueKind.Integer => "int",
         VMValueKind.Float => "float",
         VMValueKind.String => "string",
+        VMValueKind.Array => "array",
         _ => null
     };
 

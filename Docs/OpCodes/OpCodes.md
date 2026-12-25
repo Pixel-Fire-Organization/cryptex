@@ -118,16 +118,13 @@ See also the [jump overview](Logic/JumpInstructions.md).
 
 ## Arrays
 
-> [!IMPORTANT]
-> This API is still in the planning phase and may change in the future.
-
 | Instruction | Effect | Number | Built | Since (VM version) |
 |---|---|---:|:---:|:---:|
-| [`arraccess $A, $B, X`](Array/ArrAccess.md) | Copies element `X` of the array in `$B` into `$A`. | 46 | ✕ | - |
-| [`arrcreate $A, X`](Array/ArrCreate.md) | Creates an array with `X` elements in `$A`. | 47 | ✕ | - |
-| [`arrfree $A`](Array/ArrFree.md) | Deletes the array in `$A` and returns its memory to the memory unit. | 48 | ✕ | - |
-| [`arrlen $A, $B`](Array/ArrLen.md) | Stores the number of elements of the array in `$B` in `$A`. | 49 | ✕ | - |
-| [`arrset $A, $B, X`](Array/ArrSet.md) | Sets element `X` of the array in `$B` to the value in `$A`. | 50 | ✕ | - |
+| [`arraccess $A, $B, X`](Array/ArrAccess.md) | Copies element `X` of the array in `$B` into `$A`. | 46 | ✔ | 1 |
+| [`arrcreate $A, X`](Array/ArrCreate.md) | Creates an array with `X` elements in `$A`. | 47 | ✔ | 1 |
+| [`arrfree $A`](Array/ArrFree.md) | Empties `$A`, which must hold an array. | 48 | ✔ | 1 |
+| [`arrlen $A, $B`](Array/ArrLen.md) | Stores the number of elements of the array in `$B` in `$A`. | 49 | ✔ | 1 |
+| [`arrset $A, $B, X`](Array/ArrSet.md) | Sets element `X` of the array in `$B` to the value in `$A`. | 50 | ✔ | 1 |
 
 ## Strings
 

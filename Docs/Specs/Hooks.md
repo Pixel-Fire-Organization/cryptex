@@ -36,6 +36,7 @@ public sealed class HealHook(Player player) : Hook<long, long>("Player::Heal")
 | `BigInteger` | `int` | |
 | `decimal` | `float` | |
 | `string` | `string` | `null` is not allowed as a result |
+| `VMValue[]` | `array` | A copy of the elements, in both directions |
 | `NoResult`, only as the result | nothing | `exec` empties its slot |
 
 There are classes for 0 to 4 parameters. For more of them, or when the types are known only at run time, inherit from `Hook`. It takes a `HookSignature` and gets the arguments as a list of values.
@@ -61,7 +62,7 @@ executor.ExecuteScript();
 
 `Player::Heal(int) -> int` is a group, a name, the types of the parameters and the type of the result. Without a result the arrow is left out: `Log::Write(string)`.
 
-- The types are `int`, `float` and `string`. Arrays may follow with [#46](ArraysAndStrings.md).
+- The types are `int`, `float`, `string` and `array`. The kind of the elements is not part of the signature, so a hook has to check it.
 - Group and name consist of ASCII letters, digits and `_`, and do not start with a digit. The group is only a part of the name.
 - A hook matches when everything is the same.
 

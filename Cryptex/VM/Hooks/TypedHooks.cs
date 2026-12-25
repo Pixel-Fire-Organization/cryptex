@@ -4,7 +4,7 @@ namespace Cryptex.VM.Hooks;
 
 /// <summary>
 ///     A hook with no parameters. The C# types make the signature: <c>int</c>, <c>long</c> and <c>BigInteger</c> are
-///     integers, <c>decimal</c> is a float, <c>string</c> is a string. Use <see cref="NoResult" /> if there is no result.
+///     integers, <c>decimal</c> is a float, <c>string</c> is a string, <c>VMValue[]</c> is an array. Use <see cref="NoResult" /> if there is no result.
 /// </summary>
 /// <param name="name">A group and a name: <c>Player::Heal</c>.</param>
 public abstract class Hook<TResult>(string name)
@@ -20,7 +20,7 @@ public abstract class Hook<TResult>(string name)
 
 /// <summary>
 ///     A hook with one parameter. The C# types make the signature: <c>int</c>, <c>long</c> and <c>BigInteger</c> are
-///     integers, <c>decimal</c> is a float, <c>string</c> is a string. Use <see cref="NoResult" /> if there is no result.
+///     integers, <c>decimal</c> is a float, <c>string</c> is a string, <c>VMValue[]</c> is an array. Use <see cref="NoResult" /> if there is no result.
 /// </summary>
 /// <param name="name">A group and a name: <c>Player::Heal</c>.</param>
 public abstract class Hook<T1, TResult>(string name)
@@ -41,7 +41,7 @@ public abstract class Hook<T1, TResult>(string name)
 
 /// <summary>
 ///     A hook with 2 parameters. The C# types make the signature: <c>int</c>, <c>long</c> and <c>BigInteger</c> are
-///     integers, <c>decimal</c> is a float, <c>string</c> is a string. Use <see cref="NoResult" /> if there is no result.
+///     integers, <c>decimal</c> is a float, <c>string</c> is a string, <c>VMValue[]</c> is an array. Use <see cref="NoResult" /> if there is no result.
 /// </summary>
 /// <param name="name">A group and a name: <c>Player::Heal</c>.</param>
 public abstract class Hook<T1, T2, TResult>(string name)
@@ -63,7 +63,7 @@ public abstract class Hook<T1, T2, TResult>(string name)
 
 /// <summary>
 ///     A hook with 3 parameters. The C# types make the signature: <c>int</c>, <c>long</c> and <c>BigInteger</c> are
-///     integers, <c>decimal</c> is a float, <c>string</c> is a string. Use <see cref="NoResult" /> if there is no result.
+///     integers, <c>decimal</c> is a float, <c>string</c> is a string, <c>VMValue[]</c> is an array. Use <see cref="NoResult" /> if there is no result.
 /// </summary>
 /// <param name="name">A group and a name: <c>Player::Heal</c>.</param>
 public abstract class Hook<T1, T2, T3, TResult>(string name)
@@ -86,7 +86,7 @@ public abstract class Hook<T1, T2, T3, TResult>(string name)
 
 /// <summary>
 ///     A hook with 4 parameters. The C# types make the signature: <c>int</c>, <c>long</c> and <c>BigInteger</c> are
-///     integers, <c>decimal</c> is a float, <c>string</c> is a string. Use <see cref="NoResult" /> if there is no result.
+///     integers, <c>decimal</c> is a float, <c>string</c> is a string, <c>VMValue[]</c> is an array. Use <see cref="NoResult" /> if there is no result.
 /// </summary>
 /// <param name="name">A group and a name: <c>Player::Heal</c>.</param>
 public abstract class Hook<T1, T2, T3, T4, TResult>(string name)

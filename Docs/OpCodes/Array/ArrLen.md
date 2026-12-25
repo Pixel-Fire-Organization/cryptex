@@ -5,8 +5,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 49 (`0x31`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 49 (`0x31`) |
 | Category | [Arrays](../OpCodes.md) |
 
 ## Signature
@@ -21,7 +21,8 @@ Stores the number of elements of the array in `$B` in `$A`.
 
 ### Remarks
 
-- Arrays are designed in [Arrays and strings](../../Specs/ArraysAndStrings.md).
+- Empty elements count too.
+- See [Arrays and strings](../../Specs/ArraysAndStrings.md) for the rules of arrays.
 
 ## Operands
 
@@ -32,9 +33,14 @@ Stores the number of elements of the array in `$B` in `$A`.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- `$B` holds an array
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 2 operands | `VM2002` | Built |
+| Both operands are MemoryAddress | `VM2003` | Built |
+| `$B` holds an array | `VM2011` | Built |
 
 ## Example
 

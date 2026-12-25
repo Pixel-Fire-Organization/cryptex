@@ -5,8 +5,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 50 (`0x32`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 50 (`0x32`) |
 | Category | [Arrays](../OpCodes.md) |
 
 ## Signature
@@ -23,8 +23,9 @@ Sets element `X` of the array in `$B` to the value in `$A`.
 
 - `$A` is the **source** here, unlike in most instructions.
 - The first element has index 0.
-- [Proposed]: the index may also come from a slot, so that a loop can walk an array.
-- Arrays are designed in [Arrays and strings](../../Specs/ArraysAndStrings.md).
+- The first value that is not empty decides the kind of all elements. This does not change when the elements are emptied.
+- An empty `$A` empties the element.
+- See [Arrays and strings](../../Specs/ArraysAndStrings.md) for the rules of arrays.
 
 ## Operands
 
@@ -32,15 +33,22 @@ Sets element `X` of the array in `$B` to the value in `$A`.
 |---|---|---|
 | `$A` | MemoryAddress | The value to store |
 | `$B` | MemoryAddress | The array to change |
-| `X` | Constant | Index |
+| `X` | Constant or MemoryAddress | Index |
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- `$B` holds an array
-- `X` is from 0 to length - 1
-- The new value fits in the memory limit
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 3 operands | `VM2002` | Built |
+| `$A` and `$B` are MemoryAddress, `X` is MemoryAddress or Constant | `VM2003` | Built |
+| `$B` holds an array | `VM2011` | Built |
+| `X` is an integer | `VM2011` | Built |
+| `X` is from 0 to length - 1 | `VM2030` | Built |
+| The value has the kind of the other elements, or is empty | `VM2011` | Built |
+| The new value fits in the memory limit | `VM2024` | Built |
 
 ## Example
 
@@ -48,10 +56,6 @@ Required by the design. No error codes are assigned yet. The [common checks](../
 load $0, 42
 arrset $0, $1, 5
 ```
-
-## Open questions
-
-- Is storing an empty `$A` allowed?
 
 ## Related
 
