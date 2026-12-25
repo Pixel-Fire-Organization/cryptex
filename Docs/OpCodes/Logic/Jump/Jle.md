@@ -1,0 +1,69 @@
+﻿# Jle
+
+| | |
+|---|---|
+| Status | [Built], since VM version 1 |
+| Opcode | 35 (`0x23`) |
+| Category | [Jumps](../../OpCodes.md) |
+
+## Signature
+
+```asm
+jle L
+```
+
+## Description
+
+Continues at label `L` if the left value was less than or equal to the right.
+
+### Remarks
+
+- The flag comes from a preceding [`cmp`](../Cmp.md).
+- Jumps when the flag is `Less` or `Equals`.
+- The flag is cleared whether or not the jump is taken.
+- If the flag is `None`, because no `cmp` came first, the jump is not taken.
+- `L` must be in the current chunk.
+- A label is stored as the zero-based index of an instruction in the chunk.
+
+## Operands
+
+| Operand | Type | Meaning |
+|---|---|---|
+| `L` | Label | The instruction to continue at |
+
+## Checks
+
+Made in this order each time the instruction runs. A failed check stops the script unless noted. See [Execution](../../../Specs/Execution.md) and [error codes](../../../ErrorCodes.md).
+
+| Check | Error | State |
+|---|---|---|
+| Exactly 1 operand | `VM2002` | Built |
+| `L` is Label | `VM2003` | Built |
+| `L` is inside the current chunk | `VM2012`, when the jump is taken | Built at run time. The validator does not check it (A2 in [Design](../../../Specs/Design.md)). |
+| A `cmp` comes first | Validation error, code not assigned | Missing. The check is [Proposed] for the validator. |
+
+## Flags
+
+Reads and clears `Compare`. See [VM Flags](../../../VM/VM%20Flags.md).
+
+## Current implementation
+
+As of `d52e7f4`:
+
+- A label may not point just past the last instruction. End the chunk with `exit 0` to give such a jump a target.
+
+## Example
+
+```asm
+    load $0, 5
+    load $1, 5
+    cmp $0, $1       ; Equals
+    jle target
+    load $2, 0       ; skipped
+target:
+    load $3, 1       ; $3 = 1
+```
+
+## Related
+
+[Cmp](../../Logic/Cmp.md), [Jmp](../../Logic/Jump/Jmp.md)
