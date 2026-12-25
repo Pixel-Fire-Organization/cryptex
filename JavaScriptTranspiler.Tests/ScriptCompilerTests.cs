@@ -1,5 +1,7 @@
 using Cryptex;
+using Cryptex.VM.Assembler;
 using Cryptex.VM.Execution;
+using Cryptex.VM.Execution.Scripts;
 using Cryptex.VM.Execution.Scripts.Loaders;
 using JavaScriptTranspiler.Compilation;
 
@@ -13,8 +15,19 @@ public class ScriptCompilerTests
         var script = ScriptLoader.LoadAndValidate(bytes, out var validation, new ScriptLoadOptions { AllowDebugScripts = true });
         Assert.True(validation.IsValid);
 
+        var result = Run(script!);
+        // Printed as text assembly and assembled again, the script must do the same.
+        Assert.True(ScriptAssembler.TryAssemble(ScriptDisassembler.Disassemble(script!), out var again, out _));
+        var second = Run(again);
+        Assert.Equal(result.Output, second.Output);
+        Assert.Equal(result.ExitCode, second.ExitCode);
+        return result;
+    }
+
+    private static (List<string> Output, int ExitCode) Run(Script script)
+    {
         var output = new List<string>();
-        var executor = new Executor(script!) { Console = new ScriptConsole { Output = output.Add } };
+        var executor = new Executor(script) { Console = new ScriptConsole { Output = output.Add } };
         Assert.True(executor.ExecuteScript());
         return (output, (int)executor.GetExitCode());
     }

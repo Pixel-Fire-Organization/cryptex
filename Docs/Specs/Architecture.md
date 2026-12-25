@@ -14,7 +14,7 @@ The parts of Cryptex, how they depend on each other, and what happens to a scrip
 | Memory | Slots in pages | [Built], no limits | [Memory](Memory.md) |
 | Hooks | Application functions that scripts can call | [Built] | [Hooks](Hooks.md) |
 | Transpiler front ends | Source languages to Cryptex | JavaScript subset [Built] | [Transpiler](Transpiler.md) |
-| Assembler | Text assembly to Cryptex | [Planned] | [Text assembly](Assembly.md) |
+| Assembler | Text assembly to Cryptex, and back | [Built] | [Text assembly](Assembly.md) |
 | Command line | Compile, check, run, inspect | [Planned] | [Command line](CommandLine.md) |
 
 ## Dependencies
