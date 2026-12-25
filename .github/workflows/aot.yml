@@ -13,17 +13,14 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      # The platforms of publish-cryptex-lib.yml.
+      # publish-cryptex-lib.yml also builds for osx-arm64 and osx-x64. They are left out here because the hosted macOS
+      # runners are expensive. Add them again with a self-hosted runner.
       matrix:
         include:
           - os: windows-latest
             rid: win-x64
           - os: ubuntu-latest
             rid: linux-x64
-          - os: macos-latest
-            rid: osx-arm64
-          - os: macos-15-intel
-            rid: osx-x64
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
