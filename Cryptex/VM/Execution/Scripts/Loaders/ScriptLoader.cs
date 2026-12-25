@@ -4,12 +4,6 @@ namespace Cryptex.VM.Execution.Scripts.Loaders;
 
 public static class ScriptLoader
 {
-    private static readonly IScriptSerializer[] Serializers =
-    [
-        new JsonScriptSerializer(),
-        new BinaryScriptSerializer(),
-    ];
-
     public static Script? Load(byte[] data, ExecutorLimits? limits = null) => LoadAndValidate(data, out _, limits);
 
     public static Script? Load(string path, ExecutorLimits? limits = null) => LoadAndValidate(path, out _, limits);
@@ -20,13 +14,7 @@ public static class ScriptLoader
         if (IsTooLarge(data.LongLength, limits, out validationResult))
             return null;
 
-        if (Serializers.FirstOrDefault(x => x.CanDeserialize(data)) is not { } serializer)
-        {
-            validationResult = CouldNotLoad("The data is empty.");
-            return null;
-        }
-
-        var script = serializer.Deserialize(data, out var problem);
+        var script = BinaryScriptSerializer.Deserialize(data, out var problem);
         if (script is null)
         {
             validationResult = CouldNotLoad($"The script data could not be read: {problem}");
@@ -65,12 +53,7 @@ public static class ScriptLoader
     private static ScriptValidationResult CouldNotLoad(string message) =>
         ScriptValidationResult.Failed(ScriptValidationErrorCode.CouldNotLoad, message);
 
-    public static byte[] Save(Script script, ScriptFormat format = ScriptFormat.Binary)
-        => GetSerializer(format).Serialize(script);
+    public static byte[] Save(Script script) => BinaryScriptSerializer.Serialize(script);
 
-    public static void Save(Script script, string path, ScriptFormat format = ScriptFormat.Binary)
-        => File.WriteAllBytes(path, Save(script, format));
-
-    private static IScriptSerializer GetSerializer(ScriptFormat format) =>
-        Serializers.FirstOrDefault(x => x.Format == format) ?? new BinaryScriptSerializer();
+    public static void Save(Script script, string path) => File.WriteAllBytes(path, Save(script));
 }

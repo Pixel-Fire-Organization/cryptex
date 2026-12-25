@@ -1,5 +1,6 @@
 ﻿using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts.Loaders;
+using Cryptex.VM.Execution.Scripts.Validation;
 
 namespace Cryptex.Test.LoadersTest;
 
@@ -11,15 +12,11 @@ public sealed class ScriptLoaderTest
         new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
         new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Mem(2)]));
 
-    // A chunk with no instructions: the execution loop completes immediately and succeeds.
-    private static Script EmptyScript() => new Script("empty_script",
-        [new ScriptChunk("main", [])], []);
-
     private static Script NopScript() => new Script("nop_script",
         [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
 
     [Fact]
-    public void Save_DefaultFormat_IsBinary()
+    public void Save_StartsWithTheMagicBytes()
     {
         var data = ScriptLoader.Save(NopScript());
 
@@ -30,18 +27,10 @@ public sealed class ScriptLoaderTest
     }
 
     [Fact]
-    public void Save_Json_ProducesJsonBytes()
-    {
-        var data = ScriptLoader.Save(NopScript(), ScriptFormat.Json);
-
-        Assert.Equal((byte)'{', data[0]);
-    }
-
-    [Fact]
     public void SaveLoad_Binary_RoundTrip_PreservesMetadataAndExecutes()
     {
         var original = AddScript();
-        var data = ScriptLoader.Save(original, ScriptFormat.Binary);
+        var data = ScriptLoader.Save(original);
 
         var loaded = ScriptLoader.Load(data);
 
@@ -53,56 +42,12 @@ public sealed class ScriptLoaderTest
     }
 
     [Fact]
-    public void SaveLoad_Json_RoundTrip_PreservesMetadataAndExecutes()
+    public void Load_RefusesJson()
     {
-        var original = EmptyScript();
-        var data = ScriptLoader.Save(original, ScriptFormat.Json);
+        var json = """{"VMVersion":1,"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}"""u8;
 
-        var loaded = ScriptLoader.Load(data);
-
-        Assert.NotNull(loaded);
-        Assert.Equal(original.ScriptName, loaded.ScriptName);
-        Assert.True(new Executor(loaded).ExecuteScript());
-    }
-
-    [Fact]
-    public void Load_AutoDetects_BinaryFormat()
-    {
-        var binaryData = ScriptLoader.Save(AddScript(), ScriptFormat.Binary);
-
-        var loaded = ScriptLoader.Load(binaryData);
-
-        Assert.NotNull(loaded);
-        Assert.Equal(ScriptFormat.Binary, new BinaryScriptSerializer().Format);
-        var executor = new Executor(loaded);
-        Assert.True(executor.ExecuteScript());
-        Assert.Equal(VMValue.FromInteger(10), executor.GetValueInMemory(1));
-    }
-
-    [Fact]
-    public void Load_AutoDetects_JsonFormat()
-    {
-        var jsonData = ScriptLoader.Save(EmptyScript(), ScriptFormat.Json);
-
-        var loaded = ScriptLoader.Load(jsonData);
-
-        Assert.NotNull(loaded);
-        Assert.True(new Executor(loaded).ExecuteScript());
-    }
-
-    [Fact]
-    public void Load_BinaryScript_LoadsCorrectly_RegardlessOfRequestedFormat()
-    {
-        // Auto-detection ensures binary data is always handled by the binary serializer,
-        // even when the caller saves with one format and loads without specifying format.
-        var binaryData = ScriptLoader.Save(AddScript(), ScriptFormat.Binary);
-        var jsonData = ScriptLoader.Save(EmptyScript(), ScriptFormat.Json);
-
-        var fromBinary = ScriptLoader.Load(binaryData);
-        var fromJson = ScriptLoader.Load(jsonData);
-
-        Assert.NotNull(fromBinary);
-        Assert.NotNull(fromJson);
+        Assert.Null(ScriptLoader.LoadAndValidate(json.ToArray(), out var result));
+        Assert.Equal(ScriptValidationErrorCode.CouldNotLoad, Assert.Single(result.Errors).Code);
     }
 
     [Fact]
