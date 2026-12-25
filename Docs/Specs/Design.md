@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.28 (draft for review) |
+| Version | 0.29 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -556,10 +556,11 @@ flowchart TD
 
 A variable keeps the type it was declared with. Unsupported code is rejected with its line and column. The full list of rules is in `README.md`.
 
+All front ends produce a shared form, and `Cryptex.Compiler` turns it into a script. So code generation is written once. The kind of every value is decided when compiling, in every language. Code where that is not possible is refused. See [Transpiler](Transpiler.md).
+
 ### 13.2 Next [Proposed]
 
 - Add functions, arrays, strings and hooks as the VM gains them. Calls on declared app objects (`Player.heal(25)`) map to hooks.
-- Give front ends a shared intermediate form before adding the second language, so code generation is written once.
 - Keep front ends as separate packages, so the runtime stays small.
 
 ## 14. Tooling and distribution
@@ -681,3 +682,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.26 | 2026-12-25 | Conversions, `pow`, `neg`, `abs`, `min`, `max`, `swap`, `type` and `jerr`. All planned instructions are built. |
 | 0.27 | 2026-12-25 | Text assembler and disassembler |
 | 0.28 | 2026-12-25 | Command line tool `cryptex` |
+| 0.29 | 2026-12-25 | Shared form and code generation for all front ends, kinds are decided when compiling |

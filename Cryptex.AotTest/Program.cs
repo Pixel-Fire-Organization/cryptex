@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using Cryptex.Compiler;
 using Cryptex.TranspilerTesting;
 using Cryptex.VM.Assembler;
 using Cryptex.VM.Composition;

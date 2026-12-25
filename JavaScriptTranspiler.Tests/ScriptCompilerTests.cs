@@ -1,4 +1,5 @@
 using Cryptex;
+using Cryptex.Compiler;
 using Cryptex.VM.Assembler;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.Scripts;
@@ -134,11 +135,11 @@ public class ScriptCompilerTests
     [Fact]
     public void TooManySlotsAreRejectedAtTheStatement()
     {
-        const string SOURCE = "let a = 1;\nlet b = 2;"; // Two slots for each line.
+        const string SOURCE = "let a = 1;\nlet b = 2;"; // One slot for each variable, and one for the values.
 
-        Assert.NotNull(ScriptCompiler.Compile(SOURCE, limits: new ExecutorLimits { HighestSlot = 3 }));
+        Assert.NotNull(ScriptCompiler.Compile(SOURCE, limits: new ExecutorLimits { HighestSlot = 2 }));
         var error = Assert.Throws<ScriptCompileException>(() =>
-            ScriptCompiler.Compile(SOURCE, limits: new ExecutorLimits { HighestSlot = 2 }));
+            ScriptCompiler.Compile(SOURCE, limits: new ExecutorLimits { HighestSlot = 1 }));
         Assert.Equal((2, 1), (error.Line, error.Column));
     }
 

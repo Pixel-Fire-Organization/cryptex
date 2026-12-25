@@ -29,6 +29,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
+      <ProjectReference Include="..\Cryptex.Compiler\Cryptex.Compiler.csproj" />
     </ItemGroup>
 
 </Project>
