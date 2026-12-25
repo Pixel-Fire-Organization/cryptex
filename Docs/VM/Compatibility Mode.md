@@ -46,7 +46,7 @@ As of `d52e7f4`:
   - The first `ExecuteScript` or `ExecuteChunk` on that executor writes one warning through `PrintingDelegates.WriteWarning`.
   - The instructions behave as in the current VM.
 - An instruction that is newer than the script's version is rejected with `UnsupportedOpCode`.
-- `OpCodeInfo.Get(code, scriptVersion)` can choose an implementation by script version. Only version 1 exists, so it never has to. The proposal above would remove the need for it.
+- `OpCodeInfo.GetTable(scriptVersion)` can choose the implementations by script version. Only version 1 exists, so it never has to. The proposal above would remove the need for it.
 
 A host that wants the designed behaviour today can refuse such scripts itself:
 
