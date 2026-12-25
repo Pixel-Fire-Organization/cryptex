@@ -1,0 +1,56 @@
+﻿# Mod
+
+| | |
+|---|---|
+| Status | [Built], since VM version 1 |
+| Opcode | 17 (`0x11`) |
+| Category | [Math](../OpCodes.md) |
+
+## Signature
+
+```asm
+mod $A, $B
+```
+
+## Description
+
+Stores the remainder of dividing the integer in `$A` by the integer in `$B`. Stores the result in `$A`.
+
+### Remarks
+
+- `$A = [$A] % [$B]`
+- The result takes the sign of the left operand: `-7 % 2` is `-1` and `7 % -2` is `1`.
+- There is no float form.
+- Integers are unbounded; see [Values](../../Specs/Values.md).
+- `$A` and `$B` may be the same slot.
+
+## Operands
+
+| Operand | Type | Meaning |
+|---|---|---|
+| `$A` | MemoryAddress | Left operand and destination, an integer |
+| `$B` | MemoryAddress | Right operand, an integer. Not changed. |
+
+## Checks
+
+Made in this order each time the instruction runs. A failed check stops the script unless noted. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
+
+| Check | Error | State |
+|---|---|---|
+| Exactly 2 operands | `VM2002` | Built |
+| Both operands are MemoryAddress | `VM2003` | Built |
+| Slots are in range and inside the chunk's region | Not assigned | Missing. A negative slot reads as empty and fails the next check; there is no upper bound. |
+| `[$A]` and `[$B]` are filled and are integers | `VM2011` | Built |
+| `[$B]` is not zero | `VM2015` | Built |
+
+## Example
+
+```asm
+load $0, 17
+load $1, 5
+mod $0, $1       ; $0 = 2
+```
+
+## Related
+
+[ModImm](../Math/ModImm.md), [Div](../Math/Div.md)

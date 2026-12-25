@@ -1,0 +1,52 @@
+﻿# Or
+
+| | |
+|---|---|
+| Status | [Built], since VM version 1 |
+| Opcode | 39 (`0x27`) |
+| Category | [Bitwise](../OpCodes.md) |
+
+## Signature
+
+```asm
+or $A, $B
+```
+
+## Description
+
+Combines two integers with bitwise OR. Stores the result in `$A`.
+
+### Remarks
+
+- `$A = [$A] | [$B]`
+- Negative numbers behave as two's complement with an endless sign extension.
+
+## Operands
+
+| Operand | Type | Meaning |
+|---|---|---|
+| `$A` | MemoryAddress | Left operand and destination, an integer |
+| `$B` | MemoryAddress | Right operand, an integer. Not changed. |
+
+## Checks
+
+Made in this order each time the instruction runs. A failed check stops the script unless noted. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
+
+| Check | Error | State |
+|---|---|---|
+| Exactly 2 operands | `VM2002` | Built |
+| Both operands are MemoryAddress | `VM2003` | Built |
+| Slots are in range and inside the chunk's region | Not assigned | Missing. A negative slot reads as empty and fails the next check; there is no upper bound. |
+| `[$A]` and `[$B]` are filled and are integers | `VM2011` | Built |
+
+## Example
+
+```asm
+load $0, 6
+load $1, 3
+or $0, $1        ; $0 = 7
+```
+
+## Related
+
+[And](../Bitwise/And.md), [Xor](../Bitwise/Xor.md), [Not](../Bitwise/Not.md)

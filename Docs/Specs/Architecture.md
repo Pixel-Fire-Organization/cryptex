@@ -1,0 +1,100 @@
+# Architecture
+
+The parts of Cryptex, how they depend on each other, and what happens to a script from source to result. Design sections 3 and 4.
+
+## Components
+
+| Component | Responsibility | Status | Spec |
+|---|---|---|---|
+| Composer | Build and edit scripts in code | [Built] | [Composer](Composer.md) |
+| Script model | The script as data | [Built] | [Script model](ScriptModel.md) |
+| Loader and serializer | Save and load scripts | [Built] | [Loading](Loading.md), [Binary format](BinaryFormat.md) |
+| Validator | Reject bad scripts before they run | [Built], partial | [Validation](Validation.md) |
+| Executor | Run chunks, hold the flags and the exit code | [Built] | [Execution](Execution.md) |
+| Memory | Slots in pages | [Built], no limits | [Memory](Memory.md) |
+| Hooks | Application functions that scripts can call | [Planned] | [Hooks](Hooks.md) |
+| Transpiler front ends | Source languages to Cryptex | JavaScript subset [Built] | [Transpiler](Transpiler.md) |
+| Assembler | Text assembly to Cryptex | [Planned] | [Text assembly](Assembly.md) |
+| Command line | Compile, check, run, inspect | [Planned] | [Command line](CommandLine.md) |
+
+## Dependencies
+
+```mermaid
+flowchart TD
+    FE["Front ends and assembler"] --> COMP["Composer"]
+    COMP --> MODEL["Script model"]
+    LOAD["Loader"] --> MODEL
+    LOAD --> VAL["Validator"]
+    VAL --> MODEL
+    VAL --> OPS["Opcode table"]
+    EXE["Executor"] --> MODEL
+    EXE --> OPS
+    EXE --> MEM["Memory"]
+    OPS --> INS["Instructions"]
+    INS --> EXE
+```
+
+Two rules follow from the design:
+
+- **Every language becomes a script through the composer.** Front ends and the assembler do not write bytes themselves, so the format can change in one place.
+- **The runtime does not know about source languages.** Front ends are separate packages [Proposed], so an application that ships compiled scripts does not carry a JavaScript parser.
+
+## Projects
+
+| Project | Kind | Contents |
+|---|---|---|
+| `Cryptex` | Library, `net10.0` | The VM: model, composer, loader, validator, executor, hook types |
+| `JavaScriptTranspiler` | Console app, `net10.0` | JavaScript front end. Also runs a `.js` file. |
+| `CryptexTester` | Console app | Runs one fixed sample script, for trying things by hand |
+| `Cryptex.Test` | xUnit | Unit and stress tests of the VM |
+| `JavaScriptTranspiler.Tests` | xUnit | Tests of the front end |
+| `Cryptex.Benchmarks` | BenchmarkDotNet | Speed of each instruction |
+
+Third-party packages in shipped code: MessagePack 3.1.4 (`Cryptex`) and Jint 4.6.0 (`JavaScriptTranspiler`, which also bundles `acorn.js`).
+
+## Life of a script
+
+1. **Create.** A front end, the assembler or the application builds a `Script` with the composer.
+2. **Save** (optional). `ScriptLoader.Save` writes the binary form.
+3. **Load** (optional). `ScriptLoader.LoadAndValidate` reads it and validates it.
+4. **Validate.** A script that was compiled at run time skips the file, so the application calls `ScriptValidator.Validate` itself. [Proposed]: the executor refuses a script that has not passed validation.
+5. **Attach** [Proposed]. The script's declared [hooks](Hooks.md) are matched with the registered ones. If one is missing, nothing runs.
+6. **Run.** `new Executor(script).ExecuteScript()`.
+7. **Read the result.** The return value, the exit code and the slots.
+
+## Embedding Cryptex
+
+```csharp
+var composer = ScriptComposer.Create("hello");
+var text = composer.AddConstant(VMValue.FromString("Hello"));
+var zero = composer.AddConstant(VMValue.FromInteger(0));
+
+var script = composer
+    .AddChunk("main", c => c
+        .Emit(OpCodes.Load,
+            new ScriptInstructionArgument(0, InstructionArgumentType.MemoryAddress),
+            new ScriptInstructionArgument(text, InstructionArgumentType.Constant))
+        .Emit(OpCodes.Print, new ScriptInstructionArgument(0, InstructionArgumentType.MemoryAddress))
+        .Emit(OpCodes.Exit, new ScriptInstructionArgument(zero, InstructionArgumentType.Constant)))
+    .Build();
+
+byte[] file = ScriptLoader.Save(script);
+
+Script? loaded = ScriptLoader.LoadAndValidate(file, out var validation);
+if (loaded is null)
+{
+    foreach (var error in validation.Errors)
+        Console.Error.WriteLine($"{error.Code}: {error.Message}");
+    return;
+}
+
+var executor = new Executor(loaded);
+bool finished = executor.ExecuteScript();
+Console.WriteLine($"finished: {finished}, exit code: {executor.GetExitCode()}");
+```
+
+Namespaces used: `Cryptex.VM.Composition`, `Cryptex.VM.Execution`, `Cryptex.VM.Execution.OperationCodes`, `Cryptex.VM.Execution.Scripts`, `Cryptex.VM.Execution.Scripts.Loaders`.
+
+## Isolation
+
+Each executor has its own memory, flags and exit code. A `Script` is only read while it runs. An application may therefore run several executors, each with its own memory, which is the design's answer to threading until [version 2](Version2.md). `PrintingDelegates` is shared by all of them.
