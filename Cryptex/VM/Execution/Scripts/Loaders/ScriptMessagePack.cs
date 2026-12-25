@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Globalization;
 using System.Numerics;
 using Cryptex.VM.Execution.OperationCodes;
+using Cryptex.VM.Hooks;
 using MessagePack;
 using MessagePack.Internal;
 
@@ -42,7 +43,7 @@ internal static class ScriptMessagePack
     internal static Script? Read(ReadOnlyMemory<byte> data, ScriptHeader header, ExecutorLimits limits)
     {
         var reader = new MessagePackReader(data);
-        (int EntryPoint, ScriptChunk?[] Chunks)? script = null;
+        (int EntryPoint, ScriptChunk?[] Chunks, HookSignature[] Hooks)? script = null;
         VMValue[] constants = [];
         var debugData = new DebugData(null, []);
 
@@ -63,13 +64,14 @@ internal static class ScriptMessagePack
         }
 
         CheckEnd(reader, data);
-        if (script is not var (entryPoint, chunks))
+        if (script is not var (entryPoint, chunks, hooks))
             return null;
 
         ApplyDebugData(debugData.Chunks, chunks);
         return new Script(debugData.ScriptName, header.VMVersion, entryPoint, chunks!, constants)
         {
-            BuildType = header.BuildType
+            BuildType = header.BuildType,
+            Hooks = hooks
         };
     }
 
@@ -98,9 +100,17 @@ internal static class ScriptMessagePack
 
     private static void WriteScript(ref MessagePackWriter writer, Script script)
     {
-        writer.WriteMapHeader(2);
+        writer.WriteMapHeader(script.Hooks.Count == 0 ? 2 : 3);
         writer.WriteString("EntryPoint"u8);
         writer.Write(script.EntryPoint);
+        if (script.Hooks.Count > 0)
+        {
+            writer.WriteString("Hooks"u8);
+            writer.WriteArrayHeader(script.Hooks.Count);
+            foreach (var hook in script.Hooks)
+                writer.Write(hook.ToString());
+        }
+
         writer.WriteString("Chunks"u8);
         writer.WriteArrayHeader(script.Chunks.Length);
         foreach (var chunk in script.Chunks)
@@ -199,13 +209,14 @@ internal static class ScriptMessagePack
         }
     }
 
-    private static (int EntryPoint, ScriptChunk?[] Chunks)? ReadScript(ref MessagePackReader reader)
+    private static (int EntryPoint, ScriptChunk?[] Chunks, HookSignature[] Hooks)? ReadScript(ref MessagePackReader reader)
     {
         if (reader.TryReadNil())
             return null;
 
         int? entryPoint = null;
         ScriptChunk?[]? chunks = null;
+        HookSignature[]? hooks = null;
         for (var left = reader.ReadMapHeader(); left > 0; left--)
         {
             var key = CodeGenHelpers.ReadStringSpan(ref reader);
@@ -213,13 +224,20 @@ internal static class ScriptMessagePack
                 entryPoint = reader.ReadInt32();
             else if (key.SequenceEqual("Chunks"u8))
                 chunks = ReadArray(ref reader, ReadChunk);
+            else if (key.SequenceEqual("Hooks"u8))
+                hooks = ReadArray(ref reader, ReadHook);
             else
                 reader.Skip();
         }
 
         return (entryPoint ?? throw Damaged("The script has no entry point."),
-            chunks ?? throw Damaged("The script has no list of chunks."));
+            chunks ?? throw Damaged("The script has no list of chunks."), hooks ?? []);
     }
+
+    private static HookSignature ReadHook(ref MessagePackReader reader)
+        => HookSignature.TryParse(reader.ReadString(), out var hook)
+            ? hook
+            : throw Damaged("The declaration of a hook is not a signature.");
 
     private static ScriptChunk? ReadChunk(ref MessagePackReader reader)
     {

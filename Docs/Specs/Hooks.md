@@ -1,8 +1,6 @@
 # Hooks
 
-Functions of the application that scripts can call. Design section 10.
-
-Only two types are [Built], and no instruction reaches them. Everything else on this page is [Proposed] unless marked otherwise. That hooks exist and are checked before a script runs is a core principle of the design.
+Functions of the application that scripts can call. Design section 10. [Built]
 
 ## Model
 
@@ -20,18 +18,58 @@ flowchart LR
 
 Attaching is all or nothing. A script never starts and then finds a hook missing.
 
+## Writing a hook
+
+A hook is a class that inherits from `Hook<..., TResult>`. The C# types make the signature.
+
+```csharp
+public sealed class HealHook(Player player) : Hook<long, long>("Player::Heal")
+{
+    protected override long Execute(long amount, CancellationToken cancellationToken)
+        => player.Health += Math.Clamp(amount, 0, 30);
+}
+```
+
+| C# type | In the signature | Notes |
+|---|---|---|
+| `int`, `long` | `int` | A number of the script that does not fit is an error (`VM2012`), and the hook is not called |
+| `BigInteger` | `int` | |
+| `decimal` | `float` | |
+| `string` | `string` | `null` is not allowed as a result |
+| `NoResult`, only as the result | nothing | `exec` empties its slot |
+
+There are classes for 0 to 4 parameters. For more of them, or when the types are known only at run time, inherit from `Hook`. It takes a `HookSignature` and gets the arguments as a list of values.
+
+## Attaching and running
+
+```csharp
+var hooks = new HookRegistry()
+    .Register(new HealHook(player));
+
+var executor = new Executor(script);
+foreach (var problem in executor.Attach(hooks))
+    Console.Error.WriteLine(problem); // Nothing is attached then.
+
+executor.ExecuteScript();
+```
+
+- A script that declares hooks does not run without a successful `Attach` (`VM2039`). One that declares none does not need it.
+- Hooks that are registered later are not noticed. A changed list of declarations has to be attached again.
+- One name can be registered only once in a registry.
+
 ## Names and signatures
 
-The text form in the design's example is `Player::Heal(int) -> int`: a group, a name, the parameter types and the result type.
+`Player::Heal(int) -> int` is a group, a name, the types of the parameters and the type of the result. Without a result the arrow is left out: `Log::Write(string)`.
 
-- A hook matches when the name, the number and types of the parameters, and the result type are the same.
-- Types are the [value kinds](Values.md): integer, float, string, and later array and object.
+- The types are `int`, `float` and `string`. Arrays may follow with [#46](ArraysAndStrings.md).
+- Group and name consist of ASCII letters, digits and `_`, and do not start with a digit. The group is only a part of the name.
+- A hook matches when everything is the same.
 
-In [text assembly](Assembly.md) a declaration is `.hook Player::Heal(int) -> int`.
+`HookSignature.Parse` reads this form. It is also how a declaration is stored in the [file](BinaryFormat.md), in debug and in release builds.
 
 ## Calling
 
-A script passes values with [`arg`](../OpCodes/Function/Arg.md) and calls with [`exec`](../OpCodes/Function/Exec.md):
+A script passes values with [`arg`](../OpCodes/Function/Arg.md) and calls with [`exec`](../OpCodes/Function/Exec.md). In [text assembly](Assembly.md):
 
 ```asm
 .hook Player::Heal(int) -> int
@@ -43,15 +81,18 @@ A script passes values with [`arg`](../OpCodes/Function/Arg.md) and calls with [
     ret
 ```
 
-The VM checks the number and types of the arguments before the call, and the type of the result after it.
+In the [composer](Composer.md) `DeclareHook` gives the index that `EmitExec` needs.
 
 ## Rules
 
-- **A script reaches only what it declared.** Its declarations are a complete list of its powers, which a host or a reviewer can read.
-- **Only registered delegates are callable.** Nothing is found by reflection, which also suits [AOT](Distribution.md).
-- **Values are copied** across the boundary. An object crosses as a handle: a value that a script can store and pass back, but not look into or invent. This is how "classes" work.
-- **An exception in a hook becomes a script error.** It does not pass through the VM.
-- **Registration belongs to one host instance**, not to a static table. Two scripts in one process can have different hooks.
+- **A script reaches only what it declared.** `Script.Hooks` is a complete list of its powers, which a host or a reviewer can read.
+- **Only registered objects are callable.** Nothing is found by reflection, which also suits [AOT](Distribution.md).
+- **Types are checked** before the call and after it (`VM2034`). There is no conversion between integers and floats.
+- **Values are copied** across the boundary. Objects of the application cannot be passed in version 1. An application can use numbers as ids.
+- **An exception in a hook becomes a script error** (`VM2035`). It does not pass through the VM. The host finds it in `LastError.Cause`.
+- **Registration belongs to one registry**, not to a static table. Two scripts in one process can have different hooks.
+- **Hooks run on the thread of the script** and are not asynchronous. They get the cancellation token of the run.
+- **A hook must not run the executor that is calling it.** That throws an `InvalidOperationException`. Other executors are fine.
 
 ## Responsibility
 
@@ -67,30 +108,3 @@ A hook is the application's code and runs with all its rights. A script can call
 6. Keep hooks short, and give slow work a timeout. The instruction budget does not count time inside a hook.
 7. Return only what the script needs. Keep secrets out of results and error messages.
 8. Register only the hooks that this script should have.
-
-## Current implementation
-
-As of `d52e7f4`, in `Cryptex.VM.ExternalExecutor`:
-
-| Type | What it does |
-|---|---|
-| `IExecutorFunctionDelegate` | `object? Execute(object?[]? params)`, implemented by the application |
-| `ExternalExecutorFunction` | A name and such an object, with `Invoke` for 0 to 3 typed arguments |
-| `ExternalExecutor` | A named group of functions. `Invoke(name, params)` calls every function with that name. |
-| `ExternalRegister` | Empty. A private static dictionary that nothing uses. |
-
-They are a starting point, not the design ([G14](ImplementationGaps.md)):
-
-- Results are thrown away.
-- An unknown name does nothing, without an error.
-- An empty name writes a message and then continues.
-- There are no signatures, and `object` lets any type through.
-- `ExternalRegister` is static, which the design rules out.
-
-## Open questions
-
-1. How does C# code register a hook with typed parameters without reflection?
-2. What is `Player` in `Player::Heal`: only a prefix, or a type with instances? If scripts hold objects, `Player::Heal` needs the object as an argument.
-3. When is a handle released?
-4. May a hook run a script again (re-entry)?
-5. Can hooks be asynchronous?

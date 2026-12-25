@@ -32,7 +32,7 @@ All objects are MessagePack **maps with property names as keys**. `ScriptMessage
 | Object | Keys |
 |---|---|
 | Envelope | `Script`, `Constants`, `Debug` (only in debug files) |
-| Script | `EntryPoint` (int, the index of a chunk), `Chunks` (array) |
+| Script | `EntryPoint` (int, the index of a chunk), `Hooks` (array of [signatures](Hooks.md) as text, left out if there are none), `Chunks` (array) |
 | Chunk | `Instructions` (array) |
 | Instruction | `Code` (int, the [opcode number](../OpCodes/OpCodes.md)), `Args` (array) |
 | Operand | `Value` (int), `Type` (int, see [Script model](ScriptModel.md)) |

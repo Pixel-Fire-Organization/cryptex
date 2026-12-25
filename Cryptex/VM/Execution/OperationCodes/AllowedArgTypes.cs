@@ -7,5 +7,6 @@ internal enum AllowedArgTypes
     Constant      = 1 << 0,
     MemoryAddress = 1 << 1,
     Label         = 1 << 2,
+    External      = 1 << 3,
 }
 

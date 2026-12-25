@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Cryptex.Exceptions;
 
 namespace Cryptex.VM.Execution;
@@ -20,6 +21,9 @@ internal sealed class CallStack(ExecutorMemory memory)
     private VMValue m_result;
 
     internal bool IsEmpty => m_frames.Count == 0;
+
+    /// <summary>The arguments that were collected for the next call. Valid until one is added or dropped.</summary>
+    internal ReadOnlySpan<VMValue> Arguments => CollectionsMarshal.AsSpan(m_arguments);
 
     internal void Clear()
     {
@@ -69,12 +73,17 @@ internal sealed class CallStack(ExecutorMemory memory)
         m_arguments.Clear();
     }
 
-    /// <summary>Closes the last call and stores its result in the slot that the caller asked for.</summary>
-    internal CallFrame Leave()
+    internal void DropArguments()
     {
         foreach (var argument in m_arguments)
             memory.Charge(-(s_valueBytes + (long)argument.ContentBytes));
         m_arguments.Clear();
+    }
+
+    /// <summary>Closes the last call and stores its result in the slot that the caller asked for.</summary>
+    internal CallFrame Leave()
+    {
+        DropArguments();
 
         var frame = m_frames[^1];
         m_frames.RemoveAt(m_frames.Count - 1);

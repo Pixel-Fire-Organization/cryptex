@@ -49,6 +49,7 @@ public enum ErrorCodes
     VM2036_WaitLimitExceeded,
     VM2037_NoInputAvailable,
     VM2038_MissingReturn,
+    VM2039_HooksNotAttached,
 }
 
 public static class ErrorCodesExtensions
@@ -149,6 +150,8 @@ public static class ErrorCodesExtensions
                 return "There is no more input, or the host did not enable it.";
             case ErrorCodes.VM2038_MissingReturn:
                 return "The chunk ended without a return.";
+            case ErrorCodes.VM2039_HooksNotAttached:
+                return "The script declares hooks, but none are attached to the executor.";
         }
 
         return string.Empty;
