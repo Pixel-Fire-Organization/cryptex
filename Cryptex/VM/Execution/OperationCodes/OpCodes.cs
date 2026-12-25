@@ -87,6 +87,10 @@ public enum OpCodes : byte
     //Added later.
     ShlMem = 62,
     ShrMem = 63,
+    NumStr = 64,
+    StrLen = 65,
+    StrCmp = 66,
+    StrFind = 67,
 
     /// <summary>
     /// This is the last member of this enum. Used to count it.

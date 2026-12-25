@@ -4,7 +4,7 @@ Values that consist of parts. Design sections 6.8, 6.9, 6.10 and 12.
 
 | | Value kind | Instructions |
 |---|---|---|
-| Strings | [Built] | [Planned] |
+| Strings | [Built] | [Built] |
 | Arrays | [Built] | [Built] |
 
 ## Arrays
@@ -55,31 +55,26 @@ Arrays that hold each other in a circle never lose their last holder. They stay 
 
 ## Strings
 
-> [!IMPORTANT]
-> The string instructions are still in the planning phase and may change in the future.
+A string is a value like a number: it can be loaded, copied, printed and read. It never changes in place. An instruction that changes a string stores a new one, so copies are safe.
 
-A string is a value already: it can be loaded, copied, printed and read.
+| Instruction | Effect |
+|---|---|
+| [`strcreate $A, X`](../OpCodes/String/StrCreate.md) | `X` spaces |
+| [`strappend $A, $B`](../OpCodes/String/StrAppend.md) | `$A = [$A] + [$B]` |
+| [`strsub $A, $B, X, Y`](../OpCodes/String/StrSub.md) | The part from `X` up to, but not including, `Y` |
+| [`strchar $A, $B, X`](../OpCodes/String/StrChar.md) | The code of one character |
+| [`strlen $A, $B`](../OpCodes/String/StrLen.md) | Length |
+| [`strfind $A, $B, $C`](../OpCodes/String/StrFind.md) | Position of `$C` in `$B`, or -1 |
+| [`strcmp $A, $B`](../OpCodes/String/StrCmp.md) | Compare, sets the flag |
+| [`strnum $A, $B`](../OpCodes/String/StrNum.md) | Text to number |
+| [`numstr $A, $B`](../OpCodes/String/NumStr.md) | Number to text |
+| [`strfree $A`](../OpCodes/String/StrFree.md) | Empty `$A`, which must hold a string |
 
-| Instruction | Effect | Listed in |
-|---|---|---|
-| [`strcreate $A, X`](../OpCodes/String/StrCreate.md) | Create a string of size `X` | 6.9 |
-| [`strappend $A, $B`](../OpCodes/String/StrAppend.md) | `$A = [$A] + [$B]` | 6.9 |
-| [`strsub $A, $B, X, Y`](../OpCodes/String/StrSub.md) | Part of a string | 6.9 |
-| [`strchar $A, $B, X`](../OpCodes/String/StrChar.md) | One character | 6.9 |
-| [`strnum $A, $B`](../OpCodes/String/StrNum.md) | Text to number | 6.9 |
-| [`strfree $A`](../OpCodes/String/StrFree.md) | Delete the string | 6.9 |
-| [`numstr $A, $B`](../OpCodes/String/NumStr.md) | Number to text | 6.10 |
-| [`strlen $A, $B`](../OpCodes/String/StrLen.md) | Length | 6.10 |
-| [`strcmp $A, $B`](../OpCodes/String/StrCmp.md) | Compare, sets the flag | 6.10 |
-| [`strfind $A, $B, $C`](../OpCodes/String/StrFind.md) | Position of a text, or -1 | 6.10 |
+- **A character is a UTF-16 unit**, as in C# and JavaScript. An emoji has the length 2. This holds for all lengths and positions.
+- **Positions start at 0** and come from a constant or a slot, so a loop can walk a string.
+- **A wrong position sets the `Error` flag** (`VM2031`), and so does a text that is not a number (`VM2032`). The target keeps its value.
+- **Comparing and finding use character codes**, not the rules of a language. The result is the same on every system.
+- **The memory limit is checked before a string is created.** Repeated `strappend $0, $0` doubles a string each time.
+- **`strfind` stays fast for every input.** The normal search of .NET can take time that grows with the product of both lengths, which a script could use to block its thread. For long texts Cryptex uses the algorithm of Knuth, Morris and Pratt.
 
-- [Suggested]: strings never change in place. An instruction that changes a string stores a new one, so copies are safe.
-- Results are checked against the memory limit [Planned], and before they are created [Suggested]. Repeated `strappend $0, $0` doubles a string each time and would otherwise fill the memory in a few dozen steps.
-- The positions of `strsub` and `strchar` are constants. A loop over the characters of a string needs positions from a slot, as with arrays. [Suggested]
-
-### Open questions
-
-1. What is a character: a UTF-16 unit, as in .NET, or a whole character? `strlen`, `strchar`, `strsub` and `strfind` must agree.
-2. Is the end position of `strsub` included?
-3. Does `strchar` give a string or a number?
-4. What are `strcreate` and `strfree` for, if strings do not change in place and `free` empties any slot? They may not be needed.
+There is no instruction that makes a string from a character code.

@@ -32,6 +32,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
     - `BitwiseInstructions/` — `And`, `Or`, `Xor`, `Not`, `Shl`, `Shr`, `ShlMem`, `ShrMem`
     - `MemoryInstructions/` — `Load`, `Free`
     - `ArrayInstructions/` — `ArrCreate`, `ArrAccess`, `ArrSet`, `ArrLen`, `ArrFree`
+    - `StringInstructions/` — `StrCreate`, `StrSub`, `StrAppend`, `StrFree`, `StrNum`, `StrChar`, `NumStr`, `StrLen`, `StrCmp`, `StrFind`
     - `VMControlInstructions/` — `Nop`, `Exit`, `Crash`, `Term`, `GetError`
     - `IntegratedFunctionInstructions/` — `Print`, `Read`, `ReadLine`, `Random`, `RandomF`
     - `LogicInstructions/` — `Cmp`, `Jmp`, `Jeq`, `Jnq`, `Jls`, `Jgr`, `Jge`, `Jle`

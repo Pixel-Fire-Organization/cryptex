@@ -81,7 +81,7 @@ A result outside the range is a script error, `VM2016`.
 
 ## Strings
 
-Strings can be loaded, copied, printed and read from the console. All other string instructions are [Planned]. Arithmetic and `cmp` refuse strings.
+See [Arrays and strings](ArraysAndStrings.md). Arithmetic and `cmp` refuse strings.
 
 ## The `VMValue` type
 

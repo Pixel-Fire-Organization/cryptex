@@ -128,21 +128,18 @@ See also the [jump overview](Logic/JumpInstructions.md).
 
 ## Strings
 
-> [!IMPORTANT]
-> This API is still in the planning phase and may change in the future.
-
 | Instruction | Effect | Number | Built | Since (VM version) |
 |---|---|---:|:---:|:---:|
-| [`strcreate $A, X`](String/StrCreate.md) | Creates a string with the size `X` in `$A`. | 51 | ✕ | - |
-| [`strsub $A, $B, X, Y`](String/StrSub.md) | Copies the part of the string in `$B` from `X` to `Y` into `$A`. | 52 | ✕ | - |
-| [`strappend $A, $B`](String/StrAppend.md) | Appends the string in `$B` to the end of the string in `$A`. | 53 | ✕ | - |
-| [`strfree $A`](String/StrFree.md) | Deletes the string in `$A`. | 54 | ✕ | - |
-| [`strnum $A, $B`](String/StrNum.md) | Parses the string in `$B` as a number and stores it in `$A`. | 55 | ✕ | - |
-| [`strchar $A, $B, X`](String/StrChar.md) | Stores the character at position `X` of the string in `$B` in `$A`. | 56 | ✕ | - |
-| [`numstr $A, $B`](String/NumStr.md) | Converts the number in `$B` to a string in `$A`. The reverse of `strnum`. | - | ✕ | - |
-| [`strlen $A, $B`](String/StrLen.md) | Stores the length of the string in `$B` in `$A`. | - | ✕ | - |
-| [`strcmp $A, $B`](String/StrCmp.md) | Compares two strings and sets the `Compare` flag. | - | ✕ | - |
-| [`strfind $A, $B, $C`](String/StrFind.md) | Stores the position of the string in `$C` inside the string in `$B` in `$A`, or -1 if it does not occur. | - | ✕ | - |
+| [`strcreate $A, X`](String/StrCreate.md) | Creates a string of `X` spaces in `$A`. | 51 | ✔ | 1 |
+| [`strsub $A, $B, X, Y`](String/StrSub.md) | Copies the part of the string in `$B` from `X` up to, but not including, `Y` into `$A`. | 52 | ✔ | 1 |
+| [`strappend $A, $B`](String/StrAppend.md) | Appends the string in `$B` to the end of the string in `$A`. | 53 | ✔ | 1 |
+| [`strfree $A`](String/StrFree.md) | Empties `$A`, which must hold a string. | 54 | ✔ | 1 |
+| [`strnum $A, $B`](String/StrNum.md) | Parses the string in `$B` as a number and stores it in `$A`. | 55 | ✔ | 1 |
+| [`strchar $A, $B, X`](String/StrChar.md) | Stores the code of the character at position `X` of the string in `$B` in `$A`. | 56 | ✔ | 1 |
+| [`numstr $A, $B`](String/NumStr.md) | Converts the number in `$B` to a string in `$A`. The reverse of `strnum`. | 64 | ✔ | 1 |
+| [`strlen $A, $B`](String/StrLen.md) | Stores the length of the string in `$B` in `$A`. | 65 | ✔ | 1 |
+| [`strcmp $A, $B`](String/StrCmp.md) | Compares two strings and sets the `Compare` flag. | 66 | ✔ | 1 |
+| [`strfind $A, $B, $C`](String/StrFind.md) | Stores the position of the string in `$C` inside the string in `$B` in `$A`, or -1 if it does not occur. | 67 | ✔ | 1 |
 
 ## Integrated functions
 

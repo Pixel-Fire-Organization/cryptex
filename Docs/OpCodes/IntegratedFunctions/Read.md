@@ -21,7 +21,7 @@ Reads one character and stores it in `$A` as an integer.
 - The integer is the code of the character: `7` gives 55. It is a UTF-16 unit, so a character such as an emoji takes two reads.
 - Every character counts, also line breaks. After typing `7` and Enter, the next `read` gets the line break.
 - At the end of the input, or if the host gives the script no input, the `Error` flag is set and `$A` keeps its value. Check it with [`geterror`](../VM/GetError.md). See [Console input and output](../../Specs/ConsoleIO.md).
-- Read numbers with [`readline`](ReadLine.md) and [`strnum`](../String/StrNum.md) [Planned].
+- Read numbers with [`readline`](ReadLine.md) and [`strnum`](../String/StrNum.md).
 
 ## Operands
 

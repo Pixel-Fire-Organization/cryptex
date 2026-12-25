@@ -1,12 +1,9 @@
 # StrCmp
 
-> [!IMPORTANT]
-> This API is still in the planning phase and may change in the future.
-
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | Not assigned. The instruction is not in the code yet. |
+| Status | [Built], since VM version 1 |
+| Opcode | 66 (`0x42`) |
 | Category | [Strings](../OpCodes.md) |
 
 ## Signature
@@ -22,6 +19,9 @@ Compares two strings and sets the `Compare` flag.
 ### Remarks
 
 - Follow it with a conditional jump, as with [`cmp`](../Logic/Cmp.md).
+- Compares the character codes from the start, so the result is the same on every system. Capital letters come before small ones, and `é` comes after `z`.
+- If one string is the start of the other, the shorter one is less.
+- See [Arrays and strings](../../Specs/ArraysAndStrings.md) for the rules of strings.
 
 ## Operands
 
@@ -32,10 +32,14 @@ Compares two strings and sets the `Compare` flag.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script, unless the table says that it sets the `Error` flag. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- Slots are in range
-- Both slots hold strings
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 2 operands | `VM2002` | Built |
+| All operands are MemoryAddress | `VM2003` | Built |
+| Both slots hold strings | `VM2011` | Built |
 
 ## Flags
 
@@ -52,10 +56,6 @@ Sets `Compare`.
 same:
     exit 0
 ```
-
-## Open questions
-
-- Which order decides less and greater? Comparing character codes gives the same result on every system.
 
 ## Related
 

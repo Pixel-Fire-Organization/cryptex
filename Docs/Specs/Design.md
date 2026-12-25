@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.24 (draft for review) |
+| Version | 0.25 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -267,20 +267,20 @@ Each call has its own slots, with the arguments in the first ones. See [Function
 
 The length and the index may come from a slot, so that loops can walk an array. An array holds one kind of value, and `load` shares it instead of copying it. See [Arrays and strings](ArraysAndStrings.md).
 
-### 6.9 Strings [Planned]
+### 6.9 Strings [Built]
 
 | Instruction | Effect | Checks |
 |---|---|---|
-| `strcreate $A, X` | Creates a string of size X | Size limit |
+| `strcreate $A, X` | Creates a string of X spaces | Size limit |
 | `strappend $A, $B` | `$A = [$A] + [$B]` | Both strings, memory limit |
-| `strsub $A, $B, X, Y` | Substring of `$B` from X to Y | String, bounds |
-| `strchar $A, $B, X` | Character X of `$B` | String, index in bounds |
+| `strsub $A, $B, X, Y` | Substring of `$B` from X up to, but not including, Y | String, bounds |
+| `strchar $A, $B, X` | Code of character X of `$B` | String, index in bounds |
 | `strnum $A, $B` | Parses `$B` as a number | String holds a number |
-| `strfree $A` | Deletes the string | `$A` is a string |
+| `strfree $A` | Empties `$A` | `$A` is a string |
 
 ### 6.10 Additional instructions [Planned]
 
-These do not exist in the code yet. They are needed by compilers for higher-level languages. All check that slots are in range.
+`numstr`, `strlen`, `strcmp` and `strfind` are [Built]. The others do not exist in the code yet. They are needed by compilers for higher-level languages. All check that slots are in range.
 
 | Instruction | Effect | Extra checks |
 |---|---|---|
@@ -387,7 +387,7 @@ Chunks are found by their index in both builds. Only debug files contain a table
 
 ### 9.1 Validation before running [Built]
 
-The validator collects all problems: VM version, entry point, chunk names, unknown or unimplemented opcodes, `term`, argument count and type, slot numbers, constants, jump targets, and that each conditional jump has its `cmp`. Every `exec` must name a declared hook.
+The validator collects all problems: VM version, entry point, chunk names, unknown or unimplemented opcodes, `term`, argument count and type, slot numbers, constants, jump targets, and that each conditional jump has its comparison. Every `exec` must name a declared hook.
 
 ### 9.2 Checks in every instruction [Planned]
 
@@ -515,7 +515,7 @@ flowchart TD
 | Concept | Direction |
 |---|---|
 | Arrays | [Built]: a value kind held in the memory unit |
-| Strings | String values are [Built]; string opcodes are [Planned]. |
+| Strings | [Built] |
 | Threading | [Planned] for v2. Until then an app may run several executors, each with its own memory. |
 | Networking | [Planned] for v2. [Proposed]: opt-in for the app, so no script gets network access by accident. |
 
@@ -677,3 +677,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.22 | 2026-12-25 | `reg` and `unreg` dropped, because each call has its own slots |
 | 0.23 | 2026-12-25 | Hooks: classes that inherit from `Hook`, attached to an executor. No objects, no asynchronous hooks and no re-entry in version 1 |
 | 0.24 | 2026-12-25 | Arrays: shared by `load`, one kind for each array, arrays of arrays |
+| 0.25 | 2026-12-25 | String instructions: UTF-16 units, comparison by character code, positions from slots |

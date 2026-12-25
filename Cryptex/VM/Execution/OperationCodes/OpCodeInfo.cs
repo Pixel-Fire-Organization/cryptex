@@ -6,6 +6,7 @@ using Cryptex.VM.Execution.Instructions.IntegratedFunctionInstructions;
 using Cryptex.VM.Execution.Instructions.LogicInstructions;
 using Cryptex.VM.Execution.Instructions.MathInstructions;
 using Cryptex.VM.Execution.Instructions.MemoryInstructions;
+using Cryptex.VM.Execution.Instructions.StringInstructions;
 using Cryptex.VM.Execution.Instructions.VMControlInstructions;
 using Cryptex.VM.Execution.Scripts;
 
@@ -129,6 +130,16 @@ internal readonly struct OpCodeInfo
         OpCodes.ArrFree => new OpCodeInfo(s_version10, 1, new ArrFreeInstruction(), AllowedArgTypes.MemoryAddress),
         OpCodes.ArrLen => new OpCodeInfo(s_version10, 2, new ArrLenInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
         OpCodes.ArrSet => new OpCodeInfo(s_version10, 3, new ArrSetInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress | AllowedArgTypes.Constant),
+        OpCodes.StrCreate => new OpCodeInfo(s_version10, 2, new StrCreateInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress | AllowedArgTypes.Constant),
+        OpCodes.StrSub => new OpCodeInfo(s_version10, 4, new StrSubInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress | AllowedArgTypes.Constant, AllowedArgTypes.MemoryAddress | AllowedArgTypes.Constant),
+        OpCodes.StrAppend => new OpCodeInfo(s_version10, 2, new StrAppendInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.StrFree => new OpCodeInfo(s_version10, 1, new StrFreeInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.StrNum => new OpCodeInfo(s_version10, 2, new StrNumInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.StrChar => new OpCodeInfo(s_version10, 3, new StrCharInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress | AllowedArgTypes.Constant),
+        OpCodes.NumStr => new OpCodeInfo(s_version10, 2, new NumStrInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.StrLen => new OpCodeInfo(s_version10, 2, new StrLenInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.StrCmp => new OpCodeInfo(s_version10, 2, new StrCmpInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.StrFind => new OpCodeInfo(s_version10, 3, new StrFindInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
         OpCodes.Print => new OpCodeInfo(s_version10, 1, new PrintInstruction(), AllowedArgTypes.MemoryAddress),
         OpCodes.Read => new OpCodeInfo(s_version10, 1, new ReadInstruction(), AllowedArgTypes.MemoryAddress),
         OpCodes.ReadLine => new OpCodeInfo(s_version10, 1, new ReadLineInstruction(), AllowedArgTypes.MemoryAddress),

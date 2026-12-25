@@ -1,12 +1,9 @@
 ﻿# StrChar
 
-> [!IMPORTANT]
-> This API is still in the planning phase and may change in the future.
-
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 56 (`0x38`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 56 (`0x38`) |
 | Category | [Strings](../OpCodes.md) |
 
 ## Signature
@@ -17,27 +14,35 @@ strchar $A, $B, X
 
 ## Description
 
-Stores the character at position `X` of the string in `$B` in `$A`.
+Stores the code of the character at position `X` of the string in `$B` in `$A`.
 
 ### Remarks
 
-- Positions run from 0 to the string's length - 1.
-- If the position is outside the string, the `Error` flag is set.
+- The result is an integer, as from [`read`](../IntegratedFunctions/Read.md): 97 for `a`. Use [`strsub`](StrSub.md) to get a string.
+- If the position is wrong, `$A` keeps its value.
+- A position counts UTF-16 units. An emoji consists of two.
+- See [Arrays and strings](../../Specs/ArraysAndStrings.md) for the rules of strings.
 
 ## Operands
 
 | Operand | Type | Meaning |
 |---|---|---|
-| `$A` | MemoryAddress | Receives the character |
+| `$A` | MemoryAddress | Receives the character code, an integer |
 | `$B` | MemoryAddress | The string. Not changed. |
-| `X` | Constant | Position |
+| `X` | Constant or MemoryAddress | Position |
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script, unless the table says that it sets the `Error` flag. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- `$B` holds a string
-- `X` is inside the string
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 3 operands | `VM2002` | Built |
+| `$A` and `$B` are MemoryAddress, `X` is MemoryAddress or Constant | `VM2003` | Built |
+| `$B` holds a string | `VM2011` | Built |
+| `X` is an integer | `VM2011` | Built |
+| `X` is from 0 to length - 1 | `VM2031`, sets the `Error` flag | Built |
 
 ## Flags
 
@@ -47,13 +52,8 @@ Sets `Error` when the position is outside the string.
 
 ```asm
 load $1, "abc"
-strchar $0, $1, 0
+strchar $0, $1, 0    ; 97
 ```
-
-## Open questions
-
-- Is the result a string of length 1 or a character code?
-- Does a position count UTF-16 units or whole characters?
 
 ## Related
 

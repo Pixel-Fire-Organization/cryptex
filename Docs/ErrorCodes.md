@@ -40,8 +40,8 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2028 | `VM2028_TooManyCallArguments` | A call has more arguments than are allowed. | Fatal | An `arg` after `ExecutorLimits.MaxCallArguments` others |
 | 2029 | `VM2029_ReturnWithoutCall` | A chunk that was not called has nobody to give a result to. | Fatal | `res` in the chunk where the run started |
 | 2030 | `VM2030_ArrayIndexOutOfRange` | The index is outside the array. | Fatal | `arraccess` or `arrset` with a wrong index |
-| 2031 | `VM2031_StringPositionOutOfRange` | The position is outside the string. | Recoverable | [Planned], #47: `strchar` or `strsub` with a wrong position |
-| 2032 | `VM2032_TextIsNotANumber` | The text is not a number. | Recoverable | [Planned], #47: `strnum` with other text |
+| 2031 | `VM2031_StringPositionOutOfRange` | The position is outside the string. | Recoverable | `strchar` or `strsub` with a wrong position |
+| 2032 | `VM2032_TextIsNotANumber` | The text is not a number. | Recoverable | `strnum` with other text |
 | 2033 | `VM2033_UnknownHook` | The hook is not declared by the script or not offered by the host. | Fatal | `exec` with a hook that the script does not declare. The validator finds this first. |
 | 2034 | `VM2034_HookSignatureMismatch` | The hook has other arguments or another result. | Fatal | `exec` with a wrong number or kind of arguments, or a hook that returns the wrong kind |
 | 2035 | `VM2035_HookFailed` | The hook threw an exception. | Fatal | An exception inside a hook. It is in `LastError.Cause`. |
@@ -77,7 +77,7 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `InvalidJumpTarget` | A jump leads out of its chunk |
 | `InvalidConstantKind` | The constant has a kind that the opcode cannot use |
 | `InvalidConstantValue` | The constant has a value that the opcode always refuses, such as a zero divisor, or an integer constant is larger than the host allows |
-| `MissingComparison` | A conditional jump does not directly follow a `cmp`, or another jump leads to it |
+| `MissingComparison` | A conditional jump does not directly follow a `cmp` or `strcmp`, or another jump leads to it |
 | `DuplicateChunkName` | A second chunk has the same name |
 | `TermNotAllowed` | The script contains `term` |
 | `IncompatibleVersion` | The script was made for another major or a newer minor version |
