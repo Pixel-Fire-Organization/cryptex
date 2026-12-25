@@ -1,9 +1,5 @@
-=== (1,1): FunctionDeclaration is not supported.
-function f() {}
-=== (1,1): Only console.log can be called; functions and hooks are not supported yet.
+=== (1,1): There is no function or hook 'foo'.
 foo();
-=== (1,9): ArrayExpression is not supported.
-let a = [1];
 === (1,9): ObjectExpression is not supported.
 let o = {};
 === (1,1): 'var' is not supported; use 'let' or 'const'.
@@ -12,9 +8,9 @@ var x = 1;
 let x;
 === (1,14): 'x' is a constant.
 const x = 1; x = 2;
-=== (1,12): A Integer variable cannot take a String.
+=== (1,12): An Integer variable cannot take a String.
 let x = 1; x = 'a';
-=== (1,12): A Integer variable cannot take a Float.
+=== (1,12): An Integer variable cannot take a Float.
 let x = 1; x = 1.5;
 === (1,13): 'y' is not declared at this point.
 console.log(y);
@@ -28,11 +24,7 @@ console.log(8 >>> 2);
 console.log(1.5 << 2);
 === (1,12): '>>>' is not supported because integers are unbounded and have no highest bit.
 let x = 8; x >>>= 1;
-=== (1,13): '+' is not supported between String and String.
-console.log('a' + 'b');
-=== (1,5): '==' is not supported between String and String.
-if ('a' == 'b') {}
-=== (1,9): A Integer cannot be used as a condition here.
+=== (1,9): An Integer cannot be used as a condition here.
 let x = 5 || 0;
 === (1,1): Printing a boolean is not supported; the VM would print 1 or 0.
 console.log(1 < 2);
@@ -54,12 +46,6 @@ let a = true;
 === (2,3): ImportExpression is not supported.
 let a = true;
   import('x');
-=== (2,3): ForOfStatement is not supported.
-let a = true;
-  for (const x of [1]) {}
-=== (2,3): TemplateLiteral is not supported.
-let a = true;
-  `text`;
 === (2,3): The literal null is not supported; use decimal numbers, strings or booleans.
 let a = true;
   null;
@@ -86,9 +72,9 @@ let b = 1;
 let a = ;
 === (1,12): Unexpected end of input
 if (true) {
-=== (1,1): 'return' only takes an integer literal, which becomes the exit code.
+=== (1,1): Outside of a function 'return' only takes an integer literal, which becomes the exit code.
 return -1;
-=== (2,1): 'return' only takes an integer literal, which becomes the exit code.
+=== (2,1): Outside of a function 'return' only takes an integer literal, which becomes the exit code.
 let x = 1;
 return x;
 === (1,1): Illegal break statement
@@ -106,3 +92,149 @@ try {} catch {}
 throw 1;
 === (1,9): ConditionalExpression is not supported.
 let a = 1 ? 2 : 3;
+=== (1,1): There is no function or hook 'foo.bar'. Hooks are declared with a comment: // hook foo::bar(int) -> int
+foo.bar();
+=== (2,1): Only functions, hooks and the methods of arrays and strings can be called.
+let x = 1;
+x();
+=== (1,9): 'g' is a function, which cannot be used as a value.
+let f = g;
+function g() {}
+=== (2,3): A function can only be declared at the top level.
+{
+  function f() {}
+}
+=== (1,1): Only plain functions are supported, without 'async' and '*'.
+async function f() {}
+=== (1,1): Only plain functions are supported, without 'async' and '*'.
+function* f() {}
+=== (1,12): A parameter can only be a name, without a default value, '...' or a pattern.
+function f(a = 1) {}
+=== (1,12): A parameter can only be a name, without a default value, '...' or a pattern.
+function f(...a) {}
+=== (2,1): The function 'f' is declared twice.
+function f() {}
+function f() {}
+=== (2,1): 'f' takes 1 argument, not 0.
+function f(a) {}
+f();
+=== (2,9): 'f' has no result.
+function f() {}
+let x = f();
+=== (3,10): 'n' is declared outside of the function. Only a 'const' with a literal can be used there; pass others as an argument.
+let n = 1;
+function f() {
+  return n;
+}
+=== (3,3): 'n' is declared outside of the function and cannot be changed there.
+let n = 1;
+function f() {
+  n = 2;
+}
+=== (2,23): 'n' is declared outside of the function. Only a 'const' with a literal can be used there; pass others as an argument.
+const n = 1 + 1;
+function f() { return n; }
+=== (1,1): 'f' does not return a value on every path.
+function f(a) {
+  if (a) return 1;
+}
+f(true);
+=== (3,3): 'f' returns an Integer elsewhere, but a String here.
+function f(a) {
+  if (a) return 1;
+  return 'a';
+}
+f(true);
+=== (3,3): The parameter 'a' of 'f' is an Integer elsewhere, but a String here.
+function f(a) { return a; }
+f(1);
+f('a');
+=== (1,24): The kind of 'a' is not known, because it never gets a value of a known kind.
+function f(a) { return a; }
+=== (1,23): The kind of the result of 'f' is not known, because it never returns a value of a known kind.
+function f() { return f(); }
+f();
+=== (1,9): ArrowFunctionExpression is not supported.
+let f = () => 1;
+=== (1,10): An Integer cannot be in a List of String.
+let a = [1, 'a'];
+=== (2,1): A String cannot be in a List of Integer.
+let a = [1];
+a.push('a');
+=== (2,1): A list cannot contain itself.
+let a = [];
+a.push(a);
+=== (2,13): The kind of the elements is not known, because the list never gets one of a known kind.
+let a = [];
+console.log(a[0]);
+=== (2,1): Printing a list is not supported; print its elements.
+let a = [1];
+console.log(a);
+=== (2,3): A position must be an Integer, not a String.
+let a = [1];
+a['x'] = 2;
+=== (2,1): Only variables and elements can be assigned.
+let a = [1];
+a.length = 0;
+=== (2,1): The method 'map' is not supported.
+let a = [1];
+a.map(1);
+=== (1,9): An array can only list its elements, without gaps and '...'.
+let a = [1, , 2];
+=== (1,9): An array can only list its elements, without gaps and '...'.
+let a = [...'ab'];
+=== (2,1): 'push' takes exactly one argument.
+let a = [1];
+a.push(1, 2);
+=== (2,5): A List of Integer cannot be used as a condition here.
+let a = [1];
+if (a) {}
+=== (2,1): The characters of a string cannot be changed.
+let s = 'abc';
+s[0] = 'x';
+=== (2,1): This needs a List, not a String.
+let s = 'abc';
+s.push('x');
+=== (2,1): '++' needs a number.
+let s = 'a';
+s++;
+=== (2,1): '++' is not supported for String.
+let a = ['a'];
+a[0]++;
+=== (2,13): An Integer has no elements.
+let n = 5;
+console.log(n[0]);
+=== (1,13): '+' is not supported between String and Boolean.
+console.log('a' + true);
+=== (1,13): '-' is not supported between String and Integer.
+console.log('a' - 1);
+=== (1,1): This needs a List, not a String.
+for (const c of 'abc') {}
+=== (2,6): 'for of' needs a new variable, declared with 'let' or 'const'.
+let i = 0;
+for (i of [1]) {}
+=== (1,9): console.log has no result.
+let x = console.log(1);
+=== (1,1): There is no function or hook 'Player.Heal'. Hooks are declared with a comment: // hook Player::Heal(int) -> int
+Player.Heal(1);
+=== (1,1): 'Player::Heal(number)' is not the signature of a hook, such as Player::Heal(int) -> int.
+// hook Player::Heal(number)
+=== (2,1): The hook 'A::B' is already declared as A::B(int).
+// hook A::B(int)
+// hook A::B()
+=== (2,13): The hook Player::Heal(int) -> int takes an Integer here, not a String.
+// hook Player::Heal(int) -> int
+Player.Heal('a');
+=== (2,1): 'Player::Heal' takes 1 argument, not 0.
+// hook Player::Heal(int) -> int
+Player.Heal();
+=== (2,9): The hook 'A::B' has no result.
+// hook A::B()
+let x = A.B();
+=== (2,5): A list of lists cannot be passed to a hook.
+// hook A::B(array)
+A.B([[1]]);
+=== (1,1): NewExpression is not supported.
+new Array(5);
+=== (1,9): 'undefined' is not declared at this point.
+let u = undefined;
