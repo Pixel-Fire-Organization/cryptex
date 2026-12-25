@@ -15,8 +15,12 @@ public readonly struct VMValue : IEquatable<VMValue>
     private readonly decimal m_floatValue;
     private readonly string? m_stringValue;
 
-    private VMValue(VMValueKind kind, BigInteger intValue, decimal floatValue, string? stringValue)
+    // What .NET adds to an array or a string, rounded up.
+    private const int OBJECT_OVERHEAD = 24;
+
+    private VMValue(VMValueKind kind, BigInteger intValue, decimal floatValue, string? stringValue, uint contentBytes = 0)
     {
+        ContentBytes = contentBytes;
         Kind = kind;
         m_intValue = intValue;
         m_floatValue = floatValue;
@@ -24,15 +28,31 @@ public readonly struct VMValue : IEquatable<VMValue>
     }
 
     public static VMValue FromInteger(BigInteger value)
-        => new(VMValueKind.Integer, value, 0, null);
+        => new(VMValueKind.Integer, value, 0, null, IntegerContentBytes(value));
 
     public static VMValue FromFloat(decimal value)
         => new(VMValueKind.Float, default, value, null);
 
     public static VMValue FromString(string value)
-        => new(VMValueKind.String, default, 0, value);
+        => new(VMValueKind.String, default, 0, value, OBJECT_OVERHEAD + (uint)value.Length * sizeof(char));
+
+    // An integer of up to 32 bits is stored in the value itself.
+    private static uint IntegerContentBytes(BigInteger value)
+    {
+        var bits = value.GetBitLength();
+        return bits < 32 ? 0 : OBJECT_OVERHEAD + (uint)(bits / 8) + 1;
+    }
 
     public VMValueKind Kind { get; }
+
+    /// <summary>
+    ///     The bytes that the value needs besides the slot itself. Kept here, in space that alignment leaves unused,
+    ///     because the memory asks twice for each write.
+    /// </summary>
+    internal uint ContentBytes { get; }
+
+    /// <summary>The size of an integer in bytes, or 0 if it has at most 32 bits.</summary>
+    internal uint LargeIntegerBytes => IsInteger && ContentBytes > 0 ? ContentBytes - OBJECT_OVERHEAD : 0;
 
     public bool IsUndefined => Kind == VMValueKind.Undefined;
     public bool IsInteger   => Kind == VMValueKind.Integer;

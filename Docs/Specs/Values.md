@@ -26,7 +26,7 @@ There is no boolean kind. The JavaScript front end uses the integers 1 and 0.
 
 ## Integers
 
-Integers are unbounded on purpose, so that scripts can work beyond 64 bits.
+Integers may have any size up to the [limit of the host](Memory.md), so that scripts can work beyond 64 bits.
 
 - `div` cuts the result toward zero. `mod` takes the sign of the left operand.
 - Bitwise instructions treat a negative number as two's complement with an endless sign.

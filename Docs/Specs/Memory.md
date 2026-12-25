@@ -21,7 +21,7 @@ Rules:
 - Writing to a slot creates all pages **up to** that slot. Reading never creates one.
 - The highest slot is 65,535 unless the host sets `ExecutorLimits.HighestSlot`. A script that names a higher or a negative slot fails before anything is allocated.
 - Reading a slot that was never written gives `Undefined`.
-- Pages are never given back while the executor lives, even when all their slots are emptied.
+- Pages are kept until the next run, even when all their slots are emptied.
 
 One page takes 48 KiB on a 64-bit system (1,024 values of 48 bytes).
 
@@ -42,31 +42,30 @@ A host reads results through the executor: `GetValueInMemory(slot)` and `DumpMem
 
 Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with empty slots. After the run the host can read them until the next one.
 
-## The memory unit [Planned]
+## The memory unit [Built]
 
-One memory unit per executor owns **every** slot, string, array and call frame, and charges each against a limit in bytes that the application sets.
-
-- Integers and strings can grow without bound, so the charge must follow the **real size** of the content. A flat price per slot would not stop a script.
-- [Suggested]: replacing or emptying a slot returns its charge.
-- A charge that would pass the limit fails, and the script stops. Limit violations are fatal [Proposed].
-- [Suggested]: the check comes before the allocation.
-
-What would be charged. The design names slots, strings, arrays and call frames; the amounts are [Suggested]:
+`ExecutorMemory` is the memory unit: one per executor. It owns every slot, and later every array and call frame, and charges each against `ExecutorLimits.MaxMemory`. The default is 64 MiB.
 
 | Item | Charge |
 |---|---|
-| Page | Its full size, when it is created |
-| Integer | The size of its digits, if it is not a `long` |
-| String | Two bytes per UTF-16 unit |
-| Array | Its elements, and the content of each |
-| Call frame | Its bookkeeping, see [Functions](Functions.md) |
-| Constants | Open question |
+| Page | Its full size of 48 KiB, when it is created |
+| Integer | 24 bytes and its size, if it has more than 32 bits |
+| String | 24 bytes, and two bytes per UTF-16 unit |
+| Array, call frame [Planned] | Through the same `Charge` method |
 
-### Open questions
+- The charge comes **before** the allocation. One that would pass the limit stops the script with `VM2024`, and nothing is changed.
+- Replacing or emptying a slot gives its charge back.
+- Each copy of a string or integer is charged in full, although .NET shares the data. This can only overcount.
+- Constants do not count until a script loads them into a slot. The limit on the file size covers them.
+- `Executor.UsedMemory` tells the host what a script uses.
 
-- What is the default byte limit?
-- `load` copies a value, but .NET shares the text of a string between copies. Is each copy charged in full? Charging in full is simpler and can only overcount.
-- Do constants count against the limit, or only against the limit on file size?
+### The size of one integer [Built]
+
+`ExecutorLimits.MaxIntegerSize` limits one integer, by default to 8 KiB, about 19,700 digits. A larger result stops the script with `VM2017`.
+
+- `mul`, `mulimm`, `shl` and `shlmem` check the size before they calculate. Other instructions can add only one bit.
+- The limit also bounds the time of one instruction. At the default limit a multiplication takes about 0.2 ms and `print` about 3 ms.
+- The validator refuses larger constants. The loader refuses the text of a much larger one without parsing it.
 
 ## Regions [Planned]
 

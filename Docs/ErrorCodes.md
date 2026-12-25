@@ -27,14 +27,14 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2014 | `VM2014_InvalidInputProvided` | The provided input could not be converted to the expected data type. | Recoverable | `read` gets invalid input. It sets the `Error` flag and the script continues. |
 | 2015 | `VM2015_DivisionByZero` | Division by zero attempted. | Fatal | `div`, `divf`, `divimm`, `mod` or `modimm` with a zero divisor |
 | 2016 | `VM2016_FloatOverflow` | The result is outside the range of a float. | Fatal | `addf`, `subf`, `mulf`, `divf`, `incf` or `decf` with a result outside the range of `decimal` |
-| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | Fatal | `shl`, `shlmem`, `mul` or `mulimm` with a result that .NET cannot represent |
+| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | Fatal | An integer above `ExecutorLimits.MaxIntegerSize`, as a result or from `read` |
 | 2018 | `VM2018_UnexpectedInternalError` | An unexpected error occurred inside the VM. | Fatal | Any .NET exception that the VM did not expect. It stops the script and does not reach the host. |
 | 2019 | `VM2019_NegativeShiftAmount` | An integer cannot be shifted by a negative number of bits. | Fatal | `shl`, `shr`, `shlmem` or `shrmem` with a negative amount |
 | 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Fatal | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
 | 2021 | `VM2021_IncompatibleScriptVersion` | The script was made for a VM version that this VM cannot run. | Fatal | Running a script that was not validated. See [Versions](VM/Versions.md). |
 | 2022 | `VM2022_ScriptNotValidated` | The script has not passed validation, or was changed since. | Fatal | Running a script without a successful `ScriptValidator.Validate` |
 | 2023 | `VM2023_SlotOutsideRegion` | The slot is outside the region of the chunk. | Fatal | [Planned], #44: A chunk with a region uses a slot outside it |
-| 2024 | `VM2024_MemoryLimitExceeded` | The script needs more memory than the host allows. | Fatal | [Planned], #38: A value, array or call frame does not fit in the memory limit |
+| 2024 | `VM2024_MemoryLimitExceeded` | The script needs more memory than the host allows. | Fatal | A value or a page of slots does not fit in `ExecutorLimits.MaxMemory`. Arrays and call frames will count too. |
 | 2025 | `VM2025_InstructionBudgetExceeded` | The script ran more instructions than the host allows. | Fatal | [Planned], #39: The instruction budget is used up |
 | 2026 | `VM2026_ExecutionCancelled` | The host cancelled the script. | Fatal | [Planned], #39: The host cancels a run |
 | 2027 | `VM2027_CallDepthExceeded` | Chunks call each other more deeply than the host allows. | Fatal | [Planned], #43: `call` at the deepest allowed level |
@@ -73,7 +73,7 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `SlotOutOfRange` | A slot number is negative or above the highest slot |
 | `InvalidJumpTarget` | A jump leads out of its chunk |
 | `InvalidConstantKind` | The constant has a kind that the opcode cannot use |
-| `InvalidConstantValue` | The constant has a value that the opcode always refuses, such as a zero divisor |
+| `InvalidConstantValue` | The constant has a value that the opcode always refuses, such as a zero divisor, or an integer constant is larger than the host allows |
 | `MissingComparison` | A conditional jump does not directly follow a `cmp`, or another jump leads to it |
 | `DuplicateChunkName` | A second chunk has the same name |
 | `TermNotAllowed` | The script contains `term` |

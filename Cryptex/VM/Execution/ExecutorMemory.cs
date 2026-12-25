@@ -1,10 +1,12 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using Cryptex.Exceptions;
 
 namespace Cryptex.VM.Execution;
 
 /// <summary>
-///     The VM's working memory.
+///     The memory of one executor. It owns everything that a script stores and charges it against
+///     <see cref="ExecutorLimits.MaxMemory" />.
 /// </summary>
 public sealed class ExecutorMemory
 {
@@ -13,13 +15,35 @@ public sealed class ExecutorMemory
     private const int PAGE_SHIFT = 10; // log₂(PAGE_SIZE)
     private const int PAGE_MASK = PAGE_SIZE - 1;
 
-    private readonly List<VMValue[]> m_pages = [];
-    private readonly int m_highestSlot;
+    private static readonly int s_pageBytes = PAGE_SIZE * Unsafe.SizeOf<VMValue>();
 
-    public ExecutorMemory(int highestSlot = ExecutorLimits.DEFAULT_HIGHEST_SLOT) => m_highestSlot = highestSlot;
+    private readonly List<VMValue[]> m_pages = [];
+
+    public ExecutorMemory(ExecutorLimits? limits = null) => Limits = limits ?? ExecutorLimits.Default;
+
+    internal ExecutorLimits Limits { get; }
+
+    /// <summary>The bytes that count against the limit now.</summary>
+    public long UsedBytes { get; private set; }
+
+    /// <summary>
+    ///     Counts bytes before they are allocated. Everything that a script can make grow has to go through here.
+    /// </summary>
+    /// <param name="bytes">Negative to give back a charge.</param>
+    internal void Charge(long bytes)
+    {
+        if (bytes > Limits.MaxMemory - UsedBytes)
+            throw new VMRuntimeException(ErrorCodes.VM2024_MemoryLimitExceeded);
+
+        UsedBytes += bytes;
+    }
 
     // Also gives the pages back, so that one large run does not hold its memory during the later ones.
-    internal void Clear() => m_pages.Clear();
+    internal void Clear()
+    {
+        m_pages.Clear();
+        UsedBytes = 0;
+    }
 
     /// <summary>Fails when a script may not use the slot, whether to read or to write.</summary>
     internal void CheckSlot(int slot)
@@ -27,19 +51,24 @@ public sealed class ExecutorMemory
         if (slot < 0)
             throw new VMRuntimeException(ErrorCodes.VM2007_InvalidMemoryLocationSpecifiedAsArgument);
 
-        if (slot > m_highestSlot)
+        if (slot > Limits.HighestSlot)
             throw new VMRuntimeException(ErrorCodes.VM2020_SlotAboveMaximum);
     }
 
     public void SetSlot(int slot, VMValue value)
     {
         CheckSlot(slot);
+        if (value.LargeIntegerBytes > Limits.MaxIntegerSize)
+            throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge);
 
         var pageIndex = slot >> PAGE_SHIFT;
         EnsurePage(pageIndex);
-        m_pages[pageIndex][slot & PAGE_MASK] = value;
+        ref var target = ref m_pages[pageIndex][slot & PAGE_MASK];
+        // Copies of a string or integer share their data in .NET, but each is charged in full. That can only overcount.
+        Charge((long)value.ContentBytes - target.ContentBytes);
+        target = value;
     }
-    
+
     public VMValue GetSlot(int slot)
     {
         if (slot < 0)
@@ -62,6 +91,7 @@ public sealed class ExecutorMemory
 
         var offset = slot & PAGE_MASK;
         var val = m_pages[pageIndex][offset];
+        Charge(-(long)val.ContentBytes);
         m_pages[pageIndex][offset] = VMValue.Undefined;
         return val;
     }
@@ -116,6 +146,11 @@ public sealed class ExecutorMemory
 
     private void EnsurePage(int pageIndex)
     {
+        var missing = pageIndex + 1 - m_pages.Count;
+        if (missing <= 0)
+            return;
+
+        Charge((long)missing * s_pageBytes);
         while (m_pages.Count <= pageIndex)
         {
             m_pages.Add(new VMValue[PAGE_SIZE]);
