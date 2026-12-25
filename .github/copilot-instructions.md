@@ -28,14 +28,14 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 - **`Execution/Instructions/`** — All instructions implement `IInstruction` (`OpCode` and `Execute(ScriptInstruction, Executor)`),
   grouped by category:
     - `MathInstructions/` — `Add`, `Sub`, `Mul`, `Div`, `Inc`, `Dec` (and float variants `AddF`, `SubF`, etc.; and immediate variants `AddImm`,
-      `SubImm`, `MulImm`, `DivImm`, `Mod`, `ModImm`)
+      `SubImm`, `MulImm`, `DivImm`, `Mod`, `ModImm`), `IToF`, `FToI`, `Pow`, `Neg`, `Abs`, `Min`, `Max`
     - `BitwiseInstructions/` — `And`, `Or`, `Xor`, `Not`, `Shl`, `Shr`, `ShlMem`, `ShrMem`
-    - `MemoryInstructions/` — `Load`, `Free`
+    - `MemoryInstructions/` — `Load`, `Free`, `Swap`, `Type`
     - `ArrayInstructions/` — `ArrCreate`, `ArrAccess`, `ArrSet`, `ArrLen`, `ArrFree`
     - `StringInstructions/` — `StrCreate`, `StrSub`, `StrAppend`, `StrFree`, `StrNum`, `StrChar`, `NumStr`, `StrLen`, `StrCmp`, `StrFind`
     - `VMControlInstructions/` — `Nop`, `Exit`, `Crash`, `Term`, `GetError`
     - `IntegratedFunctionInstructions/` — `Print`, `Read`, `ReadLine`, `Random`, `RandomF`
-    - `LogicInstructions/` — `Cmp`, `Jmp`, `Jeq`, `Jnq`, `Jls`, `Jgr`, `Jge`, `Jle`
+    - `LogicInstructions/` — `Cmp`, `Jmp`, `Jeq`, `Jnq`, `Jls`, `Jgr`, `Jge`, `Jle`, `JErr`
 - **`Composition/`** — `ScriptComposer` and `ScriptChunkComposer`, which build scripts in code
 - **`Hooks/`** — `Hook` and its typed variants, `HookRegistry`, `HookSignature`: functions of the host that scripts call with `exec`
 - **Argument notation** (used in opcode docs and assembly):

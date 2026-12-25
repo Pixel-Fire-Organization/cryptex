@@ -118,6 +118,10 @@ public sealed class ExecutorMemory
         return IsUsed(slot) ? At(m_firstSlot + slot) : VMValue.Undefined;
     }
 
+    /// <summary>Exchanges two values. Both slots must be filled.</summary>
+    internal void SwapSlots(int first, int second)
+        => (At(m_firstSlot + first), At(m_firstSlot + second)) = (At(m_firstSlot + second), At(m_firstSlot + first));
+
     public VMValue RemoveSlot(int slot)
     {
         if (!IsUsed(slot))
@@ -192,7 +196,7 @@ public sealed class ExecutorMemory
     /// <summary>Gives back what <see cref="Hold" /> charged.</summary>
     internal void Drop(in VMValue value)
     {
-        Charge(-(long)value.ContentBytes);
+        Charge(-value.ContentBytes);
         if (value.IsArray)
             Release(value.ArrayContent);
     }
@@ -242,7 +246,7 @@ public sealed class ExecutorMemory
 
             foreach (ref readonly var item in released.Items.AsSpan())
             {
-                Charge(-(long)item.ContentBytes);
+                Charge(-item.ContentBytes);
                 if (item.IsArray && --item.ArrayContent.Holders == 0)
                     m_released.Push(item.ArrayContent);
             }

@@ -20,7 +20,7 @@ There is no boolean kind. The JavaScript front end uses the integers 1 and 0.
 
 ## Rules
 
-- **No hidden conversions.** An instruction that needs an integer fails on a float and the other way round, with `VM2011`. [`itof` and `ftoi`](../OpCodes/Math/IToF.md) will convert on request [Planned].
+- **No hidden conversions.** An instruction that needs an integer fails on a float and the other way round, with `VM2011`. [`itof` and `ftoi`](../OpCodes/Math/IToF.md) convert on request.
 - **Values are copied.** `load $1, $0` gives `$1` its own value. A later change of `$0` does not affect it. Only an array is shared.
 - **A slot can change kind.** Loading a string over an integer is allowed.
 - **Equality** needs the same kind: the integer 1 and the float 1.0 are not equal as `VMValue`, and `cmp` refuses to compare them.
@@ -59,7 +59,7 @@ A `long` needs no memory besides its slot. A larger integer costs one more objec
 
 ### Size limit
 
-Each script needs a limit on the size of one integer, enforced by the [memory unit](Memory.md). [Suggested]: the check comes **before** the work for `mul`, `shl` and `pow`, because those can ask for a huge result in one step. The limit's default is an open question.
+Each script needs a limit on the size of one integer, enforced by the [memory unit](Memory.md). The check comes **before** the work for `mul`, `shl` and `pow`, because those can ask for a huge result in one step.
 
 ### Further speed work [Proposed]
 

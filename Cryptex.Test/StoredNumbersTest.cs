@@ -27,6 +27,8 @@ public sealed class StoredNumbersTest
         (OpCodes.StrChar, 56), (OpCodes.Print, 57), (OpCodes.Read, 58), (OpCodes.ReadLine, 59),
         (OpCodes.Random, 60), (OpCodes.RandomF, 61), (OpCodes.ShlMem, 62), (OpCodes.ShrMem, 63),
         (OpCodes.NumStr, 64), (OpCodes.StrLen, 65), (OpCodes.StrCmp, 66), (OpCodes.StrFind, 67),
+        (OpCodes.IToF, 68), (OpCodes.FToI, 69), (OpCodes.Pow, 70), (OpCodes.Neg, 71), (OpCodes.Abs, 72),
+        (OpCodes.Min, 73), (OpCodes.Max, 74), (OpCodes.Swap, 75), (OpCodes.Type, 76), (OpCodes.JErr, 77),
     ];
 
     // Never built, and never to be used for something else.
