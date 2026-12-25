@@ -37,7 +37,8 @@ internal sealed class CallStack(ExecutorMemory memory)
         if (m_arguments.Count >= memory.Limits.MaxCallArguments)
             throw new VMRuntimeException(ErrorCodes.VM2028_TooManyCallArguments);
 
-        memory.Charge(s_valueBytes + (long)value.ContentBytes);
+        memory.Charge(s_valueBytes);
+        memory.Hold(value);
         m_arguments.Add(value);
     }
 
@@ -47,7 +48,10 @@ internal sealed class CallStack(ExecutorMemory memory)
         if (IsEmpty)
             throw new VMRuntimeException(ErrorCodes.VM2029_ReturnWithoutCall);
 
-        memory.Charge((long)value.ContentBytes - m_result.ContentBytes);
+        // An array stays in its slot meanwhile, so it cannot lose its last holder here.
+        memory.Drop(m_result);
+        m_result = VMValue.Undefined;
+        memory.Hold(value);
         m_result = value;
     }
 
@@ -66,8 +70,8 @@ internal sealed class CallStack(ExecutorMemory memory)
 
         for (var i = 0; i < m_arguments.Count; i++)
         {
-            memory.Charge(-(s_valueBytes + (long)m_arguments[i].ContentBytes));
-            memory.SetSlot(i, m_arguments[i]);
+            memory.Charge(-s_valueBytes);
+            memory.MoveToSlot(i, m_arguments[i]);
         }
 
         m_arguments.Clear();
@@ -76,7 +80,11 @@ internal sealed class CallStack(ExecutorMemory memory)
     internal void DropArguments()
     {
         foreach (var argument in m_arguments)
-            memory.Charge(-(s_valueBytes + (long)argument.ContentBytes));
+        {
+            memory.Charge(-s_valueBytes);
+            memory.Drop(argument);
+        }
+
         m_arguments.Clear();
     }
 
@@ -91,8 +99,8 @@ internal sealed class CallStack(ExecutorMemory memory)
 
         var result = m_result;
         m_result = frame.Result;
-        memory.Charge(-(s_frameBytes + (long)result.ContentBytes));
-        memory.SetSlot(frame.ResultSlot, result);
+        memory.Charge(-s_frameBytes);
+        memory.MoveToSlot(frame.ResultSlot, result);
         return frame;
     }
 }

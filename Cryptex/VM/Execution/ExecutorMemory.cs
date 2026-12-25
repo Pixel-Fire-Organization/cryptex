@@ -19,6 +19,9 @@ public sealed class ExecutorMemory
 
     private readonly List<VMValue[]> m_pages = [];
 
+    // Arrays without holders that still have to give up their elements. Empty between instructions.
+    private readonly Stack<VMArray> m_released = [];
+
     // Each call has its own slots, which start behind those that its caller has used. The caller waits meanwhile, so
     // it cannot use more of them.
     private long m_firstSlot;
@@ -85,15 +88,12 @@ public sealed class ExecutorMemory
     public void SetSlot(int slot, VMValue value)
     {
         CheckSlot(slot);
-        if (value.LargeIntegerBytes > Limits.MaxIntegerSize)
-            throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge);
+        if (value.IsArray && value.ArrayContent.Owner != this)
+            value = Import(value);
 
         var position = m_firstSlot + slot;
         EnsurePage((int)(position >> PAGE_SHIFT));
-        ref var target = ref At(position);
-        // Copies of a string or integer share their data in .NET, but each is charged in full. That can only overcount.
-        Charge((long)value.ContentBytes - target.ContentBytes);
-        target = value;
+        Replace(ref At(position), value);
         if (slot >= m_usedSlots)
             m_usedSlots = slot + 1;
     }
@@ -111,13 +111,133 @@ public sealed class ExecutorMemory
 
         ref var target = ref At(m_firstSlot + slot);
         var val = target;
-        Charge(-val.ContentBytes);
         target = VMValue.Undefined;
+        Drop(val);
         return val;
+    }
+
+    /// <summary>Creates an array of empty elements. It stays charged until its last holder drops it.</summary>
+    internal VMArray CreateArray(int length)
+    {
+        Charge(VMArray.SizeOf(length));
+        return new VMArray(this, new VMValue[length]);
+    }
+
+    /// <summary>Stores an element. The index must be in range.</summary>
+    internal void SetElement(VMArray array, int index, VMValue value)
+    {
+        if (!value.IsUndefined && array.ElementKind is not VMValueKind.Undefined && array.ElementKind != value.Kind)
+            throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
+
+        Replace(ref array.Items[index], value);
+        if (!value.IsUndefined)
+            array.ElementKind = value.Kind;
+    }
+
+    /// <summary>Copies an array of the host, with every array inside it. Other values are returned as they are.</summary>
+    internal VMValue Import(VMValue value)
+    {
+        if (!value.IsArray)
+            return value;
+
+        // The host may use one array in several places, and an array of a script can contain itself.
+        var copies = new Dictionary<VMArray, VMArray>();
+        var open = new Stack<VMArray>();
+        var result = VMValue.FromArray(Copy(value.ArrayContent));
+        while (open.TryPop(out var source))
+        {
+            var target = copies[source];
+            for (var i = 0; i < source.Items.Length; i++)
+            {
+                var item = source.Items[i];
+                SetElement(target, i, item.IsArray ? VMValue.FromArray(Copy(item.ArrayContent)) : item);
+            }
+        }
+
+        return result;
+
+        VMArray Copy(VMArray source)
+        {
+            if (copies.TryGetValue(source, out var copy))
+                return copy;
+
+            copies[source] = copy = CreateArray(source.Items.Length);
+            open.Push(source);
+            return copy;
+        }
+    }
+
+    /// <summary>Charges a value that is kept outside of the slots. It needs a <see cref="Drop" /> later.</summary>
+    internal void Hold(in VMValue value)
+    {
+        Charge(value.ContentBytes);
+        if (value.IsArray)
+            value.ArrayContent.Holders++;
+    }
+
+    /// <summary>Gives back what <see cref="Hold" /> charged.</summary>
+    internal void Drop(in VMValue value)
+    {
+        Charge(-(long)value.ContentBytes);
+        if (value.IsArray)
+            Release(value.ArrayContent);
+    }
+
+    /// <summary>Stores a value for which <see cref="Hold" /> was called, and drops it.</summary>
+    internal void MoveToSlot(int slot, in VMValue value)
+    {
+        // An array must not be without a holder in between. Other values are not charged twice.
+        if (!value.IsArray)
+            Drop(value);
+        SetSlot(slot, value);
+        if (value.IsArray)
+            Drop(value);
+    }
+
+    private void Replace(ref VMValue target, in VMValue value)
+    {
+        if (value.LargeIntegerBytes > Limits.MaxIntegerSize)
+            throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge);
+
+        // Copies of a string or integer share their data in .NET, but each is charged in full. That can only overcount.
+        Charge((long)value.ContentBytes - target.ContentBytes);
+        if (value.IsArray)
+            value.ArrayContent.Holders++;
+
+        // Only the reference, because every write comes through here and a copy of the whole value takes time.
+        var replaced = target.IsArray ? target.ArrayContent : null;
+        target = value;
+        // Last, because the new value may be an element of the old one.
+        if (replaced is not null)
+            Release(replaced);
+    }
+
+    // Arrays that hold each other in a circle keep their holders. They stay charged until the run ends.
+    private void Release(VMArray array)
+    {
+        if (--array.Holders > 0)
+            return;
+
+        // Not recursive: a script can nest arrays more deeply than the .NET stack allows.
+        m_released.Push(array);
+        while (m_released.TryPop(out var released))
+        {
+            Charge(-VMArray.SizeOf(released.Items.Length));
+            if (released.ElementKind is VMValueKind.Undefined or VMValueKind.Float)
+                continue;
+
+            foreach (ref readonly var item in released.Items.AsSpan())
+            {
+                Charge(-(long)item.ContentBytes);
+                if (item.IsArray && --item.ArrayContent.Holders == 0)
+                    m_released.Push(item.ArrayContent);
+            }
+        }
     }
 
     /// <summary>
     ///     Returns a human-readable dump of every set memory slot of the current chunk, in ascending slot order.
+    ///     An array shows only its length, because many slots can hold the same large one.
     ///     Returns <c>"&lt;EMPTY&gt;"</c> when no slots have been written.
     /// </summary>
     public string DumpMemory()
@@ -127,7 +247,7 @@ public sealed class ExecutorMemory
         {
             var val = GetSlot(slot);
             if (!val.IsUndefined)
-                sb.Append('[').Append(slot).Append("]: `").Append(val.ToString()).Append("`\n");
+                sb.Append('[').Append(slot).Append("]: `").Append(val.ToShortString()).Append("`\n");
         }
 
         return sb.Length == 0 ? "<EMPTY>" : sb.ToString();

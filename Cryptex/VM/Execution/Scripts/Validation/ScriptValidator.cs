@@ -35,7 +35,7 @@ public static class ScriptValidator
             ValidateInstructions(script, limits, errors);
         }
 
-        ValidateConstantSizes(script.ConstantsBlock, limits, errors);
+        ValidateConstants(script.ConstantsBlock, limits, errors);
         ValidateHooks(script, errors);
 
         return errors.Count == 0
@@ -224,12 +224,15 @@ public static class ScriptValidator
         }
     }
 
-    private static void ValidateConstantSizes(ConstantsBlock constants, ExecutorLimits limits, List<ScriptValidationError> errors)
+    private static void ValidateConstants(ConstantsBlock constants, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
         for (var i = 0; i < constants.Count; i++)
             if (constants.Get(i).LargeIntegerBytes is var size && size > limits.MaxIntegerSize)
                 errors.Add(new ScriptValidationError(ScriptValidationErrorCode.InvalidConstantValue,
                     $"Constant {i} is an integer of {size} bytes, but at most {limits.MaxIntegerSize} are allowed."));
+            else if (constants.Get(i).IsArray)
+                errors.Add(new ScriptValidationError(ScriptValidationErrorCode.InvalidConstantKind,
+                    $"Constant {i} is an array. Scripts have to create their arrays."));
     }
 
     private static void ValidateHooks(Script script, List<ScriptValidationError> errors)

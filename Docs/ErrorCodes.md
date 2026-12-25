@@ -33,13 +33,13 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Fatal | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
 | 2021 | `VM2021_IncompatibleScriptVersion` | The script was made for a VM version that this VM cannot run. | Fatal | Running a script that was not validated. See [Versions](VM/Versions.md). |
 | 2022 | `VM2022_ScriptNotValidated` | The script has not passed validation, or was changed since. | Fatal | Running a script without a successful `ScriptValidator.Validate` |
-| 2024 | `VM2024_MemoryLimitExceeded` | The script needs more memory than the host allows. | Fatal | A value or a page of slots does not fit in `ExecutorLimits.MaxMemory`. Arrays and call frames will count too. |
+| 2024 | `VM2024_MemoryLimitExceeded` | The script needs more memory than the host allows. | Fatal | A value or a page of slots does not fit in `ExecutorLimits.MaxMemory`. A length in `arrcreate` that is too large also gives this. |
 | 2025 | `VM2025_InstructionBudgetExceeded` | The script ran more instructions than the host allows. | Fatal | A run executes more than `ExecutorLimits.MaxInstructions` |
 | 2026 | `VM2026_ExecutionCancelled` | The host cancelled the script. | Fatal | The host cancels the token that it gave to the run |
 | 2027 | `VM2027_CallDepthExceeded` | Chunks call each other more deeply than the host allows. | Fatal | A `call` with `ExecutorLimits.MaxCallDepth` open calls |
 | 2028 | `VM2028_TooManyCallArguments` | A call has more arguments than are allowed. | Fatal | An `arg` after `ExecutorLimits.MaxCallArguments` others |
 | 2029 | `VM2029_ReturnWithoutCall` | A chunk that was not called has nobody to give a result to. | Fatal | `res` in the chunk where the run started |
-| 2030 | `VM2030_ArrayIndexOutOfRange` | The index is outside the array. | Fatal | [Planned], #46: `arraccess` or `arrset` with a wrong index |
+| 2030 | `VM2030_ArrayIndexOutOfRange` | The index is outside the array. | Fatal | `arraccess` or `arrset` with a wrong index |
 | 2031 | `VM2031_StringPositionOutOfRange` | The position is outside the string. | Recoverable | [Planned], #47: `strchar` or `strsub` with a wrong position |
 | 2032 | `VM2032_TextIsNotANumber` | The text is not a number. | Recoverable | [Planned], #47: `strnum` with other text |
 | 2033 | `VM2033_UnknownHook` | The hook is not declared by the script or not offered by the host. | Fatal | `exec` with a hook that the script does not declare. The validator finds this first. |
