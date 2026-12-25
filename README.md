@@ -29,7 +29,8 @@ Script script = ScriptCompiler.Compile(source);
 new Executor(script).ExecuteScript();
 ```
 
-Or run a file: `dotnet run --project JavaScriptTranspiler -- script.js`
+Or run a file: `dotnet run --project JavaScriptTranspiler -- script.js`. The [exit codes](Docs/Specs/CommandLine.md#today) are the
+script's `return` value, or 1 to 5 for a failure.
 
 Supported:
 
@@ -51,8 +52,8 @@ Differences from JavaScript:
 - `&&` and `||` can only be used as values when both sides are booleans.
 
 Anything else, including functions, arrays, objects, string operations and hooks, is rejected with a
-`ScriptCompileException` that gives the line and column. Syntax the parser does not model, such as `?.`, fails with an
-`InvalidOperationException` without a position.
+`ScriptCompileException` that gives the line and column. Code that is not valid JavaScript fails with a
+`JavaScriptASTParseException`, also with line and column.
 
 ## CI / Workflows
 
