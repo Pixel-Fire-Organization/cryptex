@@ -38,7 +38,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | The host enabled input | Not assigned | Missing. Input is always on. |
 | The input is valid | Sets the `Error` flag with `VM2014` | Built |
 | Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
-| Slot is inside the chunk's region | Not assigned | Missing. Regions are planned. |
+| Slot is inside the chunk's region | `VM2023` | Missing. Regions are planned. |
 
 ## Flags
 

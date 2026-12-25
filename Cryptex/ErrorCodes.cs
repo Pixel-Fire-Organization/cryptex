@@ -1,5 +1,8 @@
 ﻿namespace Cryptex;
 
+/// <summary>
+///     Scripts can compare and raise these numbers, so a code never changes its meaning and is never reused.
+/// </summary>
 public enum ErrorCodes
 {
     SYS0000_ErrorCodeNotFound = 0,
@@ -29,10 +32,32 @@ public enum ErrorCodes
     VM2020_SlotAboveMaximum,
     VM2021_IncompatibleScriptVersion,
     VM2022_ScriptNotValidated,
+    VM2023_SlotOutsideRegion,
+    VM2024_MemoryLimitExceeded,
+    VM2025_InstructionBudgetExceeded,
+    VM2026_ExecutionCancelled,
+    VM2027_CallDepthExceeded,
+    VM2028_TooManyCallArguments,
+    VM2029_ReturnWithoutCall,
+    VM2030_ArrayIndexOutOfRange,
+    VM2031_StringPositionOutOfRange,
+    VM2032_TextIsNotANumber,
+    VM2033_UnknownHook,
+    VM2034_HookSignatureMismatch,
+    VM2035_HookFailed,
 }
 
 public static class ErrorCodesExtensions
 {
+    /// <summary>
+    ///     Whether an instruction reports the error through the <c>Error</c> flag, so that the script can react. All
+    ///     other errors stop the script. Broken limits must be among those.
+    /// </summary>
+    public static bool IsRecoverable(this ErrorCodes code) => code
+        is ErrorCodes.VM2014_InvalidInputProvided
+        or ErrorCodes.VM2031_StringPositionOutOfRange
+        or ErrorCodes.VM2032_TextIsNotANumber;
+
     public static string ToMessage(this ErrorCodes code)
     {
         switch (code)
@@ -89,6 +114,32 @@ public static class ErrorCodesExtensions
                 return "The script was made for a VM version that this VM cannot run.";
             case ErrorCodes.VM2022_ScriptNotValidated:
                 return "The script has not passed validation, or was changed since.";
+            case ErrorCodes.VM2023_SlotOutsideRegion:
+                return "The slot is outside the region of the chunk.";
+            case ErrorCodes.VM2024_MemoryLimitExceeded:
+                return "The script needs more memory than the host allows.";
+            case ErrorCodes.VM2025_InstructionBudgetExceeded:
+                return "The script ran more instructions than the host allows.";
+            case ErrorCodes.VM2026_ExecutionCancelled:
+                return "The host cancelled the script.";
+            case ErrorCodes.VM2027_CallDepthExceeded:
+                return "Chunks call each other more deeply than the host allows.";
+            case ErrorCodes.VM2028_TooManyCallArguments:
+                return "A call has more arguments than are allowed.";
+            case ErrorCodes.VM2029_ReturnWithoutCall:
+                return "A chunk that was not called cannot return.";
+            case ErrorCodes.VM2030_ArrayIndexOutOfRange:
+                return "The index is outside the array.";
+            case ErrorCodes.VM2031_StringPositionOutOfRange:
+                return "The position is outside the string.";
+            case ErrorCodes.VM2032_TextIsNotANumber:
+                return "The text is not a number.";
+            case ErrorCodes.VM2033_UnknownHook:
+                return "The hook is not declared by the script or not offered by the host.";
+            case ErrorCodes.VM2034_HookSignatureMismatch:
+                return "The hook has other arguments or another result.";
+            case ErrorCodes.VM2035_HookFailed:
+                return "The hook threw an exception.";
         }
 
         return string.Empty;
