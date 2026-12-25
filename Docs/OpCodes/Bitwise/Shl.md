@@ -41,6 +41,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `[$A]` is filled and both values are integers | `VM2011` | Built |
 | `X` fits in 32 bits | `VM2012` | Built |
 | `X` is not negative | Not assigned | Missing. A negative amount shifts the other way. |
+| Result fits in a .NET `BigInteger` | `VM2017` | Built |
 | Result size is within the integer limit | Not assigned | Missing. Integers grow until the host runs out of memory. |
 
 ## Current implementation
@@ -48,7 +49,6 @@ Made in this order each time the instruction runs. A failed check stops the scri
 As of `d52e7f4`:
 
 - **The instruction cannot be used in a loaded script.** The validator expects a slot as the second operand and rejects the correct form; the form it accepts fails at run time with `VM2003`. This is defect A3 in [Design](../../Specs/Design.md). It works only in a script that is run without validation.
-- A very large amount, such as 2^31 - 1, makes .NET throw `OverflowException`, which escapes the executor ([G2](../../Specs/ImplementationGaps.md)).
 
 ## Example
 

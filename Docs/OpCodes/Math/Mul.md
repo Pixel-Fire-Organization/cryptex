@@ -39,6 +39,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | Both operands are MemoryAddress | `VM2003` | Built |
 | Slots are in range and inside the chunk's region | Not assigned | Missing. A negative slot reads as empty and fails the next check; there is no upper bound. |
 | `[$A]` and `[$B]` are filled and are integers | `VM2011` | Built |
+| Result fits in a .NET `BigInteger` | `VM2017` | Built |
 | Result size is within the integer limit | Not assigned | Missing. Integers grow until the host runs out of memory. |
 
 ## Example

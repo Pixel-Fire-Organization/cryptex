@@ -36,7 +36,6 @@ Existing defects passed all tests, which shows what is not covered:
 |---|---|
 | Run instruction tests through the validator too | `shl` and `shr` that only work without validation (A3) |
 | An entry point that is not `main` | G4 |
-| Float overflow, huge shifts | G2 |
 | Random bytes and damaged files into the loader | G7 |
 | The transpiler as an AOT build | A4 |
 

@@ -26,7 +26,7 @@ internal sealed class MulFInstruction : IInstruction
         if (!aVal.IsFloat || !bVal.IsFloat)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromFloat(aVal.AsFloat() * bVal.AsFloat()));
+        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromFloat(CheckedMath.Multiply(aVal.AsFloat(), bVal.AsFloat())));
     }
 }
 
