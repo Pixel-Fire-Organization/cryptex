@@ -15,7 +15,7 @@ Steps:
 
 1. A missing file or an empty path gives `null` and the code `CouldNotLoad`.
 2. More bytes than `ExecutorLimits.MaxFileSize` (16 MiB by default) give `FileTooLarge`. A file is not read at all then.
-3. The data is read as the [binary format](BinaryFormat.md).
+3. The header of the [binary format](BinaryFormat.md) is checked, then the content is read.
 4. If that fails, the result has the code `CouldNotLoad` and says why.
 5. The [validator](Validation.md) checks the script. Any error gives `null` and the list of errors.
 
@@ -43,7 +43,7 @@ A script file may come from anyone, so the loader is the first gate of the [sand
 
 - Whatever the bytes are, the loader returns `null` and a result. It never throws because of the file's **content**. [Built], and tested with random bytes, truncated files and changed bytes.
 - [Planned]: it verifies the signature of a release file. [Suggested]: it does so before it reads the content.
-- [Suggested]: it rejects another major version from the header alone.
+- It refuses an unknown format version from the header alone. [Suggested]: another major VM version too.
 
 ## Current implementation
 

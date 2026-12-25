@@ -1,16 +1,17 @@
 ﻿namespace Cryptex.VM.Execution.Scripts;
 
+/// <summary>The numbers are stored in saved scripts and must not change.</summary>
 public enum InstructionArgumentType
 {
     /// <summary>No argument / placeholder. Ignored by instructions.</summary>
     Empty = 0,
 
     /// <summary>A constant (<c>N</c>). Value is an index into the Constants Block.</summary>
-    Constant,
+    Constant = 1,
 
     /// <summary>A memory-slot reference (<c>$N</c>). Value is the slot index.</summary>
-    MemoryAddress,
+    MemoryAddress = 2,
 
     /// <summary>A jump target. Value is the index of an instruction in the same chunk.</summary>
-    Label
+    Label = 3
 }
