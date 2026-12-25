@@ -42,7 +42,7 @@ Follow these conventions precisely when writing or modifying C# code in this rep
 
 - Throw domain-specific exceptions from `Cryptex.Exceptions/` rather than generic `Exception` or `InvalidOperationException`.
 - Catch `VMRuntimeException` at the `Executor` level; let it propagate from instruction classes.
-- Use `PrintingDelegates.WriteError` to report runtime errors to the configured output delegate — do not call `Console.WriteLine` directly in library code.
+- Report errors through exceptions and results. The executor puts runtime errors into `Executor.LastError`. Library code writes nothing on its own.
 
 ## Code Style
 
@@ -122,5 +122,5 @@ This surfaces AOT-incompatible API usage, nullable reference type warnings, and 
 - Do not add new NuGet packages without explicit approval.
 - Do not use `dynamic`, reflection, or any AOT-incompatible API — see the **AOT Compatibility** section above for the full forbidden list.
 - Do not suppress nullable warnings with `!` unless the null-safety is provably guaranteed by surrounding logic.
-- Do not use `Console.Write*` in the `Cryptex` library project — use `PrintingDelegates` instead.
+- Do not use `Console` in the `Cryptex` library project. Only `ScriptConsole.SystemConsole` does.
 - Do not skip the `TreatWarningsAsErrors` build verification step before finalising any change.

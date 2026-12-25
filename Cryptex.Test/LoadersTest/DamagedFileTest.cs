@@ -5,17 +5,10 @@ using Cryptex.VM.Execution.Scripts.Validation;
 namespace Cryptex.Test.LoadersTest;
 
 /// <summary>Whatever the bytes are, the loader returns a valid script, or <c>null</c> and the reason.</summary>
-[Collection(ErrorOutput.NAME)]
-public sealed class DamagedFileTest : IDisposable
+public sealed class DamagedFileTest
 {
     private const string EMPTY_SCRIPT =
         """{"EntryPoint":0,"Chunks":[{"Instructions":[]}]}""";
-
-    private readonly Action<Exception> m_writeException = PrintingDelegates.WriteException;
-
-    public DamagedFileTest() => PrintingDelegates.WriteException = _ => { };
-
-    public void Dispose() => PrintingDelegates.WriteException = m_writeException;
 
     private static byte[] Sample() => ScriptLoader.Save(Args.Build("sample",
         [VMValue.FromInteger(300), VMValue.FromFloat(1.50m), VMValue.FromString("text")],

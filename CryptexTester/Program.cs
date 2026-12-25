@@ -1,10 +1,7 @@
-﻿using Cryptex;
-using Cryptex.VM.Execution;
+﻿using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 using Cryptex.VM.Execution.Scripts.Validation;
-
-PrintingDelegates.WriteMessage = Console.WriteLine;
 
 // Constants: [0]=11 (initial sum)  [1]=1 (initial i / inc)  [2]=1000 (limit)  [3]=2 (multiplier)
 VMValue[] constants =
@@ -34,7 +31,7 @@ ScriptChunk main = new("main",
 
 Script script = new("loop-test", [main], constants);
 if (ScriptValidator.Validate(script).IsValid)
-    new Executor(script).ExecuteScript();
+    new Executor(script) { Console = ScriptConsole.SystemConsole }.ExecuteScript();
 Console.ReadLine();
 
 static ScriptInstructionArgument Mem(int slot) => new(slot, InstructionArgumentType.MemoryAddress);

@@ -12,6 +12,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `ExecuteScript(token)` | Runs the script from its entry point. The token is optional. Clears the slots, the flags, the exit code and `LastError` of an earlier run first. |
 | `ExecuteChunk(name = "main", token)` | Runs the chunk with that name in the same way. Chunks of release scripts have no names. |
 | `ExecuteChunk(index, token)` | Runs one chunk in the same way |
+| `Console` | Where the script prints and reads. Off by default. See [Console input and output](ConsoleIO.md). |
 | `LastError` | Why the last run failed: code, message, chunk, instruction, source position and, for `VM2018`, the .NET exception. `null` if it did not fail. |
 | `PendingError` | An error that set the `Error` flag and that the script never read, or `null` |
 | `GetExitCode()` | The exit code, a `BigInteger` |
@@ -34,7 +35,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 
 The executor runs only scripts that passed the [validator](Validation.md). Others fail with `VM2022`. Changing the version, the entry point or the chunks of a script means that it has to be validated again. The executor does not notice changes inside a chunk.
 
-No exception escapes a run, not even one from a handler in `PrintingDelegates`. [Built]
+No exception escapes a run, not even one from the application's own console. [Built]
 
 ## The run loop [Built]
 

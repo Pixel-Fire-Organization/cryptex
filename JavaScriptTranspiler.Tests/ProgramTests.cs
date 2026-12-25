@@ -1,20 +1,16 @@
-using Cryptex;
-
 namespace JavaScriptTranspiler.Tests;
 
-/// <summary>Not parallel, because the console and the printing delegates belong to the whole process.</summary>
+/// <summary>Not parallel, because the console belongs to the whole process.</summary>
 [CollectionDefinition(nameof(ProgramTests), DisableParallelization = true)]
 [Collection(nameof(ProgramTests))]
 public sealed class ProgramTests : IDisposable
 {
     private readonly string m_path = Path.GetTempFileName();
     private readonly TextWriter m_error = Console.Error;
-    private readonly Action<string> m_writeError = PrintingDelegates.WriteError;
 
     public void Dispose()
     {
         Console.SetError(m_error);
-        PrintingDelegates.WriteError = m_writeError;
         File.Delete(m_path);
     }
 
@@ -44,6 +40,24 @@ public sealed class ProgramTests : IDisposable
         Assert.Empty(errors);
     }
 
+    [Fact]
+    public void Output_GoesToTheConsole()
+    {
+        var original = Console.Out;
+        var output = new StringWriter();
+        Console.SetOut(output);
+        try
+        {
+            Assert.Equal(0, RunSource("console.log(1.50); console.log('text');").ExitCode);
+        }
+        finally
+        {
+            Console.SetOut(original);
+        }
+
+        Assert.Equal($"1.50{Environment.NewLine}text{Environment.NewLine}", output.ToString());
+    }
+
     [Theory]
     [InlineData("return 2147483648;")]
     [InlineData("return 99999999999999999999999999;")]
@@ -69,10 +83,10 @@ public sealed class ProgramTests : IDisposable
     [Fact]
     public void RuntimeError_IsOneLine()
     {
-        var (exitCode, errors) = RunSource("let zero = 0; console.log(1 % zero);");
+        var (exitCode, errors) = RunSource("let zero = 0;\n  console.log(1 % zero);");
 
         Assert.Equal(Program.RUNTIME_ERROR, exitCode);
-        Assert.StartsWith(m_path + ": ", Assert.Single(errors));
+        Assert.Equal(m_path + "(2,3): Division by zero attempted.", Assert.Single(errors));
     }
 
     [Fact]

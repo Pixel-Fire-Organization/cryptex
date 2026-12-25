@@ -2,7 +2,6 @@ using Cryptex.VM.Execution.OperationCodes;
 
 namespace Cryptex.Test;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class OverflowTest
 {
     // Constants: [0]=largest float, [1]=smallest float, [2]=0.1, [3]=1 (int), [4]=int.MaxValue
@@ -79,9 +78,8 @@ public sealed class OverflowTest
 
     private static void AssertFails(Executor executor, int code)
     {
-        var error = ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript()));
-
-        Assert.Contains($" {code} ", error);
+        Assert.False(executor.ExecuteScript());
+        Assert.Equal(code, (int)executor.LastError!.Code);
         Assert.Equal(-1, executor.GetExitCode());
     }
 }

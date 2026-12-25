@@ -14,8 +14,7 @@ public sealed class ExternalExecutor
 
     public void Invoke(string functionName, object?[]? @params = null)
     {
-        if (string.IsNullOrEmpty(functionName))
-            PrintingDelegates.WriteError("VM1000: ");
+        ArgumentException.ThrowIfNullOrEmpty(functionName);
 
         foreach (var fn in m_registeredFunctions)
         {

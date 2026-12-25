@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.18 (draft for review) |
+| Version | 0.19 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -239,7 +239,7 @@ Each conditional jump clears the flag, so it needs its own `cmp`. The jump must 
 | Instruction | Effect | Checks |
 |---|---|---|
 | `print $A` | Writes `[$A]` | `$A` is filled, output is enabled |
-| `read $A` | Reads one character as an integer. Invalid input sets the error flag. | Input is enabled |
+| `read $A` | Stores the code of one character. The end of the input sets the error flag. | Input is enabled |
 | `readline $A` | Reads a line as a string | Input is enabled, length limit |
 | `random $A` | Stores a random integer | Slot in range |
 | `randomf $A` | Stores a random float from 0.0 to 1.0 | Slot in range |
@@ -409,9 +409,9 @@ A new instruction is complete only when it has tests for each failing check. Tod
 
 ### 9.3 Errors [Built]
 
-A runtime error stops execution and `ExecuteScript` returns `false`. `LastError` tells the host the code, the chunk and the instruction. Each run starts with everything reset. `crash` raises a chosen error code. An error flag, read and cleared by `geterror`, lets a script recover; today only `read` sets it.
+A runtime error stops execution and `ExecuteScript` returns `false`. `LastError` tells the host the code, the chunk and the instruction. Each run starts with everything reset. `crash` raises a chosen error code. An error flag, read and cleared by `geterror`, lets a script recover; today only `read` and `readline` set it.
 
-Each code is either recoverable (sets the flag) or fatal (stops the script). Recoverable are only invalid input, text that is not a number, and a position outside a string. Limits, division by zero and all hook errors are fatal. See [Error codes](../ErrorCodes.md).
+Each code is either recoverable (sets the flag) or fatal (stops the script). Recoverable are only missing input, text that is not a number, and a position outside a string. Limits, division by zero and all hook errors are fatal. See [Error codes](../ErrorCodes.md).
 
 ### 9.4 Versioning [Built]
 
@@ -508,7 +508,7 @@ flowchart TD
 | Cap on `nop` sleep | [Built] |
 | Cap on call depth | [Proposed] |
 | No exception escapes the executor | [Built] |
-| Console input and output only if the app enables it | [Proposed] |
+| Console input and output only if the app enables it | [Built] |
 | Patched serialization library | [Built]: MessagePack 3.1.9 has no known vulnerabilities. Only its reader and writer are used. |
 
 ## 12. High-level concepts
@@ -672,3 +672,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.16 | 2026-12-25 | Each error is fatal or recoverable, and the planned checks have codes. `free` on an empty slot does nothing |
 | 0.17 | 2026-12-25 | Memory unit with a byte limit, 64 MiB by default, and integers of at most 8 KiB by default |
 | 0.18 | 2026-12-25 | Instruction budget (off by default), cancellation, and one minute for all waits of a run |
+| 0.19 | 2026-12-25 | Console per executor, off by default. `read` stores the code of one character. No static output |

@@ -56,9 +56,3 @@ A script file may come from anyone, so the loader is the first gate of the [sand
 - Whatever the bytes are, the loader returns `null` and a result. It never throws because of the file's **content**. [Built], and tested with random bytes, truncated files and changed bytes.
 - It verifies the signature before it reads the content. [Built]
 - It refuses an unknown format version and an incompatible VM version from the header alone. [Built]
-
-## Current implementation
-
-As of `d52e7f4`:
-
-- When reading fails, the .NET exception also goes to `PrintingDelegates.WriteException`.
