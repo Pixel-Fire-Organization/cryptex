@@ -18,6 +18,7 @@ executed by a lightweight stack-less VM.
 | `Cryptex`            | Core VM library — instruction set, executor, memory model |
 | `Cryptex.Test`       | xUnit unit and stress tests                               |
 | `Cryptex.Benchmarks` | BenchmarkDotNet benchmarks for every instruction          |
+| `Cryptex.AotTest`    | Checks that CI builds with Native AOT and runs            |
 | `CryptexTester`      | Console app for manual testing                            |
 | `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
 | `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |
@@ -61,6 +62,7 @@ Anything else, including functions, arrays, objects, string operations and hooks
 |-------------------------------------------------------------------------|---------|--------------------------------------------------------------------------|
 | [.NET Core Build](.github/workflows/dotnet-build.yml)                   | Push    | Restore → Build → Unit tests                                             |
 | [Stress Tests & Benchmarks](.github/workflows/stress-and-benchmark.yml) | Push    | Stress tests + BenchmarkDotNet benchmarks; results uploaded as artifacts |
+| [Native AOT](.github/workflows/aot.yml)                                 | Push    | AOT build of the library and front ends on four platforms, then runs it  |
 | [Publish](.github/workflows/publish-cryptex-lib.yml)                    | Manual  | AOT publish for win-x64, linux-x64, osx-arm64, osx-x64                   |
 
 ## Stress Tests

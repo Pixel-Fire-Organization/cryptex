@@ -2,7 +2,7 @@
 
 How Cryptex reaches applications. Design section 14.
 
-## Native AOT is a hard requirement [Planned]
+## Native AOT is a hard requirement [Built]
 
 Native AOT compiles to machine code ahead of time. The result starts fast and needs no .NET runtime, but it has no way to create code while running. **Everything Cryptex distributes must work under it.**
 
@@ -13,21 +13,21 @@ Rules for all Cryptex code:
 | No generated code at run time: no `Reflection.Emit`, no compiled expressions, no `dynamic` | There is no compiler at run time |
 | No plug-in assemblies | They cannot be loaded |
 | Nothing found by reflection | Unused code is removed, so it may be missing |
-| Serialization uses source generators | Same |
+| Serialization reads and writes its fields directly | Same. The formatters of MessagePack cause AOT warnings, so only its reader and writer are used. |
 | A new dependency must build cleanly under AOT | A warning means it may fail at run time |
 | CI publishes and runs an AOT build, and warnings fail it | Tests on the normal runtime do not find these problems |
 
 ### State today
 
-From section 14.3 of the design, tried on linux-x64 with .NET 10. These results were not repeated for this page.
+CI publishes `Cryptex.AotTest` with AOT for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, and runs it. The project compiles all of `Cryptex` and of each front end, and treats warnings as errors. A new front end needs a reference, a `TrimmerRootAssembly` line and one check in `Program.cs`.
 
 | Part | Result |
 |---|---|
-| Core library | Saving, loading and running works. MessagePack 3.1.4 raises warnings. |
-| JavaScript front end | Builds without warnings, compiles and runs a script (win-x64) |
-| Native library | Built, but exports no functions |
+| Core library | Saving, loading, validating and running works |
+| JavaScript front end | Compiles and runs a script |
+| Native library | Built by the publish workflow, but exports no functions |
 
-`Cryptex.csproj` sets `NativeLib` to `Shared`. It does not set `IsAotCompatible` yet, so a normal build does not report AOT problems.
+`Cryptex` and the front ends set `IsAotCompatible`, so a normal build reports AOT problems too.
 
 ## Ways to use Cryptex
 

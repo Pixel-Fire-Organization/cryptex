@@ -13,7 +13,7 @@ There is no length field, no checksum and no format version. Bytes after the env
 
 ### Envelope
 
-All objects are MessagePack **maps with property names as keys**.
+All objects are MessagePack **maps with property names as keys**. `ScriptMessagePack` writes and reads each field itself. Unknown keys are skipped.
 
 | Object | Keys |
 |---|---|

@@ -1,5 +1,4 @@
 using Cryptex.Exceptions;
-using MessagePack;
 
 namespace Cryptex.VM.Execution.Scripts;
 
@@ -8,7 +7,6 @@ namespace Cryptex.VM.Execution.Scripts;
 ///     Holds the named <see cref="ScriptChunk" /> array, the pre-parsed
 ///     <see cref="ConstantsBlock" />, and execution metadata.
 /// </summary>
-[MessagePackObject(true)]
 public sealed class Script
 {
     public Script()
@@ -44,7 +42,6 @@ public sealed class Script
     public string EntryPointName { get; set; }
     public ScriptChunk[] Chunks { get; set; }
 
-    [IgnoreMember]
     internal ConstantsBlock ConstantsBlock { get; }
 
     internal ScriptChunk? GetChunk(string chunkName) => Chunks.FirstOrDefault(chunk => chunk.ChunkName == chunkName);
