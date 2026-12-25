@@ -1,0 +1,7 @@
+.chunk main
+    load $0, "before"
+    print $0
+    exit 7
+    load $0, "after"
+    print $0
+    ret

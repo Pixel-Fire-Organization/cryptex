@@ -1,0 +1,8 @@
+=== (2,5): There is no instruction 'lod'.
+.chunk main
+    lod $0, 5
+    ret
+=== (2,9): There is no label 'end' in this chunk.
+.chunk main
+    jmp end
+    ret

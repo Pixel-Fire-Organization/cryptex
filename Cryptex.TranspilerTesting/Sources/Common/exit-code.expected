@@ -1,0 +1,3 @@
+# Prints, ends with 7, and would print again after that.
+> before
+exit 7

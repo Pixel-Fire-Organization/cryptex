@@ -23,6 +23,13 @@
     <ItemGroup>
         <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
         <ProjectReference Include="..\JavaScriptTranspiler\JavaScriptTranspiler.csproj" />
+        <ProjectReference Include="..\Cryptex.TranspilerTesting\Cryptex.TranspilerTesting.csproj" />
+    </ItemGroup>
+
+    <!-- Each front end brings its scenarios. -->
+    <ItemGroup>
+        <Compile Include="..\JavaScriptTranspiler.Tests\JavaScriptFrontEnd.cs" />
+        <Content Include="..\JavaScriptTranspiler.Tests\Sources\**" LinkBase="Sources" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

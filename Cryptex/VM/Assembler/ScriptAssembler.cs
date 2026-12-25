@@ -66,9 +66,11 @@ public sealed class ScriptAssembler
 
         ResolveNames();
         foreach (var chunk in m_chunks)
-        foreach (var (name, (instruction, line, column)) in chunk.Labels)
-            if (instruction == chunk.Instructions.Count)
-                Report(line, column, $"No instruction follows the label '{name}'.");
+        {
+            foreach (var (name, (instruction, line, column)) in chunk.Labels)
+                if (instruction == chunk.Instructions.Count)
+                    Report(line, column, $"No instruction follows the label '{name}'.");
+        }
 
         // An incomplete script would only give errors that follow from the first ones.
         if (m_errors.Count > 0)

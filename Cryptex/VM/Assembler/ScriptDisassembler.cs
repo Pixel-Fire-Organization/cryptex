@@ -96,9 +96,11 @@ public static class ScriptDisassembler
                 Add(instruction, name);
 
         foreach (var instruction in chunk.Instructions)
-        foreach (var operand in instruction.Args)
-            if (operand.Type is InstructionArgumentType.Label && instruction.Code is not OpCodes.Call && !labels.ContainsKey(operand.Value))
-                Add(operand.Value, NewName(used, "label", operand.Value));
+        {
+            foreach (var operand in instruction.Args)
+                if (operand.Type is InstructionArgumentType.Label && instruction.Code is not OpCodes.Call && !labels.ContainsKey(operand.Value))
+                    Add(operand.Value, NewName(used, "label", operand.Value));
+        }
 
         return labels;
 
