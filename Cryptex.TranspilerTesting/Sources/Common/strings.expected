@@ -1,0 +1,6 @@
+# "ab" and "cd" joined, the length, the second character, then comparisons: "abc" is less than "abd", "a" equals "a".
+> abcd
+> 4
+> b
+> less
+> equal

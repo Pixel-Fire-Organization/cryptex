@@ -1,0 +1,14 @@
+.hook Game::Add(int, int) -> int
+.hook Game::Announce(string)
+
+.chunk main
+    load $0, 2
+    load $1, 3
+    arg $0
+    arg $1
+    exec $2, Game::Add
+    print $2
+    load $0, "hi"
+    arg $0
+    exec $2, Game::Announce
+    ret
