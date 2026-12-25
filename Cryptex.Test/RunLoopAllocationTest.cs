@@ -19,10 +19,13 @@ public sealed class RunLoopAllocationTest
     }
 
     [Fact]
-    public void MoreRounds_AllocateNothingMore()
+    public void MoreRounds_AllocateNoObjects()
     {
         AllocatedByLoop(10); // Whatever is created once.
 
-        Assert.Equal(AllocatedByLoop(10), AllocatedByLoop(10_000));
+        var more = AllocatedByLoop(10_000) - AllocatedByLoop(10);
+
+        // The runtime itself may allocate a little now and then. One object per round would be at least 240,000 bytes.
+        Assert.InRange(more, -10_000, 10_000);
     }
 }
