@@ -60,8 +60,7 @@ public enum OpCodes : byte
     //Memory opcodes.
     Load = 42,
     Free = 43,
-    Reg = 44,
-    UnReg = 45,
+    // 44 and 45 were planned for `reg` and `unreg`. Each call has its own slots instead.
 
     //Array opcodes.
     ArrAccess = 46,

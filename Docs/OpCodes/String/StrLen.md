@@ -30,7 +30,7 @@ Stores the length of the string in `$B` in `$A`.
 
 Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
 
-- Slots are in range and in region
+- Slots are in range
 - `$B` holds a string
 
 ## Example

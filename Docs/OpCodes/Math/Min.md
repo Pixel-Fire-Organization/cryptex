@@ -31,7 +31,7 @@ Keeps the smaller of the two numbers in `$A`.
 
 Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
 
-- Slots are in range and in region
+- Slots are in range
 - Both are numbers of the same kind
 
 ## Example

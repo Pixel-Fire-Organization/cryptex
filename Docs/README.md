@@ -36,7 +36,7 @@ A page may explain a consequence of the design in more detail than the design do
 | [Design](Specs/Design.md) | The main design document | |
 | [Architecture](Specs/Architecture.md) | Components, projects and the life of a script | Built, parts planned |
 | [Values](Specs/Values.md) | Integers, floats, strings, empty slots | Built, small integers planned |
-| [Memory](Specs/Memory.md) | Slots, pages, limits and regions | Slots built, limits planned |
+| [Memory](Specs/Memory.md) | Slots, pages and limits | Slots built, limits planned |
 | [Script model](Specs/ScriptModel.md) | Script, chunk, instruction, operand | Built |
 | [Composer](Specs/Composer.md) | Building and editing scripts in code | Built |
 | [Binary format](Specs/BinaryFormat.md) | The bytes of a script file | Built, header additions proposed |

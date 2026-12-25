@@ -64,7 +64,7 @@ Each instruction checks its inputs in this order before it changes anything:
 | Step | Check | State today |
 |---:|---|---|
 | 1 | Operand count and types | [Built] |
-| 2 | Slots in range and inside the region | Range [Built]: the run loop checks all slot operands before it runs the instruction, so before step 1. Regions are missing. |
+| 2 | Slots in range | [Built]: the run loop checks all slot operands before it runs the instruction, so before step 1. |
 | 3 | Kinds of the values | [Built] |
 | 4 | Limits of the values: zero, index, shift, size | [Built] for the instructions that exist |
 | 5 | Memory limit and instruction budget | [Built]. The loop checks the budget before step 1. |
