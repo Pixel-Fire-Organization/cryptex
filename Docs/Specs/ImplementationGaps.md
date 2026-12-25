@@ -11,9 +11,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | # | Gap | Effect |
 |---|---|---|
 | G1 | `read` parses a line, not a character | Differs from the design |
-| G5 | `exit` cannot be undone on an executor | Later runs do nothing |
-| G6 | The host cannot read the error code | Only text |
-| G9 | Public methods throw an internal exception type | Hosts cannot catch it by type |
 | G14 | The hook types do not fit the design | To be replaced |
 | G16 | Release files cannot be used | Wrong name, no exports |
 
@@ -23,19 +20,7 @@ When an entry is fixed, delete it here and remove the note from the page that li
 
 **Design:** `read` reads one character as an integer. **Code:** `ReadInstruction` calls `Console.ReadLine` and parses the line as an integer. The input `42` stores 42. The design has to say first whether the integer is the character's code or its digit value.
 
-### G5: exit state is never reset
-
-After `exit`, every later `ExecuteScript` or `ExecuteChunk` on the same executor returns `true` without running anything. The exit code of a failed run also stays after a later successful `ExecuteChunk`. Either a new run should reset both, or an executor should refuse a second run.
-
-### G6: the host cannot read the error code
-
-The code of a runtime error or `crash` appears only in the text given to `PrintingDelegates.WriteError`. The exit code is always -1. The text does not name the chunk or instruction.
-
 ## Interfaces
-
-### G9: internal exception type in public methods
-
-`VMRuntimeException` is internal. `VMValue.AsInteger`, `AsFloat`, `AsString`, `ConstantsBlock.Get` and `ExecutorMemory.SetSlot` are public and throw it.
 
 ### G14: hook types
 

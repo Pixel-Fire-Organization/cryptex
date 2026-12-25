@@ -29,7 +29,7 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 | Cap on the wait of `nop` | [Proposed] |
 | Cap on call depth | [Proposed] |
 | Cap on the highest slot number | [Built] |
-| No exception escapes the executor | [Proposed] |
+| No exception escapes the executor | [Built] |
 | Console only if the host enables it | [Proposed] |
 | Patched serialization library | [Proposed] |
 

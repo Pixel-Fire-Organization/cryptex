@@ -26,7 +26,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(3)]),    // 4: cmp $1, $3
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(3)]));              // 5: if $1 < $3 goto 3
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(iterations), executor.GetValueInMemory(1));
@@ -44,7 +44,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Add,  [Args.Mem(1), Args.Mem(2)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(large + large), executor.GetValueInMemory(1));
@@ -65,7 +65,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(3)]),    // 4: cmp $1, 0
             new ScriptInstruction(OpCodes.Jgr,  [Args.Label(3)]));              // 5: if $1 > 0 goto 3
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0), executor.GetValueInMemory(1));
@@ -83,7 +83,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Mul,  [Args.Mem(1), Args.Mem(2)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(large * large), executor.GetValueInMemory(1));
@@ -106,7 +106,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(3)]),
             new ScriptInstruction(OpCodes.Jgr,  [Args.Label(3)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.False(executor.GetValueInMemory(1).IsUndefined);
@@ -126,7 +126,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),    // 3: cmp $1, $2
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(2)]));              // 4: if $1 < $2 goto 2
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(iterations), executor.GetValueInMemory(1));
@@ -146,7 +146,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),    // 3: cmp $1, 0
             new ScriptInstruction(OpCodes.Jgr,  [Args.Label(2)]));              // 4: if $1 > 0 goto 2
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0), executor.GetValueInMemory(1));
@@ -173,7 +173,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Cmp,    [Args.Mem(1), Args.Mem(4)]),    // 8: cmp $1, iterations
             new ScriptInstruction(OpCodes.Jls,    [Args.Label(4)]));              // 9: if $1 < iterations goto 4
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(iterations % modulus), executor.GetValueInMemory(5));
@@ -195,7 +195,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Cmp,   [Args.Mem(1), Args.Mem(3)]),    // 4: cmp $1, $3
             new ScriptInstruction(OpCodes.Jls,   [Args.Label(3)]));              // 5: if $1 < $3 goto 3
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.False(executor.GetValueInMemory(1).IsUndefined);
@@ -218,7 +218,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Cmp,    [Args.Mem(1), Args.Mem(2)]),    // 3: cmp $1, target
             new ScriptInstruction(OpCodes.Jls,    [Args.Label(2)]));              // 4: if $1 < target goto 2
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(iterations * step), executor.GetValueInMemory(1));
@@ -236,7 +236,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Add,  [Args.Mem(1), Args.Mem(2)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(large + 1), executor.GetValueInMemory(1));
@@ -254,7 +254,7 @@ public sealed class MathStressTest
             new ScriptInstruction(OpCodes.Load,   [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.MulImm, [Args.Mem(1), Args.Const(1)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(value * factor), executor.GetValueInMemory(1));

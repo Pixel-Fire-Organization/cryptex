@@ -8,7 +8,7 @@ What happens when something goes wrong while a script runs. Design section 9.3. 
 |---|---|---|
 | Effect | The script stops | The `Error` flag is set, the script continues |
 | The script can react | no | yes, with [`geterror`](../OpCodes/VM/GetError.md) |
-| Seen by the host | `ExecuteScript` returns `false` | no |
+| Seen by the host | `ExecuteScript` returns `false`, and `LastError` has the details | `PendingError`, if the script never read the flag |
 | Today | Everything except invalid input | [`read`](../OpCodes/IntegratedFunctions/Read.md) with invalid input |
 
 [Proposed]: decide for each error which kind it is. Limit violations should be fatal, because a script must not be able to ignore its limits.
@@ -43,24 +43,24 @@ valid:
 
 ## What the host sees
 
-For a fatal error `ExecuteScript` returns `false`, the exit code is -1, and one line goes to `PrintingDelegates.WriteError`:
+For a fatal error `ExecuteScript` returns `false` and the exit code is -1. `Executor.LastError` holds the code, the message, the chunk, the instruction and, in a debug script, the place in the source. One line also goes to `PrintingDelegates.WriteError`:
 
 ```
-Execution of script threw a runtime exception: Runtime exception: 2015 | Division by zero attempted.
+Execution of script threw a runtime exception: 2015 | Division by zero attempted. In chunk 'main' at instruction 2. Source: line 2, column 3.
 ```
 
-**No exception may escape the executor** [Proposed]. An application must be able to run any script without wrapping the call in `try`. An unexpected .NET exception becomes the script error `VM2018`. What can still escape is an exception from a replaced `PrintingDelegates.WriteError`. See [Implementation gaps](ImplementationGaps.md).
+**No exception escapes the executor** [Built]. An application can run any script without wrapping the call in `try`. An unexpected .NET exception becomes the script error `VM2018`, with the exception in `LastError.Cause`. An exception from a replaced `PrintingDelegates.WriteError` is dropped, because the error is in `LastError` anyway.
+
+```csharp
+if (!executor.ExecuteScript())
+    Console.Error.WriteLine($"{executor.LastError!.Code} at instruction {executor.LastError.InstructionIndex}");
+```
 
 ## Exceptions in the code
 
 | Type | Visibility | Use |
 |---|---|---|
-| `VMRuntimeException` | internal | Carries a runtime error up to the executor |
+| `VMRuntimeException` | public | Carries a runtime error up to the executor. Has the `Code`. |
 | `TerminateInstructionFoundException` | internal | Raised by `term` |
 
-`VMRuntimeException` is internal, but public methods throw it to callers outside the VM: `VMValue.AsInteger`, `ConstantsBlock.Get` and `ExecutorMemory.SetSlot`, for example. A host can catch it only as `Exception` ([G9](ImplementationGaps.md)).
-
-## Open questions
-
-- How does the host learn the error code, the chunk and the instruction? Today it gets only text, and the text does not name the instruction.
-- Should the host see that the `Error` flag was still set at the end?
+The executor catches both. A host sees `VMRuntimeException` only if it calls a method such as `VMValue.AsInteger`, `ConstantsBlock.Get` or `ExecutorMemory.SetSlot` itself.

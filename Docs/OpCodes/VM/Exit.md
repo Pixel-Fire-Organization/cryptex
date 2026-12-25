@@ -45,7 +45,6 @@ As of `d52e7f4`:
 
 - `ExecuteScript` returns `true` for **every** `exit`, including a non-zero one. The host must also read `GetExitCode()`.
 - The exit code is a `BigInteger`, so it can be larger than a process exit code.
-- The exit state is never reset: an executor that has run `exit` runs nothing afterwards ([G5](../../Specs/ImplementationGaps.md)).
 
 ## Example
 

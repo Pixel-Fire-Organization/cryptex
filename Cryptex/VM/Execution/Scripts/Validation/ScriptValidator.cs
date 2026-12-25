@@ -11,9 +11,18 @@ namespace Cryptex.VM.Execution.Scripts.Validation;
 /// </summary>
 public static class ScriptValidator
 {
-    /// <param name="script">The script to check. It is not changed.</param>
+    /// <param name="script">
+    ///     The script to check. The executor accepts it if there are no errors, until it is changed.
+    /// </param>
     /// <param name="limits">The limits of the executor that will run the script.</param>
     public static ScriptValidationResult Validate(Script script, ExecutorLimits? limits = null)
+    {
+        var result = FindErrors(script, limits ?? ExecutorLimits.Default);
+        script.IsValidated = result.IsValid;
+        return result;
+    }
+
+    private static ScriptValidationResult FindErrors(Script script, ExecutorLimits limits)
     {
         // Opcodes may mean something else in another version, so nothing further can be said about the script.
         if (CheckVersion(script.VMVersion) is { } versionError)
@@ -23,7 +32,7 @@ public static class ScriptValidator
         if (ValidateChunks(script, errors))
         {
             ValidateEntryPoint(script, errors);
-            ValidateInstructions(script, limits ?? ExecutorLimits.Default, errors);
+            ValidateInstructions(script, limits, errors);
         }
 
         return errors.Count == 0

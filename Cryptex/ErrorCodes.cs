@@ -28,6 +28,7 @@ public enum ErrorCodes
     VM2019_NegativeShiftAmount,
     VM2020_SlotAboveMaximum,
     VM2021_IncompatibleScriptVersion,
+    VM2022_ScriptNotValidated,
 }
 
 public static class ErrorCodesExtensions
@@ -86,6 +87,8 @@ public static class ErrorCodesExtensions
                 return "A slot number is above the highest slot that the host allows.";
             case ErrorCodes.VM2021_IncompatibleScriptVersion:
                 return "The script was made for a VM version that this VM cannot run.";
+            case ErrorCodes.VM2022_ScriptNotValidated:
+                return "The script has not passed validation, or was changed since.";
         }
 
         return string.Empty;
