@@ -23,7 +23,7 @@ public sealed class OverflowTest
     [InlineData(OpCodes.DivF, 1, 2)]
     public void BinaryFloatOverflow_IsScriptError_AndChangesNothing(OpCodes code, int left, int right)
     {
-        var executor = new Executor(Args.Build("overflow", Constants,
+        var executor = TestExecutor.Create(Args.Build("overflow", Constants,
             new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(left)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(right)]),
             new ScriptInstruction(code, [Args.Mem(0), Args.Mem(1)])));
@@ -38,7 +38,7 @@ public sealed class OverflowTest
     [InlineData(OpCodes.DecF, 1)]
     public void UnaryFloatOverflow_IsScriptError_AndChangesNothing(OpCodes code, int constant)
     {
-        var executor = new Executor(Args.Build("overflow", Constants,
+        var executor = TestExecutor.Create(Args.Build("overflow", Constants,
             new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(constant)]),
             new ScriptInstruction(code, [Args.Mem(0)])));
 
@@ -49,7 +49,7 @@ public sealed class OverflowTest
     [Fact]
     public void ShlByHugeAmount_IsScriptError_AndChangesNothing()
     {
-        var executor = new Executor(Args.Build("overflow", Constants,
+        var executor = TestExecutor.Create(Args.Build("overflow", Constants,
             new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(3)]),
             new ScriptInstruction(OpCodes.Shl, [Args.Mem(0), Args.Const(4)])));
 
@@ -60,7 +60,7 @@ public sealed class OverflowTest
     [Fact]
     public void ExecuteChunk_Overflow_IsScriptError()
     {
-        var executor = new Executor(Args.Build("overflow", Constants,
+        var executor = TestExecutor.Create(Args.Build("overflow", Constants,
             new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(0)]),
             new ScriptInstruction(OpCodes.IncF, [Args.Mem(0)])));
 
@@ -73,8 +73,8 @@ public sealed class OverflowTest
         // Null operands make the instruction itself throw a NullReferenceException.
         var script = Args.Build("broken", [], new ScriptInstruction(OpCodes.Inc, null!));
 
-        AssertFails(new Executor(script), 2018);
-        Assert.False(new Executor(script).ExecuteChunk());
+        AssertFails(TestExecutor.Create(script), 2018);
+        Assert.False(TestExecutor.Create(script).ExecuteChunk());
     }
 
     private static void AssertFails(Executor executor, int code)

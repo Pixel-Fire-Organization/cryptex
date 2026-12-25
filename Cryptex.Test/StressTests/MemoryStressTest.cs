@@ -22,7 +22,7 @@ public sealed class MemoryStressTest
 
         Script script = Args.Build("stress_load_slots", constants, instructions.ToArray());
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         for (int i = 1; i <= slotCount; i++)
@@ -39,7 +39,7 @@ public sealed class MemoryStressTest
         Script script = Args.Build("stress_load_large", constants,
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(large), executor.GetValueInMemory(1));
@@ -63,7 +63,7 @@ public sealed class MemoryStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(3), Args.Mem(2)]),    // 6: cmp $3, iterations
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(4)]));              // 7: if $3 < iterations goto 4
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(iterations), executor.GetValueInMemory(1));
@@ -81,7 +81,7 @@ public sealed class MemoryStressTest
             new ScriptInstruction(OpCodes.Free, [Args.Mem(1)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(1)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(200), executor.GetValueInMemory(1));
@@ -104,7 +104,7 @@ public sealed class MemoryStressTest
 
         Script script = Args.Build("stress_free_many", constants, instructions.ToArray());
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         for (int i = 1; i <= slotCount; i++)
@@ -121,7 +121,7 @@ public sealed class MemoryStressTest
         Script script = Args.Build("stress_load_neg_large", constants,
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(large), executor.GetValueInMemory(1));
@@ -140,7 +140,7 @@ public sealed class MemoryStressTest
 
         Script script = Args.Build("stress_load_float_slots", constants, instructions.ToArray());
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         for (int i = 1; i <= slotCount; i++)

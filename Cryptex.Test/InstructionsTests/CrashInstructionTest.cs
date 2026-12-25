@@ -13,7 +13,7 @@ public sealed class CrashInstructionTest
         ]);
         Script script = new Script("script", [mainChunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -25,7 +25,7 @@ public sealed class CrashInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(0x7f)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -37,7 +37,7 @@ public sealed class CrashInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(2000)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -49,7 +49,7 @@ public sealed class CrashInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(80000)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 }

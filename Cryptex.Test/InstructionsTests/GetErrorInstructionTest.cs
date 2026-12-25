@@ -16,7 +16,7 @@ public sealed class GetErrorInstructionTest
         ]);
         Script script = new Script("script", [chunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(
@@ -33,7 +33,7 @@ public sealed class GetErrorInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(5)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0), executor.GetValueInMemory(2));
@@ -52,7 +52,7 @@ public sealed class GetErrorInstructionTest
         ]);
         Script script = new Script("script", [chunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(
@@ -71,7 +71,7 @@ public sealed class GetErrorInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 }

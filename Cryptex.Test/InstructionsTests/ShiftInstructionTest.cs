@@ -32,7 +32,7 @@ public sealed class ShiftInstructionTest
     public void Shift_ValidatedScript_GivesResult(OpCodes code, int value, int amount, int expected)
     {
         var script = Build(code, VMValue.FromInteger(value), VMValue.FromInteger(amount));
-        var executor = new Executor(script);
+        var executor = TestExecutor.Create(script);
 
         Assert.True(ScriptValidator.Validate(script).IsValid);
         Assert.True(executor.ExecuteScript());
@@ -65,7 +65,7 @@ public sealed class ShiftInstructionTest
     [InlineData(OpCodes.ShrMem, 0)]
     public void ShiftMem_BySameSlot_UsesTheOriginalValue(OpCodes code, int expected)
     {
-        var executor = new Executor(Args.Build("same", [VMValue.FromInteger(3)],
+        var executor = TestExecutor.Create(Args.Build("same", [VMValue.FromInteger(3)],
             new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(0)]),
             new ScriptInstruction(code, [Args.Mem(0), Args.Mem(0)])));
 
@@ -78,21 +78,22 @@ public sealed class ShiftInstructionTest
     [InlineData(OpCodes.ShrMem)]
     public void ShiftMem_EmptySlots_Fail(OpCodes code)
     {
-        var emptyAmount = new Executor(Args.Build("empty", [VMValue.FromInteger(5)],
+        var emptyAmount = TestExecutor.Create(Args.Build("empty", [VMValue.FromInteger(5)],
             new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(0)]),
             new ScriptInstruction(code, [Args.Mem(0), Args.Mem(1)])));
 
         Assert.False(emptyAmount.ExecuteScript());
         Assert.Equal(VMValue.FromInteger(5), emptyAmount.GetValueInMemory(0));
-        Assert.False(new Executor(Args.Build("empty", [], new ScriptInstruction(code, [Args.Mem(0), Args.Mem(1)])))
+        Assert.False(TestExecutor.Create(Args.Build("empty", [], new ScriptInstruction(code, [Args.Mem(0), Args.Mem(1)])))
             .ExecuteScript());
     }
 
     private static void AssertFails(OpCodes code, VMValue value, VMValue amount, int error)
     {
-        var executor = new Executor(Build(code, value, amount));
+        var executor = TestExecutor.Create(Build(code, value, amount));
 
-        Assert.Contains($" {error} ", ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript())));
+        Assert.False(executor.ExecuteScript());
+        Assert.Equal(error, (int)executor.LastError!.Code);
         Assert.Equal(value, executor.GetValueInMemory(0));
         Assert.Equal(amount, executor.GetValueInMemory(1));
     }

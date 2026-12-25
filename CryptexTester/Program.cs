@@ -2,6 +2,7 @@
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
+using Cryptex.VM.Execution.Scripts.Validation;
 
 PrintingDelegates.WriteMessage = Console.WriteLine;
 
@@ -31,7 +32,9 @@ ScriptChunk main = new("main",
     new(OpCodes.Print, [Mem(1)]), // 3: print sum
 ]);
 
-new Executor(new Script("loop-test", [main], constants)).ExecuteScript();
+Script script = new("loop-test", [main], constants);
+if (ScriptValidator.Validate(script).IsValid)
+    new Executor(script).ExecuteScript();
 Console.ReadLine();
 
 static ScriptInstructionArgument Mem(int slot) => new(slot, InstructionArgumentType.MemoryAddress);

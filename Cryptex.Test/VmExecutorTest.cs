@@ -26,21 +26,21 @@ public sealed class VmExecutorTest
     public void TestExecuteScript_OnErrorInScript()
     {
         Script script = new Script("script", [MixedAddChunk()], Constants);
-        Assert.False(new Executor(script).ExecuteScript());
+        Assert.False(TestExecutor.Create(script).ExecuteScript());
     }
 
     [Fact]
     public void TestExecuteScript_OnNoErrorInScript()
     {
         Script script = new Script("script", [IntAddChunk()], Constants);
-        Assert.True(new Executor(script).ExecuteScript());
+        Assert.True(TestExecutor.Create(script).ExecuteScript());
     }
 
     [Fact]
     public void TestExecuteChunk_OnErrorInScript()
     {
         Script script = new Script("script", [MixedAddChunk()], Constants);
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteChunk());
         Assert.Equal(-1, executor.GetExitCode());
     }
@@ -49,21 +49,21 @@ public sealed class VmExecutorTest
     public void TestExecuteChunk_OnNoErrorInScript()
     {
         Script script = new Script("script", [IntAddChunk()], Constants);
-        Assert.True(new Executor(script).ExecuteChunk());
+        Assert.True(TestExecutor.Create(script).ExecuteChunk());
     }
 
     [Fact]
     public void TestExecuteChunk_OnNonExistentScriptChunk()
     {
         Script script = new Script("script", [IntAddChunk()], Constants);
-        Assert.False(new Executor(script).ExecuteChunk("abc"));
+        Assert.False(TestExecutor.Create(script).ExecuteChunk("abc"));
     }
 
     [Fact]
     public void TestDumpMemory_FullMemory()
     {
         Script script = new Script("script", [IntAddChunk()], Constants);
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
         Assert.Equal("[1]: `11`\n[2]: `6`\n", executor.DumpMemory());
     }
@@ -72,7 +72,7 @@ public sealed class VmExecutorTest
     public void TestDumpMemory_EmptyMemory()
     {
         Script script = new Script("script", [IntAddChunk()], Constants);
-        Assert.Equal("<EMPTY>", new Executor(script).DumpMemory());
+        Assert.Equal("<EMPTY>", TestExecutor.Create(script).DumpMemory());
     }
 
     // A chunk that stores its marker in slot 0.
@@ -82,7 +82,7 @@ public sealed class VmExecutorTest
     [Fact]
     public void ExecuteScript_StartsAtTheEntryPoint_WithoutMainChunk()
     {
-        var executor = new Executor(new Script("entry", Executor.VM_VERSION, "start", [MarkerChunk("start", 0)], Constants));
+        var executor = TestExecutor.Create(new Script("entry", Executor.VM_VERSION, "start", [MarkerChunk("start", 0)], Constants));
 
         Assert.True(executor.ExecuteScript());
         Assert.Equal(Constants[0], executor.GetValueInMemory(0));
@@ -91,7 +91,7 @@ public sealed class VmExecutorTest
     [Fact]
     public void ExecuteScript_StartsAtTheEntryPoint_WithMainChunk()
     {
-        var executor = new Executor(new Script("entry", Executor.VM_VERSION, "start",
+        var executor = TestExecutor.Create(new Script("entry", Executor.VM_VERSION, "start",
             [MarkerChunk("main", 1), MarkerChunk("start", 0)], Constants));
 
         Assert.True(executor.ExecuteScript());

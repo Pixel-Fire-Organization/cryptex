@@ -18,7 +18,7 @@ public sealed class CmpInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(99)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -39,7 +39,7 @@ public sealed class CmpInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(6), VMValue.FromInteger(5), VMValue.FromInteger(99)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -60,7 +60,7 @@ public sealed class CmpInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(4), VMValue.FromInteger(5), VMValue.FromInteger(99)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -81,7 +81,7 @@ public sealed class CmpInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromFloat(3.14m), VMValue.FromInteger(99)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -98,7 +98,7 @@ public sealed class CmpInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromFloat(5.0m)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -111,7 +111,7 @@ public sealed class CmpInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(5)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 }

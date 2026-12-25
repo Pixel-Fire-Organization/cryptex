@@ -15,7 +15,7 @@ public sealed class ShlInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(new BigInteger((long)int.MaxValue + 1))]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -31,7 +31,7 @@ public sealed class ShlInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(new BigInteger((long)int.MinValue - 1))]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -47,7 +47,7 @@ public sealed class ShlInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(5)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5 << 5), executor.GetValueInMemory(1));
@@ -63,7 +63,7 @@ public sealed class ShlInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromInteger(5), VMValue.FromFloat(5.5m)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -79,7 +79,7 @@ public sealed class ShlInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromFloat(5.5m), VMValue.FromInteger(5)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(5.5m), executor.GetValueInMemory(1));
@@ -95,7 +95,7 @@ public sealed class ShlInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(5)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5 << 5), executor.GetValueInMemory(1));

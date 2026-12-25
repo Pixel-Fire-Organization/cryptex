@@ -15,7 +15,7 @@ public sealed class JmpInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(5)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.False(executor.GetValueInMemory(1).IsUndefined);
@@ -38,7 +38,7 @@ public sealed class JmpInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(99)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -53,7 +53,7 @@ public sealed class JmpInstructionTest
         ]);
         Script script = new Script("script", [chunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -65,7 +65,7 @@ public sealed class JmpInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 }
