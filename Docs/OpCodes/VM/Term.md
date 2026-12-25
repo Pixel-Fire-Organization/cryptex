@@ -33,8 +33,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 
 As of `d52e7f4`:
 
-- `ExecuteScript` catches it, writes an error, sets the exit code to -2 and returns `false`.
-- `ExecuteChunk` does **not** catch it, so `TerminateInstructionFoundException` escapes into the host ([G3](../../Specs/ImplementationGaps.md)).
+- `ExecuteScript` and `ExecuteChunk` write an error, set the exit code to -2 and return `false`.
 - The validator accepts a script that contains `term`.
 
 ## Example
