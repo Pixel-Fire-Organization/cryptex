@@ -20,6 +20,7 @@ Validation answers one question: is this script well formed? It cannot know what
 
 | # | Check | Code | Status |
 |---:|---|---|---|
+| 0 | No name, chunk, instruction list, operand list or operand is null | `MissingData` | [Built] |
 | 1 | VM version is at least 1 | `InvalidVersion` | [Built], to be replaced by the major and minor rule |
 | 2 | The entry point exists | `InvalidEntryPoint` | [Built] |
 | 3 | The opcode is known | `InvalidOpCode` | [Built] |
@@ -53,6 +54,5 @@ As of `d52e7f4`:
 - Negative slots, jumps out of the chunk, and constants of the wrong kind pass (A2 in [Design](Design.md)).
 - Bytes 62 to 254 count as known but not built, so they give `UnsupportedOpCode`. Only 255 gives `InvalidOpCode`, because the last enum member is 254 ([G10](ImplementationGaps.md)).
 - Two chunks with the same name pass ([G8](ImplementationGaps.md)).
-- A null operand list makes the validator throw ([G7](ImplementationGaps.md)).
 - A script for a newer VM is valid with a warning. See [Compatibility Mode](../VM/Compatibility%20Mode.md).
 - The executor does not ask whether a script was validated.

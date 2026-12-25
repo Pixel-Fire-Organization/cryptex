@@ -51,4 +51,3 @@ As of `d52e7f4`:
 
 - Two serializers exist, chosen by the first byte: `{` means JSON, everything else binary. JSON is to be removed [Planned], and with it the `ScriptFormat` parameter of `Save`.
 - When reading fails, the .NET exception goes to `PrintingDelegates.WriteException`, not into the result.
-- A file whose instruction has a null operand list or a null operand makes the validator throw `NullReferenceException`, which escapes from the loader ([G7](ImplementationGaps.md)).

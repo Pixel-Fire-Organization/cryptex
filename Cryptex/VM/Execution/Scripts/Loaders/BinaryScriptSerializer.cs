@@ -87,7 +87,8 @@ public sealed class BinaryScriptSerializer : IScriptSerializer
             {
                 VMValueKind.Integer => VMValue.FromInteger(BigInteger.Parse(entry.Value, CultureInfo.InvariantCulture)),
                 VMValueKind.Float   => VMValue.FromFloat(decimal.Parse(entry.Value, CultureInfo.InvariantCulture)),
-                VMValueKind.String  => VMValue.FromString(entry.Value),
+                VMValueKind.String  => VMValue.FromString(
+                    entry.Value ?? throw new MessagePackSerializationException($"String constant {i} is null.")),
                 _                   => VMValue.Undefined
             };
         }

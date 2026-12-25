@@ -5,7 +5,7 @@ namespace Cryptex.VM.Execution.Scripts.Validation;
 
 /// <summary>
 ///     Validates a <see cref="Script" /> without executing it.
-///     Checks VM-version compatibility, entry-point presence, and per-instruction
+///     Checks for missing parts, VM-version compatibility, entry-point presence, and per-instruction
 ///     opcode support, argument counts, argument types, and constant-index bounds.
 ///     All errors are collected; validation does not stop at the first finding.
 ///     Non-fatal conditions (e.g. compatibility mode) are reported as <see cref="ScriptValidationWarning" />
@@ -18,8 +18,13 @@ public static class ScriptValidator
         var errors = new List<ScriptValidationError>();
         var warnings = new List<ScriptValidationWarning>();
         ValidateVersion(script, errors, warnings);
-        ValidateEntryPoint(script, errors);
-        ValidateInstructions(script, errors);
+        ValidateNames(script, errors);
+        if (ValidateChunks(script, errors))
+        {
+            ValidateEntryPoint(script, errors);
+            ValidateInstructions(script, errors);
+        }
+
         return errors.Count == 0 && warnings.Count == 0
             ? ScriptValidationResult.Valid
             : new ScriptValidationResult(errors.ToArray(), warnings.ToArray());
@@ -43,9 +48,53 @@ public static class ScriptValidator
         }
     }
 
+    // The annotations say that nothing in a script is null, but MessagePack accepts null for every array, object
+    // and string of a file, and code built without nullable checks can pass it too.
+    private static void ValidateNames(Script script, List<ScriptValidationError> errors)
+    {
+        if (script.ScriptName is null)
+            errors.Add(MissingData("The script has no name."));
+
+        if (script.EntryPointName is null)
+            errors.Add(MissingData("The script has no entry point name."));
+    }
+
+    /// <returns><c>false</c> when a chunk itself is missing, so that nothing can be looked up in the script.</returns>
+    private static bool ValidateChunks(Script script, List<ScriptValidationError> errors)
+    {
+        if (script.Chunks is null)
+        {
+            errors.Add(MissingData("The script has no list of chunks."));
+            return false;
+        }
+
+        var complete = true;
+        for (var i = 0; i < script.Chunks.Length; i++)
+        {
+            var chunk = script.Chunks[i];
+            if (chunk is null)
+            {
+                errors.Add(MissingData($"Chunk {i} is null."));
+                complete = false;
+                continue;
+            }
+
+            if (chunk.ChunkName is null)
+                errors.Add(MissingData($"Chunk {i} has no name."));
+
+            if (chunk.Instructions is null)
+                errors.Add(MissingData($"Chunk {i} has no list of instructions.", chunk.ChunkName));
+        }
+
+        return complete;
+    }
+
+    private static ScriptValidationError MissingData(string message, string? chunkName = null, int index = -1)
+        => new(ScriptValidationErrorCode.MissingData, message, chunkName ?? "", index);
+
     private static void ValidateEntryPoint(Script script, List<ScriptValidationError> errors)
     {
-        if (script.GetChunk(script.EntryPointName) is null)
+        if (script.EntryPointName is not null && script.GetChunk(script.EntryPointName) is null)
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.InvalidEntryPoint,
@@ -57,8 +106,11 @@ public static class ScriptValidator
     {
         foreach (var chunk in script.Chunks)
         {
+            if (chunk.Instructions is null)
+                continue;
+
             for (var i = 0; i < chunk.Instructions.Length; i++)
-                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName, script, errors);
+                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, errors);
         }
     }
 
@@ -93,11 +145,19 @@ public static class ScriptValidator
             return;
         }
 
+        if (instruction.Args is null)
+        {
+            errors.Add(MissingData(
+                $"Opcode '{instruction.Code}' at instruction {index} in chunk '{chunkName}' has no list of arguments.",
+                chunkName, index));
+            return;
+        }
+
         if (instruction.Args.Length < info.MinArgCount || instruction.Args.Length > info.MaxArgCount)
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.ArgumentCountMismatch,
-                $"Opcode '{instruction.Code}' at instruction {index} in chunk '{chunkName}' expects {info.MinArgCount}�{info.MaxArgCount} argument(s) but received {instruction.Args.Length}.",
+                $"Opcode '{instruction.Code}' at instruction {index} in chunk '{chunkName}' expects {info.MinArgCount}-{info.MaxArgCount} argument(s) but received {instruction.Args.Length}.",
                 chunkName, index));
             return;
         }
@@ -105,6 +165,14 @@ public static class ScriptValidator
         for (var j = 0; j < instruction.Args.Length; j++)
         {
             var arg = instruction.Args[j];
+            if (arg is null)
+            {
+                errors.Add(MissingData(
+                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk '{chunkName}' is null.",
+                    chunkName, index));
+                continue;
+            }
+
             var allowed = info.ArgAllowedTypes[j];
             var argTypeFlag = ToAllowedArgTypes(arg.Type);
             if ((allowed & argTypeFlag) == 0)
