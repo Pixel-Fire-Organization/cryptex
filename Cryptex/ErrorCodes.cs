@@ -25,6 +25,7 @@ public enum ErrorCodes
     VM2016_FloatOverflow,
     VM2017_IntegerTooLarge,
     VM2018_UnexpectedInternalError,
+    VM2019_NegativeShiftAmount,
 }
 
 public static class ErrorCodesExtensions
@@ -77,6 +78,8 @@ public static class ErrorCodesExtensions
                 return "The result is too large for an integer.";
             case ErrorCodes.VM2018_UnexpectedInternalError:
                 return "An unexpected error occurred inside the VM.";
+            case ErrorCodes.VM2019_NegativeShiftAmount:
+                return "An integer cannot be shifted by a negative number of bits.";
         }
 
         return string.Empty;

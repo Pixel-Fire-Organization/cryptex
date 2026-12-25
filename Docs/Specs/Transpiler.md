@@ -41,7 +41,7 @@ flowchart LR
 |---|---|---|
 | Variables | `let`, `const` with a value, block scope, shadowing | `var`, no initial value, destructuring |
 | Literals | `10`, `10n`, `1_000`, `1.5`, `1e3`, `'a'`, `"a"`, `true`, `false` | `0x10`, `010`, `null`, regular expressions, template strings |
-| Integer operators | `+ - * %`, `& \| ^ ~` | `/`, `**`, `<< >> >>>` |
+| Integer operators | `+ - * %`, `& \| ^ ~`, `<< >>` | `/`, `**`, `>>>` |
 | Float operators | `+ - * /` | `%`, bitwise |
 | Comparison | `== === != !== < <= > >=` for numbers of one kind. Booleans only for equality. | Strings, mixed kinds |
 | Logic | `&& \|\| !` | `??` |
@@ -59,6 +59,7 @@ The VM has separate instructions for integers and floats, so the compiler must k
 - **`10` is an integer, `10.0` a float.** `1e3` is a float too. JavaScript itself has only one kind of number here.
 - **An integer literal becomes a float** where a float is needed: `1 + 2.5` and `f = 2` work. An integer **variable** is never converted.
 - **Integers are unbounded** and floats are `decimal`, so `0.1 + 0.2` is `0.3`.
+- **Bitwise operators and shifts are not cut to 32 bits.** `1 << 40` is 1099511627776, and the amount is not reduced to 0 to 31. A negative amount stops the script.
 - **Integer division is refused**, because the VM would drop the remainder and JavaScript would not.
 - **`&&` and `||` give booleans** and need booleans when their value is used. As a condition, `if (a && b)` accepts numbers.
 - **`%` by zero and `/` by zero stop the script.** JavaScript would give `NaN` or `Infinity`.
@@ -97,7 +98,6 @@ end:
 
 As of `d52e7f4`:
 
-- Shifts are refused until `shl` and `shr` work (A3 in [Design](Design.md)).
 - The front end crashes in an AOT build, because it reads JSON by reflection (A4).
 - `for (const x of ...)` is refused with a message about `ForInStatement` ([G15](ImplementationGaps.md)).
 - The console app does not catch compile errors, so the user sees a .NET stack trace ([G15](ImplementationGaps.md)).

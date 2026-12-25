@@ -1,5 +1,4 @@
-﻿using System.Numerics;
-using Cryptex.Exceptions;
+﻿using Cryptex.Exceptions;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 
@@ -30,11 +29,6 @@ internal sealed class ShlInstruction : IInstruction
         if (!shift.IsInteger)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        var shiftAmount = shift.AsInteger();
-        if (shiftAmount < int.MinValue || shiftAmount > int.MaxValue)
-            throw new VMRuntimeException(ErrorCodes.VM2012_InstructionArgumentIsOutOfRange);
-
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(CheckedMath.ShiftLeft(val.AsInteger(), (int)shiftAmount)));
+        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(CheckedMath.ShiftLeft(val.AsInteger(), CheckedMath.ShiftAmount(shift))));
     }
 }
-

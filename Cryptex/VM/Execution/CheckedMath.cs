@@ -81,15 +81,15 @@ internal static class CheckedMath
         }
     }
 
-    internal static BigInteger ShiftRight(BigInteger value, int amount)
+    /// <summary>Checks the operand that says how many bits an integer is shifted by.</summary>
+    internal static int ShiftAmount(VMValue amount)
     {
-        try
-        {
-            return value >> amount;
-        }
-        catch (OverflowException ex)
-        {
-            throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge, ex);
-        }
+        var bits = amount.AsInteger();
+        if (bits.Sign < 0)
+            throw new VMRuntimeException(ErrorCodes.VM2019_NegativeShiftAmount);
+
+        return bits > int.MaxValue
+            ? throw new VMRuntimeException(ErrorCodes.VM2012_InstructionArgumentIsOutOfRange)
+            : (int)bits;
     }
 }

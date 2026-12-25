@@ -35,7 +35,7 @@ Supported:
 
 - `let` and `const`, with an initial value and block scoping
 - integers (unbounded), decimals, strings and booleans
-- `+ - * %` and `& | ^ ~` on integers, `+ - * /` on decimals
+- `+ - * %`, `& | ^ ~` and `<< >>` on integers, `+ - * /` on decimals
 - comparisons, `&& || !`, assignment, compound assignment, `++ --`
 - `if`, `while`, `do`, `for`, `break`, `continue`
 - `console.log` with one integer, decimal or string argument
@@ -45,10 +45,12 @@ Differences from JavaScript:
 
 - A variable keeps the type it was declared with. `10` is an integer and `10.0` is a decimal; an integer literal is
   converted where a decimal is expected, but integer and decimal variables cannot be mixed.
+- Bitwise operators and shifts are not cut to 32 bits, so `1 << 40` is 1099511627776. A negative shift amount stops the
+  script.
 - Integers cannot be divided, because the VM would drop the remainder.
 - `&&` and `||` can only be used as values when both sides are booleans.
 
-Anything else, including functions, arrays, objects, string operations, shifts and hooks, is rejected with a
+Anything else, including functions, arrays, objects, string operations and hooks, is rejected with a
 `ScriptCompileException` that gives the line and column. Syntax the parser does not model, such as `?.`, fails with an
 `InvalidOperationException` without a position.
 
