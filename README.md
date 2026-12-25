@@ -19,6 +19,37 @@ executed by a lightweight stack-less VM.
 | `Cryptex.Test`       | xUnit unit and stress tests                               |
 | `Cryptex.Benchmarks` | BenchmarkDotNet benchmarks for every instruction          |
 | `CryptexTester`      | Console app for manual testing                            |
+| `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
+| `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |
+
+## JavaScript
+
+```csharp
+Script script = ScriptCompiler.Compile(source);
+new Executor(script).ExecuteScript();
+```
+
+Or run a file: `dotnet run --project JavaScriptTranspiler -- script.js`
+
+Supported:
+
+- `let` and `const`, with an initial value and block scoping
+- integers (unbounded), decimals, strings and booleans
+- `+ - * %` and `& | ^ ~` on integers, `+ - * /` on decimals
+- comparisons, `&& || !`, assignment, compound assignment, `++ --`
+- `if`, `while`, `do`, `for`, `break`, `continue`
+- `console.log` with one integer, decimal or string argument
+- top-level `return` with an optional integer literal, which sets the exit code
+
+Differences from JavaScript:
+
+- A variable keeps the type it was declared with. `10` is an integer and `10.0` is a decimal; an integer literal is
+  converted where a decimal is expected, but integer and decimal variables cannot be mixed.
+- Integers cannot be divided, because the VM would drop the remainder.
+- `&&` and `||` can only be used as values when both sides are booleans.
+
+Anything else, including functions, arrays, objects, string operations, shifts and hooks, is rejected with a
+`ScriptCompileException` that gives the line and column.
 
 ## CI / Workflows
 

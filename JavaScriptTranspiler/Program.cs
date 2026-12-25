@@ -1,20 +1,21 @@
-﻿using System.Text.Json;
-using JavaScriptTranspiler.Data;
-using JavaScriptTranspiler.Data.Declarations;
+using Cryptex.VM.Execution;
+using JavaScriptTranspiler.Compilation;
 
 namespace JavaScriptTranspiler;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
-        string fileContents =
-            File.ReadAllText(Path.Combine(Directory.GetCurrentDirectory(), "Files", "functionEcma2022.js"));
+        if (args.Length != 1)
+        {
+            Console.Error.WriteLine("Usage: JavaScriptTranspiler <script.js>");
+            return 2;
+        }
 
-        Transpiler.Transpile(fileContents, out ProgramNode? program);
+        var script = ScriptCompiler.Compile(File.ReadAllText(args[0]), Path.GetFileNameWithoutExtension(args[0]));
 
-        var json = JsonSerializer.Serialize(program);
-
-        Console.WriteLine(json);
+        var executor = new Executor(script);
+        return executor.ExecuteScript() ? (int)executor.GetExitCode() : 1;
     }
 }

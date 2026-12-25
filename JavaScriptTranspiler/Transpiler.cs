@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using JavaScriptTranspiler.Data;
 using JavaScriptTranspiler.Exceptions;
 using Jint;
@@ -9,13 +10,31 @@ public static class Transpiler
 {
     private const string EXCEPTION_TOKEN = "__exception: ";
     
+    // Node positions arrive as "start"/"end"; a global naming policy would collide with the "type" discriminator.
+    private static readonly JsonSerializerOptions s_astOptions = new()
+    {
+        MaxDepth = 1024,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver
+        {
+            Modifiers =
+            {
+                static type =>
+                {
+                    foreach (var property in type.Properties)
+                        if (property.Name is "Start" or "End")
+                            property.Name = property.Name.ToLowerInvariant();
+                }
+            }
+        }
+    };
+    
     public static void Transpile(string fileContents, out ProgramNode? program)
     {
         program = null;
 
         var engine = new Engine();
 
-        var acornScriptPath = Path.Combine(Directory.GetCurrentDirectory(), "Dependencies", "acorn.js");
+        var acornScriptPath = Path.Combine(AppContext.BaseDirectory, "Dependencies", "acorn.js");
         if (!File.Exists(acornScriptPath))
         {
             Console.WriteLine("Acorn.js file not found.");
@@ -54,7 +73,7 @@ public static class Transpiler
         
         try
         {
-            program = JsonSerializer.Deserialize<ProgramNode>(json);
+            program = JsonSerializer.Deserialize<ProgramNode>(json, s_astOptions);
         }
         catch (Exception ex)
         {
