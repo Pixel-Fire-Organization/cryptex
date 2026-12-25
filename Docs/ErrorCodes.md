@@ -35,8 +35,8 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2022 | `VM2022_ScriptNotValidated` | The script has not passed validation, or was changed since. | Fatal | Running a script without a successful `ScriptValidator.Validate` |
 | 2023 | `VM2023_SlotOutsideRegion` | The slot is outside the region of the chunk. | Fatal | [Planned], #44: A chunk with a region uses a slot outside it |
 | 2024 | `VM2024_MemoryLimitExceeded` | The script needs more memory than the host allows. | Fatal | A value or a page of slots does not fit in `ExecutorLimits.MaxMemory`. Arrays and call frames will count too. |
-| 2025 | `VM2025_InstructionBudgetExceeded` | The script ran more instructions than the host allows. | Fatal | [Planned], #39: The instruction budget is used up |
-| 2026 | `VM2026_ExecutionCancelled` | The host cancelled the script. | Fatal | [Planned], #39: The host cancels a run |
+| 2025 | `VM2025_InstructionBudgetExceeded` | The script ran more instructions than the host allows. | Fatal | A run executes more than `ExecutorLimits.MaxInstructions` |
+| 2026 | `VM2026_ExecutionCancelled` | The host cancelled the script. | Fatal | The host cancels the token that it gave to the run |
 | 2027 | `VM2027_CallDepthExceeded` | Chunks call each other more deeply than the host allows. | Fatal | [Planned], #43: `call` at the deepest allowed level |
 | 2028 | `VM2028_TooManyCallArguments` | A call has more arguments than are allowed. | Fatal | [Planned], #43: `arg` or `call` with too many arguments |
 | 2029 | `VM2029_ReturnWithoutCall` | A chunk that was not called cannot return. | Fatal | [Planned], #43: `ret` without a `call`, if the design makes that an error |
@@ -46,6 +46,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2033 | `VM2033_UnknownHook` | The hook is not declared by the script or not offered by the host. | Fatal | [Planned], #45: `exec` with an unknown hook |
 | 2034 | `VM2034_HookSignatureMismatch` | The hook has other arguments or another result. | Fatal | [Planned], #45: `exec` with a wrong number or kind of arguments, or a hook that returns the wrong kind |
 | 2035 | `VM2035_HookFailed` | The hook threw an exception. | Fatal | [Planned], #45: An exception inside a hook |
+| 2036 | `VM2036_WaitLimitExceeded` | The script waits longer than the host allows. | Fatal | A `nop` that would bring all waits of the run above `ExecutorLimits.MaxWaitTime` |
 
 A **fatal** error stops the script. A **recoverable** one sets the `Error` flag, and the script can ask for it. `ErrorCodesExtensions.IsRecoverable` tells them apart. An instruction cannot report a fatal code through the flag. See [Errors](Specs/Errors.md).
 
