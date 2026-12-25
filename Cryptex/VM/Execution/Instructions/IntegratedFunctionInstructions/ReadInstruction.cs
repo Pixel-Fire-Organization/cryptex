@@ -17,7 +17,8 @@ internal sealed class ReadInstruction : IInstruction
         if (c.Args[0].Type != InstructionArgumentType.MemoryAddress)
             throw new VMRuntimeException(ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
-        var input = Console.ReadLine() ?? string.Empty;
+        var input = InputReader.ReadLine(vm.GetMemory().Limits.MaxIntegerTextLength)
+                    ?? throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge);
         if (!BigInteger.TryParse(input, out var value))
         {
             vm.SetError(ErrorCodes.VM2014_InvalidInputProvided);

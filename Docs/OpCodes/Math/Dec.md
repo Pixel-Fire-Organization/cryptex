@@ -38,7 +38,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
 | Slot is inside the chunk's region | `VM2023` | Missing. Regions are planned. |
 | `[$A]` is filled and is an integer | `VM2011` | Built |
-| Result size is within the integer limit | `VM2017` | Missing. Integers grow until the host runs out of memory. |
+| Result size is within the integer limit | `VM2017` | Built |
 
 ## Example
 

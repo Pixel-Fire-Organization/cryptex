@@ -35,6 +35,8 @@ public static class ScriptValidator
             ValidateInstructions(script, limits, errors);
         }
 
+        ValidateConstantSizes(script.ConstantsBlock, limits, errors);
+
         return errors.Count == 0
             ? ScriptValidationResult.Valid
             : new ScriptValidationResult(errors.ToArray(), []);
@@ -205,6 +207,14 @@ public static class ScriptValidator
             if (arg.Type is InstructionArgumentType.Constant)
                 ValidateConstant(instruction.Code, arg.Value, j, index, chunk, script.ConstantsBlock, errors);
         }
+    }
+
+    private static void ValidateConstantSizes(ConstantsBlock constants, ExecutorLimits limits, List<ScriptValidationError> errors)
+    {
+        for (var i = 0; i < constants.Count; i++)
+            if (constants.Get(i).LargeIntegerBytes is var size && size > limits.MaxIntegerSize)
+                errors.Add(new ScriptValidationError(ScriptValidationErrorCode.InvalidConstantValue,
+                    $"Constant {i} is an integer of {size} bytes, but at most {limits.MaxIntegerSize} are allowed."));
     }
 
     private static void ValidateConstant(OpCodes code, int constantIndex, int argument, int index, ChunkPosition chunk,

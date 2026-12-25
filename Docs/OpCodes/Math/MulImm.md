@@ -42,7 +42,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `X` is an index into the constants block | `VM2006` | Built (validator and run time) |
 | `[$A]` is filled and both values are integers | `VM2011` | Built |
 | Result fits in a .NET `BigInteger` | `VM2017` | Built |
-| Result size is within the integer limit | `VM2017` | Missing. Integers grow until the host runs out of memory. |
+| Result size is within the integer limit | `VM2017` | Built |
 
 ## Example
 

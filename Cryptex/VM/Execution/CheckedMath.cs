@@ -57,8 +57,13 @@ internal static class CheckedMath
         }
     }
 
-    internal static BigInteger Multiply(BigInteger left, BigInteger right)
+    /// <param name="maxBytes">
+    ///     A larger result is refused before it is calculated. It may still be one byte too large, which the memory
+    ///     notices.
+    /// </param>
+    internal static BigInteger Multiply(BigInteger left, BigInteger right, int maxBytes)
     {
+        CheckBits(left.IsZero || right.IsZero ? 0 : Bits(left) + Bits(right) - 1, maxBytes);
         try
         {
             return left * right;
@@ -69,8 +74,10 @@ internal static class CheckedMath
         }
     }
 
-    internal static BigInteger ShiftLeft(BigInteger value, int amount)
+    /// <inheritdoc cref="Multiply(BigInteger, BigInteger, int)" />
+    internal static BigInteger ShiftLeft(BigInteger value, int amount, int maxBytes)
     {
+        CheckBits(value.IsZero ? 0 : Bits(value) + amount, maxBytes);
         try
         {
             return value << amount;
@@ -79,6 +86,15 @@ internal static class CheckedMath
         {
             throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge, ex);
         }
+    }
+
+    // Of the absolute value. The method of BigInteger gives one less for negative powers of two.
+    private static long Bits(BigInteger value) => BigInteger.Abs(value).GetBitLength();
+
+    private static void CheckBits(long bits, int maxBytes)
+    {
+        if (bits > maxBytes * 8L)
+            throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge);
     }
 
     /// <summary>Checks the operand that says how many bits an integer is shifted by.</summary>
