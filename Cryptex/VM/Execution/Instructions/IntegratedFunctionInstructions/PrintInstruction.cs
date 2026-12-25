@@ -7,9 +7,6 @@ namespace Cryptex.VM.Execution.Instructions.IntegratedFunctionInstructions;
 internal sealed class PrintInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.Print;
-    public int ScriptVersion { get; }
-
-    internal PrintInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {

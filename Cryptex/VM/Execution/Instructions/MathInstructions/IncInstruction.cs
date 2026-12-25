@@ -7,9 +7,6 @@ namespace Cryptex.VM.Execution.Instructions.MathInstructions;
 internal sealed class IncInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.Inc;
-    public int ScriptVersion { get; }
-
-    internal IncInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {
