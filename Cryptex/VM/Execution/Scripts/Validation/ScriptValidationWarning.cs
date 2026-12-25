@@ -3,7 +3,7 @@
 /// <summary>
 ///     A single non-fatal finding produced by <see cref="ScriptValidator.Validate" />.
 ///     Warnings do not prevent execution; they inform the caller of conditions that
-///     may cause behaviour differences (e.g. compatibility mode).
+///     may cause behaviour differences.
 /// </summary>
 public readonly struct ScriptValidationWarning
 {

@@ -1,13 +1,12 @@
 using System.Numerics;
 using Cryptex.Exceptions;
-using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 
 namespace Cryptex.VM.Execution;
 
 public sealed class Executor
 {
-    public static int VM_VERSION { get; } = 1; // This must be changed on each publish. 
+    public static VMVersion VM_VERSION { get; } = new(1, 0); // This must be changed on each publish.
 
     private readonly ExecutorMemory m_memory;
     private readonly Script m_script;
@@ -19,35 +18,17 @@ public sealed class Executor
     private ErrorCodes m_errorCode;
     private bool m_jumpPending;
     private int m_jumpTarget;
-    private bool m_compatibilityWarningEmitted;
 
     public Executor(Script script, ExecutorLimits? limits = null)
     {
         m_script = script;
-        OpCodeTable = OpCodeInfo.GetTable(script.VMVersion);
         m_memory = new ExecutorMemory((limits ?? ExecutorLimits.Default).HighestSlot);
     }
 
-    /// <summary>
-    ///     <c>true</c> when the loaded script targets a VM version newer than this runtime.
-    ///     The executor will run using the current VM's instruction behaviour and emit a
-    ///     warning at the start of execution. See Docs/VM/Compatibility Mode.md for details.
-    /// </summary>
-    public bool IsInCompatibilityMode => m_script.VMVersion > VM_VERSION;
-
-    internal OpCodeInfo[] OpCodeTable { get; }
-
-    public bool ExecuteScript()
-    {
-        WarnIfInCompatibilityMode();
-        return Run(m_script.EntryPointName);
-    }
+    public bool ExecuteScript() => Run(m_script.EntryPointName);
 
     public bool ExecuteChunk(string chunkName = "main")
-    {
-        WarnIfInCompatibilityMode();
-        return m_script.GetChunk(chunkName) is not null && Run(chunkName);
-    }
+        => m_script.GetChunk(chunkName) is not null && Run(chunkName);
 
     internal ExecutorMemory GetMemory() => m_memory;
 
@@ -116,6 +97,9 @@ public sealed class Executor
     {
         try
         {
+            if (!VM_VERSION.CanRun(m_script.VMVersion))
+                throw new VMRuntimeException(ErrorCodes.VM2021_IncompatibleScriptVersion);
+
             m_script.Execute(this, chunkName);
             return true;
         }
@@ -134,18 +118,5 @@ public sealed class Executor
             m_exitCode = -1;
             return false;
         }
-    }
-
-    private void WarnIfInCompatibilityMode()
-    {
-        if (!IsInCompatibilityMode || m_compatibilityWarningEmitted)
-            return;
-
-        m_compatibilityWarningEmitted = true;
-        PrintingDelegates.WriteWarning(
-            $"Script '{m_script.ScriptName}' targets VM version {m_script.VMVersion}, " +
-            $"but the current VM is version {VM_VERSION}. " +
-            "Running in compatibility mode — instruction behaviour may differ from the target version. " +
-            "See Docs/VM/Compatibility Mode.md for details.");
     }
 }

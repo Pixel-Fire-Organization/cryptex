@@ -7,9 +7,6 @@ namespace Cryptex.VM.Execution.Instructions.LogicInstructions;
 internal sealed class JlsInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.Jls;
-    public int ScriptVersion { get; }
-
-    internal JlsInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {

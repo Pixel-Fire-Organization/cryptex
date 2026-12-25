@@ -17,7 +17,7 @@ public static class ScriptLoader
         var script = BinaryScriptSerializer.Deserialize(data, out var problem);
         if (script is null)
         {
-            validationResult = CouldNotLoad($"The script data could not be read: {problem}");
+            validationResult = new ScriptValidationResult([problem!.Value], []);
             return null;
         }
 

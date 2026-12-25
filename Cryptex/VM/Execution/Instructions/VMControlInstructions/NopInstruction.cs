@@ -7,9 +7,6 @@ namespace Cryptex.VM.Execution.Instructions.VMControlInstructions;
 internal sealed class NopInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.Nop;
-    public int ScriptVersion { get; }
-
-    internal NopInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {

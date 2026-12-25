@@ -31,8 +31,7 @@ Use this skill when adding a brand-new opcode/instruction to the Cryptex VM.
    - Create a new sub-folder if the instruction does not fit any existing category.
 3. **Implement `IInstruction`** — every instruction class must implement `Cryptex.VM.Execution.Instructions.IInstruction`:
    - `OpCodes OpCode { get; }` — return the exact opcode this class handles.
-   - `int ScriptVersion { get; }` — set by the constructor.
-   - The class must not hold other state: all executors share one object.
+   - The class must not hold state: all executors share one object.
    - `void Execute(ScriptInstruction c, Executor vm)` — perform the instruction logic.
    - Access arguments via `c.Args` (array of `ScriptInstructionArgument`). Each argument has:
      - `int Value` — index into the constants block (for `Constant`), or the memory address (for `MemoryAddress`), or the index of an instruction in the chunk (for `Label`).
@@ -95,9 +94,6 @@ namespace Cryptex.VM.Execution.Instructions.MathInstructions;
 internal sealed class ModInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.Mod;
-    public int ScriptVersion { get; }
-
-    internal ModInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {
@@ -114,6 +110,6 @@ internal sealed class ModInstruction : IInstruction
 }
 
 // 3. OpCodeInfo.cs — register it
-OpCodes.Mod => new OpCodeInfo(1, 2, new ModInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+OpCodes.Mod => new OpCodeInfo(s_version10, 2, new ModInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
 ```
 

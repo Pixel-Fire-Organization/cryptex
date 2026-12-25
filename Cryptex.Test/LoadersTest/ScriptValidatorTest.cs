@@ -32,22 +32,9 @@ public sealed class ScriptValidatorTest
     }
 
     [Fact]
-    public void Validate_VersionTooNew_ReportsCompatibilityModeWarning()
-    {
-        var script = new Script("test", Executor.VM_VERSION + 1, "main",
-            [new ScriptChunk("main", [])], []);
-
-        var result = ScriptValidator.Validate(script);
-
-        Assert.True(result.IsValid);
-        Assert.True(result.HasWarnings);
-        Assert.Contains(result.Warnings, w => w.Code == ScriptValidationWarningCode.CompatibilityModeActive);
-    }
-
-    [Fact]
     public void Validate_VersionZero_ReportsInvalidVersion()
     {
-        var script = new Script("test", 0, "main",
+        var script = new Script("test", new VMVersion(0, 1), "main",
             [new ScriptChunk("main", [])], []);
 
         var result = ScriptValidator.Validate(script);
@@ -59,7 +46,7 @@ public sealed class ScriptValidatorTest
     [Fact]
     public void Validate_NegativeVersion_ReportsInvalidVersion()
     {
-        var script = new Script("test", -1, "main",
+        var script = new Script("test", new VMVersion(-1, 0), "main",
             [new ScriptChunk("main", [])], []);
 
         var result = ScriptValidator.Validate(script);

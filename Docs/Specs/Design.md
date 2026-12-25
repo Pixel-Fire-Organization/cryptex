@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.12 (draft for review) |
+| Version | 0.13 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -407,7 +407,7 @@ A runtime error stops execution and `ExecuteScript` returns `false`. `crash` rai
 
 [Proposed]: decide for each error whether it is recoverable (sets the flag) or fatal (stops the script). Limit violations should be fatal.
 
-### 9.4 Versioning [Planned]
+### 9.4 Versioning [Built]
 
 Versions are `major.minor`. A script runs only on a VM with the same major version and an equal or newer minor version.
 
@@ -428,7 +428,7 @@ flowchart TD
 
 A newer minor script never runs on an older VM. A minor version may change how an instruction behaves, for example to close a weakness, and an older VM would run the unpatched instruction.
 
-[Proposed]: a VM keeps only its latest behaviour for each instruction, so a 1.0 script on VM 1.1 gets the patched one. This stops a script from asking for old behaviour by declaring an old version.
+A VM keeps only its latest behaviour for each instruction, so a 1.0 script on VM 1.1 gets the patched one. This stops a script from asking for old behaviour by declaring an old version.
 
 Moving a script to a new major version means rebuilding it.
 
@@ -641,8 +641,6 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 
 | Change | Today on `master` |
 |---|---|
-| `major.minor` versions, no cross-major runs | One integer. Older scripts run, newer ones run with a warning. |
-| Update `Compatibility Mode.md` | Promises that all older scripts run |
 | Update `Constants Block.md` | Still describes hex constants and string arguments |
 | Debug and release builds, signed releases | No build type or signature |
 
@@ -662,3 +660,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.10 | 2026-12-25 | JavaScript is parsed by Acornima instead of `acorn.js` in Jint. Defect A4 fixed |
 | 0.11 | 2026-12-25 | JSON format removed. The binary format is read and written without MessagePack formatters, because they cause AOT warnings. CI checks AOT builds |
 | 0.12 | 2026-12-25 | File header decided: format version, VM version, build type and signature length. Older files are refused. Opcodes have explicit numbers |
+| 0.13 | 2026-12-25 | `major.minor` versions replace compatibility mode. A VM always uses the latest behaviour of an instruction |

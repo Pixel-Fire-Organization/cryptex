@@ -4,7 +4,7 @@ namespace Cryptex.VM.Execution.Scripts.Validation;
 
 public enum ScriptValidationErrorCode
 {
-    /// <summary>The script's <c>VMVersion</c> field is less than 1 (no such VM version exists).</summary>
+    /// <summary>The major part of the script's <c>VMVersion</c> is less than 1 (no such VM version exists).</summary>
     InvalidVersion,
 
 
@@ -55,5 +55,8 @@ public enum ScriptValidationErrorCode
 
     /// <summary>The file is larger than <see cref="ExecutorLimits.MaxFileSize" />.</summary>
     FileTooLarge,
+
+    /// <summary>The script was made for another major version of the VM, or for a newer minor version.</summary>
+    IncompatibleVersion,
 }
 

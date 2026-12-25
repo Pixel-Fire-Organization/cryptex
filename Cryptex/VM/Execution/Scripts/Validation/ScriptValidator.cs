@@ -8,8 +8,6 @@ namespace Cryptex.VM.Execution.Scripts.Validation;
 ///     Checks for missing parts, VM-version compatibility, entry-point presence, and per-instruction
 ///     opcode support, arguments, constants, jumps and comparisons.
 ///     All errors are collected; validation does not stop at the first finding.
-///     Non-fatal conditions (e.g. compatibility mode) are reported as <see cref="ScriptValidationWarning" />
-///     and do not cause <see cref="ScriptValidationResult.IsValid" /> to return <c>false</c>.
 /// </summary>
 public static class ScriptValidator
 {
@@ -17,9 +15,11 @@ public static class ScriptValidator
     /// <param name="limits">The limits of the executor that will run the script.</param>
     public static ScriptValidationResult Validate(Script script, ExecutorLimits? limits = null)
     {
+        // Opcodes may mean something else in another version, so nothing further can be said about the script.
+        if (CheckVersion(script.VMVersion) is { } versionError)
+            return new ScriptValidationResult([versionError], []);
+
         var errors = new List<ScriptValidationError>();
-        var warnings = new List<ScriptValidationWarning>();
-        ValidateVersion(script, errors, warnings);
         ValidateNames(script, errors);
         if (ValidateChunks(script, errors))
         {
@@ -27,27 +27,21 @@ public static class ScriptValidator
             ValidateInstructions(script, limits ?? ExecutorLimits.Default, errors);
         }
 
-        return errors.Count == 0 && warnings.Count == 0
+        return errors.Count == 0
             ? ScriptValidationResult.Valid
-            : new ScriptValidationResult(errors.ToArray(), warnings.ToArray());
+            : new ScriptValidationResult(errors.ToArray(), []);
     }
 
-    private static void ValidateVersion(Script script, List<ScriptValidationError> errors,
-        List<ScriptValidationWarning> warnings)
+    internal static ScriptValidationError? CheckVersion(VMVersion version)
     {
-        if (script.VMVersion < 1)
-        {
-            errors.Add(new ScriptValidationError(
-                ScriptValidationErrorCode.InvalidVersion,
-                $"Script has an invalid VM version ({script.VMVersion}). Minimum supported version is 1."));
-        }
-        else if (script.VMVersion > Executor.VM_VERSION)
-        {
-            warnings.Add(new ScriptValidationWarning(
-                ScriptValidationWarningCode.CompatibilityModeActive,
-                $"Script targets VM version {script.VMVersion}, but the current VM version is {Executor.VM_VERSION}. " +
-                $"The VM will execute in compatibility mode. Behaviour may not be identical to VM version {script.VMVersion}."));
-        }
+        if (version.Major < 1)
+            return new ScriptValidationError(ScriptValidationErrorCode.InvalidVersion,
+                $"Script has an invalid VM version ({version}). The first version is 1.0.");
+
+        return Executor.VM_VERSION.CanRun(version)
+            ? null
+            : new ScriptValidationError(ScriptValidationErrorCode.IncompatibleVersion,
+                $"The script was made for VM version {version}, but this VM has version {Executor.VM_VERSION}. It runs only scripts with the same major and an equal or older minor version.");
     }
 
     // The annotations say that nothing in a script is null, but MessagePack accepts null for every array, object
@@ -111,21 +105,20 @@ public static class ScriptValidator
 
     private static void ValidateInstructions(Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
-        var opCodes = OpCodeInfo.GetTable(script.VMVersion);
         foreach (var chunk in script.Chunks)
         {
             if (chunk.Instructions is null)
                 continue;
 
             for (var i = 0; i < chunk.Instructions.Length; i++)
-                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, opCodes, limits, errors);
+                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, limits, errors);
 
             ValidateJumps(chunk, errors);
         }
     }
 
     private static void ValidateInstruction(ScriptInstruction instruction, int index,
-        string chunkName, Script script, OpCodeInfo[] opCodes, ExecutorLimits limits, List<ScriptValidationError> errors)
+        string chunkName, Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
         if (!OpCodeInfo.IsKnownOpCode(instruction.Code))
         {
@@ -145,7 +138,7 @@ public static class ScriptValidator
             return;
         }
 
-        var info = opCodes[(byte)instruction.Code];
+        var info = OpCodeInfo.Table[(byte)instruction.Code];
         if (!info.IsSupported)
         {
             errors.Add(new ScriptValidationError(
@@ -155,7 +148,7 @@ public static class ScriptValidator
             return;
         }
 
-        if (info.IntroducedInVersion > script.VMVersion)
+        if (!script.VMVersion.CanRun(info.IntroducedInVersion))
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.UnsupportedOpCode,
