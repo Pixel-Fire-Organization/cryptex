@@ -1,0 +1,103 @@
+# Cryptex
+
+A .NET virtual machine and scripting engine library.
+
+[![Build](https://github.com/Pixel-Fire-Organization/cryptex/actions/workflows/dotnet-build.yml/badge.svg)](https://github.com/Pixel-Fire-Organization/cryptex/actions/workflows/dotnet-build.yml)
+[![Stress Tests & Benchmarks](https://github.com/Pixel-Fire-Organization/cryptex/actions/workflows/stress-and-benchmark.yml/badge.svg)](https://github.com/Pixel-Fire-Organization/cryptex/actions/workflows/stress-and-benchmark.yml)
+
+## Overview
+
+Cryptex is a .NET virtual machine library that provides a full instruction set for integer and floating-point arithmetic, bitwise operations,
+conditional jumps, and memory management. Scripts are serialized with [MessagePack](https://github.com/MessagePack-CSharp/MessagePack-CSharp) and
+executed by a lightweight stack-less VM.
+
+## Projects
+
+| Project              | Description                                               |
+|----------------------|-----------------------------------------------------------|
+| `Cryptex`            | Core VM library — instruction set, executor, memory model |
+| `Cryptex.Test`       | xUnit unit and stress tests                               |
+| `Cryptex.Benchmarks` | BenchmarkDotNet benchmarks for every instruction          |
+| `CryptexTester`      | Console app for manual testing                            |
+| `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
+| `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |
+
+## JavaScript
+
+```csharp
+Script script = ScriptCompiler.Compile(source);
+new Executor(script).ExecuteScript();
+```
+
+Or run a file: `dotnet run --project JavaScriptTranspiler -- script.js`
+
+Supported:
+
+- `let` and `const`, with an initial value and block scoping
+- integers (unbounded), decimals, strings and booleans
+- `+ - * %` and `& | ^ ~` on integers, `+ - * /` on decimals
+- comparisons, `&& || !`, assignment, compound assignment, `++ --`
+- `if`, `while`, `do`, `for`, `break`, `continue`
+- `console.log` with one integer, decimal or string argument
+- top-level `return` with an optional integer literal, which sets the exit code
+
+Differences from JavaScript:
+
+- A variable keeps the type it was declared with. `10` is an integer and `10.0` is a decimal; an integer literal is
+  converted where a decimal is expected, but integer and decimal variables cannot be mixed.
+- Integers cannot be divided, because the VM would drop the remainder.
+- `&&` and `||` can only be used as values when both sides are booleans.
+
+Anything else, including functions, arrays, objects, string operations, shifts and hooks, is rejected with a
+`ScriptCompileException` that gives the line and column. Syntax the parser does not model, such as `?.`, fails with an
+`InvalidOperationException` without a position.
+
+## CI / Workflows
+
+| Workflow                                                                | Trigger | What it does                                                             |
+|-------------------------------------------------------------------------|---------|--------------------------------------------------------------------------|
+| [.NET Core Build](.github/workflows/dotnet-build.yml)                   | Push    | Restore → Build → Unit tests                                             |
+| [Stress Tests & Benchmarks](.github/workflows/stress-and-benchmark.yml) | Push    | Stress tests + BenchmarkDotNet benchmarks; results uploaded as artifacts |
+| [Publish](.github/workflows/publish-cryptex-lib.yml)                    | Manual  | AOT publish for win-x64, linux-x64, osx-arm64, osx-x64                   |
+
+## Stress Tests
+
+Stress tests live in `Cryptex.Test/StressTests/` and are tagged `[Trait("Category", "Stress")]`.  
+They verify that every instruction produces **consistent results** under extreme conditions:
+
+- Very large integer values (up to `BigInteger.Pow(2, 127)`)
+- 10_000-iteration VM loops testing convergence and loop termination
+- Edge cases: zero masks, double negation, all-bits-set patterns
+
+Run locally:
+
+```bash
+dotnet test --configuration Release --filter "Category=Stress"
+```
+
+## Benchmarks
+
+Benchmarks are in `Cryptex.Benchmarks/` and use [BenchmarkDotNet](https://benchmarkdotnet.org/).  
+Each instruction has a dedicated `[Benchmark]` method. Results are exported as JSON and Markdown, uploaded as GitHub Actions artifacts, and written to the workflow job summary.
+
+The benchmark runner enforces a **10 % maximum relative error** threshold — if measurements for any instruction are too noisy the CI step fails.
+
+Run locally (full precision):
+
+```bash
+dotnet run --project Cryptex.Benchmarks --configuration Release -- --filter *
+```
+
+Run quickly (dry mode):
+
+```bash
+dotnet run --project Cryptex.Benchmarks --configuration Release -- --filter * --job dry
+```
+
+## Build
+
+```bash
+dotnet restore
+dotnet build --configuration Release
+dotnet test --configuration Release
+```
