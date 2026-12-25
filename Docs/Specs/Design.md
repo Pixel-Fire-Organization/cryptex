@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.10 (draft for review) |
+| Version | 0.11 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -502,7 +502,7 @@ flowchart TD
 | Cap on `nop` sleep and on call depth | [Proposed] |
 | No exception escapes the executor | [Proposed]; division by zero is already handled |
 | Console input and output only if the app enables it | [Proposed] |
-| Patched serialization library | [Proposed]: the build warns of known vulnerabilities in MessagePack 3.1.4, which reads untrusted files |
+| Patched serialization library | [Built]: MessagePack 3.1.9 has no known vulnerabilities. Only its reader and writer are used. |
 
 ## 12. High-level concepts
 
@@ -558,7 +558,7 @@ A variable keeps the type it was declared with. Unsupported code is rejected wit
 
 ## 14. Tooling and distribution
 
-### 14.1 AOT is a hard requirement [Planned]
+### 14.1 AOT is a hard requirement [Built]
 
 Native AOT compiles to machine code ahead of time. It starts and runs fast, needs no .NET runtime, and is built separately for each platform.
 
@@ -577,7 +577,7 @@ flowchart TD
 
 Rules for all Cryptex code:
 - No runtime code generation, no loading of plug-in assemblies, no discovery by reflection.
-- Serialization uses source generators.
+- Serialization writes and reads its fields directly, without formatters found or built at run time.
 - A new dependency must build cleanly under AOT.
 - CI publishes and runs an AOT build, and treats AOT and trim warnings as failures.
 
@@ -593,11 +593,11 @@ A test build confirms the basic mechanism: a C program called an AOT library and
 
 ### 14.3 Current AOT state
 
-The core library was tried on linux-x64 with .NET 10, the transpiler on win-x64.
+CI publishes `Cryptex.AotTest` for all four platforms and runs it. Any warning fails the job.
 
 | Part | Result under AOT |
 |---|---|
-| Core library | A binary save, load and run works. MessagePack 3.1.4 raises trim and AOT warnings. |
+| Core library | Saving, loading, validating and running works, without warnings |
 | JavaScript transpiler | Builds without warnings, compiles and runs a script |
 | Native library builds | Built by CI, but export no functions yet |
 
@@ -645,7 +645,6 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | Update `Compatibility Mode.md` | Promises that all older scripts run |
 | Update `Constants Block.md` | Still describes hex constants and string arguments |
 | Debug and release builds, signed releases | No build type or signature |
-| AOT-clean code and an AOT check in CI | MessagePack warnings, transpiler crash |
 
 ## Appendix C: Change history
 
@@ -661,3 +660,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.8 | 2026-12-25 | Highest slot decided: 65,535 by default, set per executor. Defect A1 fixed |
 | 0.9 | 2026-12-25 | The validator rejects `term` and checks jumps, constants and chunk names. Defect A2 fixed |
 | 0.10 | 2026-12-25 | JavaScript is parsed by Acornima instead of `acorn.js` in Jint. Defect A4 fixed |
+| 0.11 | 2026-12-25 | JSON format removed. The binary format is read and written without MessagePack formatters, because they cause AOT warnings. CI checks AOT builds |

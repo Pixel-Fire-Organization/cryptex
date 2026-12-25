@@ -1,9 +1,7 @@
 using Cryptex.VM.Execution.OperationCodes;
-using MessagePack;
 
 namespace Cryptex.VM.Execution.Scripts;
 
-[MessagePackObject(true)]
 public struct ScriptInstruction
 {
     public OpCodes Code { get; set; }
