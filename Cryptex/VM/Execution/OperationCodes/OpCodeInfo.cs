@@ -98,8 +98,8 @@ internal readonly struct OpCodeInfo
         OpCodes.Jgr => new OpCodeInfo(1, 1, new JgrInstruction(scriptVersion), AllowedArgTypes.Label),
         OpCodes.Jge => new OpCodeInfo(1, 1, new JgeInstruction(scriptVersion), AllowedArgTypes.Label),
         OpCodes.Jle => new OpCodeInfo(1, 1, new JleInstruction(scriptVersion), AllowedArgTypes.Label),
-        OpCodes.Shl => new OpCodeInfo(1, 2, new ShlInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
-        OpCodes.Shr => new OpCodeInfo(1, 2, new ShrInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.Shl => new OpCodeInfo(1, 2, new ShlInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.Constant),
+        OpCodes.Shr => new OpCodeInfo(1, 2, new ShrInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.Constant),
         OpCodes.And => new OpCodeInfo(1, 2, new AndInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
         OpCodes.Or => new OpCodeInfo(1, 2, new OrInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
         OpCodes.Xor => new OpCodeInfo(1, 2, new XorInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
@@ -109,6 +109,8 @@ internal readonly struct OpCodeInfo
         OpCodes.ReadLine => new OpCodeInfo(1, 1, new ReadLineInstruction(scriptVersion), AllowedArgTypes.MemoryAddress),
         OpCodes.Random => new OpCodeInfo(1, 1, new RandomInstruction(scriptVersion), AllowedArgTypes.MemoryAddress),
         OpCodes.RandomF => new OpCodeInfo(1, 1, new RandomFInstruction(scriptVersion), AllowedArgTypes.MemoryAddress),
+        OpCodes.ShlMem => new OpCodeInfo(1, 2, new ShlMemInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.ShrMem => new OpCodeInfo(1, 2, new ShrMemInstruction(scriptVersion), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
         _ => default,
     };
 }

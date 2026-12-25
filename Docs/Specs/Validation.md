@@ -27,7 +27,7 @@ Validation answers one question: is this script well formed? It cannot know what
 | 4 | The opcode is built in this VM | `UnsupportedOpCode` | [Built] |
 | 5 | The opcode is not newer than the script's version | `UnsupportedOpCode` | [Built] |
 | 6 | The number of operands | `ArgumentCountMismatch` | [Built] |
-| 7 | The type of each operand | `InvalidArgumentType` | [Built], wrong for `shl` and `shr` |
+| 7 | The type of each operand | `InvalidArgumentType` | [Built] |
 | 8 | Constant indexes | `ConstantsIndexOutOfRange` | [Built] |
 | 9 | Jump targets are inside the chunk | - | [Proposed] |
 | 10 | Slot numbers are not negative and not above the maximum | - | [Proposed] |
@@ -45,14 +45,14 @@ The rule in the design is that a jump follows `cmp`. "The instruction before a c
 
 Checks 4 to 7 read `OpCodeInfo`, the table that the executor uses too. Each entry has the version that introduced the opcode, the smallest number of operands, the allowed types per position and the implementation. The largest number of operands is the number of positions.
 
-The table and the instruction class both state which operands are allowed. They must agree. Defect A3 in [Design](Design.md) is a case where they do not: the table expects a slot as the amount for `shl` and `shr`, the instruction a constant. [Suggested]: a test that compares the two for every opcode, which would catch this.
+The table and the instruction class both state which operands are allowed. They must agree. `OpCodeTableTest` compares the two for every built opcode except `term`.
 
 ## Current implementation
 
 As of `d52e7f4`:
 
 - Negative slots, jumps out of the chunk, and constants of the wrong kind pass (A2 in [Design](Design.md)).
-- Bytes 62 to 254 count as known but not built, so they give `UnsupportedOpCode`. Only 255 gives `InvalidOpCode`, because the last enum member is 254 ([G10](ImplementationGaps.md)).
+- Bytes 64 to 254 count as known but not built, so they give `UnsupportedOpCode`. Only 255 gives `InvalidOpCode`, because the last enum member is 254 ([G10](ImplementationGaps.md)).
 - Two chunks with the same name pass ([G8](ImplementationGaps.md)).
 - A script for a newer VM is valid with a warning. See [Compatibility Mode](../VM/Compatibility%20Mode.md).
 - The executor does not ask whether a script was validated.

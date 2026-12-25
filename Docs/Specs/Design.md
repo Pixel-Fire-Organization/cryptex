@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.6 (draft for review) |
+| Version | 0.7 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -82,7 +82,7 @@ flowchart TD
 |---|---|---|
 | Composer (`ScriptComposer`, `ScriptChunkComposer`) | Build and edit scripts in code | [Built] |
 | `ScriptLoader` and binary serializer | Save and load scripts | [Built] |
-| `ScriptValidator` | Reject bad scripts before execution | [Built], partial (A2, A3) |
+| `ScriptValidator` | Reject bad scripts before execution | [Built], partial (A2) |
 | `Executor` | Run chunks, hold flags and exit code | [Built] |
 | Memory (`ExecutorMemory`) | Typed slots in pages | [Built], no limit |
 | Hooks | App functions callable from scripts | [Planned] |
@@ -177,7 +177,7 @@ An instruction is a one-byte opcode and a list of typed arguments. [Built]
 | `L` | Label | A target in the script |
 | `E` | External | A hook declared by the script |
 
-The **Checks** column lists what each instruction must verify when it runs (section 9.2). 44 of 62 opcodes are implemented.
+The **Checks** column lists what each instruction must verify when it runs (section 9.2). 46 of 64 opcodes are implemented.
 
 ### 6.1 VM control [Built]
 
@@ -221,7 +221,8 @@ Each conditional jump clears the flag, so it needs its own `cmp`. The reference 
 |---|---|---|
 | `and $A, $B`, `or $A, $B`, `xor $A, $B` | `$A = [$A] op [$B]` | Both are integers |
 | `not $A` | `$A = ~[$A]` | Integer |
-| `shl $A, X`, `shr $A, X` | Shift left or right by X (see A3) | X is not negative, result size |
+| `shl $A, X`, `shr $A, X` | Shift left or right by X | X is not negative, result size |
+| `shlmem $A, $B`, `shrmem $A, $B` | Shift left or right by `[$B]` | Both are integers, `[$B]` is not negative, result size |
 
 ### 6.5 Memory
 
@@ -543,7 +544,7 @@ flowchart TD
 |---|---|
 | `let` and `const` with block scoping | Functions |
 | Integers, decimals, strings, booleans | Arrays and objects |
-| Arithmetic and bitwise operators (no integer division) | String operations and shifts |
+| Arithmetic, bitwise operators and shifts (no integer division) | String operations |
 | Comparisons, logic, assignment, `++` and `--` | Hooks |
 | `if`, `while`, `do`, `for`, `break`, `continue` | |
 | `console.log` with one argument, `return` as exit code | |
@@ -636,13 +637,12 @@ None at present.
 
 ## Appendix A: Known defects
 
-All four were reproduced on `d52e7f4`, where all tests pass.
+All were reproduced on `d52e7f4`, where all tests pass. Fixed defects are removed, and the numbers are not reused.
 
 | # | Defect | Effect |
 |---|---|---|
 | A1 | No upper bound on slot numbers | One `load` into slot 10,000,000 allocated about 480 MB |
 | A2 | Jump targets and negative slots are not validated | Such scripts pass validation and fail while running |
-| A3 | The validator expects a slot as the `shl`/`shr` amount, the instruction expects a constant | The working form is rejected and the accepted form fails |
 | A4 | The JavaScript transpiler parses JSON by reflection, which AOT disables | The AOT-built transpiler crashes on its first script |
 
 ## Appendix B: Code changes this design requires
@@ -666,3 +666,4 @@ All four were reproduced on `d52e7f4`, where all tests pass.
 | 0.4 | 2026-12-25 | AOT requirement and C bindings, no newer-minor scripts on older VMs, signed releases, more instructions, `long` and `BigInteger` integers |
 | 0.5 | 2026-12-25 | NuGet distribution of the managed library confirmed |
 | 0.6 | 2026-12-25 | Updated to `master` with the JavaScript compiler |
+| 0.7 | 2026-12-25 | Added `shlmem` and `shrmem`, defect A3 fixed |

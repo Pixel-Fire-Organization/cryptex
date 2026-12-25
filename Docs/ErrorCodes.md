@@ -22,13 +22,14 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2009 | `VM2009_ArgumentsWithMismatchedTypesSpecified` | Arguments with mismatched types supplied to an instruction! | Not raised. `cmp` on two different kinds raises 2011. |
 | 2010 | `VM2010_HexArgumentCannotBeAFloatingPointNumber` | Floating numbers cannot be in hex format! | Not raised. Left over from hex constants, which no longer exist. |
 | 2011 | `VM2011_InvalidDataTypeAtSpecifiedLocation` | Data at memory location is not valid or not in the specified format! | A slot is empty or holds the wrong kind, or a constant has the wrong kind |
-| 2012 | `VM2012_InstructionArgumentIsOutOfRange` | An argument of an instruction is out of it's range! | A jump leaves the chunk, or the value for `nop`, `crash`, `shl` or `shr` is too large (or negative, for `nop`) |
+| 2012 | `VM2012_InstructionArgumentIsOutOfRange` | An argument of an instruction is out of it's range! | A jump leaves the chunk, or the value for `nop`, `crash` or a shift is too large (or negative, for `nop`) |
 | 2013 | `VM2013_UnknownInstructionOverloadSpecified` | An unknown instruction overload is specified in an instruction! | Not raised |
 | 2014 | `VM2014_InvalidInputProvided` | The provided input could not be converted to the expected data type. | `read` gets invalid input. The only **recoverable** error: it sets the `Error` flag and the script continues. |
 | 2015 | `VM2015_DivisionByZero` | Division by zero attempted. | `div`, `divf`, `divimm`, `mod` or `modimm` with a zero divisor |
 | 2016 | `VM2016_FloatOverflow` | The result is outside the range of a float. | `addf`, `subf`, `mulf`, `divf`, `incf` or `decf` with a result outside the range of `decimal` |
-| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | `shl`, `shr`, `mul` or `mulimm` with a result that .NET cannot represent |
+| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | `shl`, `shlmem`, `mul` or `mulimm` with a result that .NET cannot represent |
 | 2018 | `VM2018_UnexpectedInternalError` | An unexpected error occurred inside the VM. | Any .NET exception that the VM did not expect. It stops the script and does not reach the host. |
+| 2019 | `VM2019_NegativeShiftAmount` | An integer cannot be shifted by a negative number of bits. | `shl`, `shr`, `shlmem` or `shrmem` with a negative amount |
 
 Two rules would keep codes stable [Suggested]:
 
@@ -37,7 +38,7 @@ Two rules would keep codes stable [Suggested]:
 
 ### Codes the design still needs
 
-The [design](Specs/Design.md) asks for checks that have no code yet: slot above the maximum, slot outside the region, memory limit, integer size limit, negative shift, instruction budget, cancellation, call depth, too many arguments, `ret` without `call`, array or string index, unknown hook, hook signature, and an exception inside a hook. Their names and numbers are an open question.
+The [design](Specs/Design.md) asks for checks that have no code yet: slot above the maximum, slot outside the region, memory limit, integer size limit, instruction budget, cancellation, call depth, too many arguments, `ret` without `call`, array or string index, unknown hook, hook signature, and an exception inside a hook. Their names and numbers are an open question.
 
 ## Validation codes
 

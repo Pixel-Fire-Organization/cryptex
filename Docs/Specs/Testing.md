@@ -34,7 +34,6 @@ Existing defects passed all tests, which shows what is not covered:
 
 | Test | Would find |
 |---|---|
-| Run instruction tests through the validator too | `shl` and `shr` that only work without validation (A3) |
 | Random bytes and damaged files into the loader | G12, G13 |
 | The transpiler as an AOT build | A4 |
 

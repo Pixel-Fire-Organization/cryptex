@@ -82,6 +82,10 @@ public enum OpCodes : byte
     Random,
     RandomF,
 
+    //Added later. The numbers are stored in saved scripts, so new opcodes go at the end.
+    ShlMem,
+    ShrMem,
+
     /// <summary>
     /// This is the last member of this enum. Used to count it.
     /// </summary>
