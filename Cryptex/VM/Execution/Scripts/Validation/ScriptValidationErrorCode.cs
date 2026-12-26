@@ -34,5 +34,23 @@ public enum ScriptValidationErrorCode
 
     /// <summary>A slot number is negative or above <see cref="ExecutorLimits.HighestSlot" />.</summary>
     SlotOutOfRange,
+
+    /// <summary>A jump leads to an instruction that does not exist in its chunk.</summary>
+    InvalidJumpTarget,
+
+    /// <summary>A constant has a kind that the opcode cannot use.</summary>
+    InvalidConstantKind,
+
+    /// <summary>A constant has a value that the opcode always refuses, such as a divisor of zero.</summary>
+    InvalidConstantValue,
+
+    /// <summary>A conditional jump can be reached without a comparison directly before it.</summary>
+    MissingComparison,
+
+    /// <summary>Two chunks have the same name, so the second could never run.</summary>
+    DuplicateChunkName,
+
+    /// <summary>The script contains <c>term</c>, which only marks corrupt data and is never written by authors.</summary>
+    TermNotAllowed,
 }
 

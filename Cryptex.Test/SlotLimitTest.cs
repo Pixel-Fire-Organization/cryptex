@@ -85,7 +85,7 @@ public sealed class SlotLimitTest
 
     private static void AssertRejected(OpCodes code, ScriptInstructionArgument[] operands, int runtimeError)
     {
-        var script = Args.Build("slot", [VMValue.FromInteger(0)], new ScriptInstruction(code, operands));
+        var script = Args.Build("slot", [OpCodeTableTest.ConstantFor(code)], new ScriptInstruction(code, operands));
         var executor = new Executor(script);
 
         var error = Assert.Single(ScriptValidator.Validate(script).Errors);

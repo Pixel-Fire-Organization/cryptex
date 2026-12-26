@@ -27,24 +27,20 @@ Made in this order each time the instruction runs. A failed check stops the scri
 
 | Check | Error | State |
 |---|---|---|
-| No operands | `ArgumentCountMismatch` from the validator | Built in the validator. The instruction itself stops whatever its operands are. |
+| The script does not contain `term` | `TermNotAllowed` from the validator | Built. The instruction itself stops whatever its operands are. |
 
 ## Current implementation
 
 As of `d52e7f4`:
 
 - `ExecuteScript` and `ExecuteChunk` write an error, set the exit code to -2 and return `false`.
-- The validator accepts a script that contains `term`.
+- The validator refuses a script that contains `term` with `TermNotAllowed`. The points above are for scripts that run without validation.
 
 ## Example
 
 ```asm
 term
 ```
-
-## Open questions
-
-- Should the validator reject or warn about `term`, since authors must never write it?
 
 ## Related
 

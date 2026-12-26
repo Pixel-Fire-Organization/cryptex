@@ -15,10 +15,10 @@ A jump continues at another instruction of the same chunk. Conditional jumps rea
 
 ## Rules
 
-- Each conditional jump needs its own `cmp`, because the jump clears the flag even when it is not taken.
-- Without a `cmp` the flag is `None` and no conditional jump is taken.
+- Each conditional jump needs its own `cmp` directly before it, because the jump clears the flag even when it is not taken. No other jump may lead to the conditional jump, because that would skip the `cmp`. The [validator](../../Specs/Validation.md) checks both.
+- In a script that was not validated, without a `cmp` the flag is `None` and no conditional jump is taken.
 - `L` is the zero-based index of an instruction in the current chunk. To run another chunk, use [`call`](../Function/Call.md), which is planned.
-- A target outside the chunk fails with `VM2012` when the jump is taken. The [validator](../../Specs/Validation.md) does not check targets yet.
+- The validator refuses a target outside the chunk. Without validation it fails with `VM2012` when the jump is taken.
 - The position just after the last instruction is outside the chunk. End the chunk with `exit 0` if a jump needs to reach its end.
 
 ## Patterns

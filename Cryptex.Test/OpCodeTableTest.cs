@@ -18,8 +18,9 @@ public sealed class OpCodeTableTest
     {
         var data = new TheoryData<OpCodes>();
         foreach (var code in Enum.GetValues<OpCodes>())
-            // `term` stops the VM whatever its operands are.
-            if (code != OpCodes.Term && !Errors(code, []).Any(e => e is ScriptValidationErrorCode.UnsupportedOpCode))
+            // `term` is never allowed, whatever its operands are.
+            if (!Errors(code, []).Any(e => e is ScriptValidationErrorCode.UnsupportedOpCode
+                    or ScriptValidationErrorCode.InvalidOpCode or ScriptValidationErrorCode.TermNotAllowed))
                 data.Add(code);
 
         return data;
@@ -63,11 +64,15 @@ public sealed class OpCodeTableTest
     private static IEnumerable<ScriptValidationErrorCode> Errors(OpCodes code, ScriptInstructionArgument[] operands)
         => ScriptValidator.Validate(BuildScript(code, operands)).Errors.Select(e => e.Code);
 
-    // The constant 0 keeps `nop` short, and label 1 lets jumps leave the instruction.
+    // Label 1 lets jumps leave the instruction.
     private static Script BuildScript(OpCodes code, ScriptInstructionArgument[] operands) => Args.Build("table",
-        [VMValue.FromInteger(0)],
+        [ConstantFor(code)],
         new ScriptInstruction(code, operands),
         new ScriptInstruction(OpCodes.Exit, [Args.Const(0)]));
+
+    /// <summary>A constant that the opcode can use: 0 keeps `nop` short and is a known code for `crash`.</summary>
+    internal static VMValue ConstantFor(OpCodes code)
+        => VMValue.FromInteger(code is OpCodes.DivImm or OpCodes.ModImm ? 1 : 0);
 
     private static ScriptInstructionArgument Operand(InstructionArgumentType type)
         => new(type == InstructionArgumentType.Label ? 1 : 0, type);

@@ -29,30 +29,33 @@ Validation answers one question: is this script well formed? It cannot know what
 | 6 | The number of operands | `ArgumentCountMismatch` | [Built] |
 | 7 | The type of each operand | `InvalidArgumentType` | [Built] |
 | 8 | Constant indexes | `ConstantsIndexOutOfRange` | [Built] |
-| 9 | Jump targets are inside the chunk | - | [Proposed] |
+| 9 | Jump targets are inside the chunk | `InvalidJumpTarget` | [Built] |
 | 10 | Slot numbers are not negative and not above the maximum | `SlotOutOfRange` | [Built] |
-| 11 | Constants have the kind the instruction needs | - | [Proposed] |
-| 12 | A conditional jump has its `cmp` | - | [Proposed] |
+| 11 | Constants have the kind the instruction needs, and a value that it can use | `InvalidConstantKind`, `InvalidConstantValue` | [Built] |
+| 12 | A conditional jump has its `cmp` | `MissingComparison` | [Built] |
 | 13 | Hooks used by `exec` are declared, and declarations match | - | [Proposed] |
+| 14 | Chunk names are unique | `DuplicateChunkName` | [Built] |
+| 15 | The script does not contain `term` | `TermNotAllowed` | [Built] |
 
 Checks 9 and 11 can be complete: everything they need is in the script. Check 10 needs the highest slot that the host allows, so `Validate` takes the same `ExecutorLimits` as the executor.
 
 ### Notes for check 12
 
-The rule in the design is that a jump follows `cmp`. "The instruction before a conditional jump is a `cmp`" is easy to check, but one more condition is needed [Suggested]: no other jump may lead directly to the conditional jump, because it would arrive without a comparison.
+The rule in the design is that a jump follows `cmp`. The instruction directly before a conditional jump must be a `cmp`, and no other jump may lead to the conditional jump, because it would arrive without a comparison.
+
+### Notes for check 11
+
+Values that an instruction always refuses are found here: a zero divisor for `divimm` and `modimm`, a negative or too large amount for `shl`, `shr` and `nop`, and an unknown code for `crash`.
 
 ## The opcode table
 
 Checks 4 to 7 read `OpCodeInfo`, the table that the executor uses too. Each entry has the version that introduced the opcode, the smallest number of operands, the allowed types per position and the implementation. The largest number of operands is the number of positions.
 
-The table and the instruction class both state which operands are allowed. They must agree. `OpCodeTableTest` compares the two for every built opcode except `term`.
+The table and the instruction class both state which operands are allowed. They must agree. `OpCodeTableTest` compares the two for every built opcode except `term`, which the validator always refuses.
 
 ## Current implementation
 
 As of `d52e7f4`:
 
-- Jumps out of the chunk, and constants of the wrong kind pass (A2 in [Design](Design.md)).
-- Bytes 64 to 254 count as known but not built, so they give `UnsupportedOpCode`. Only 255 gives `InvalidOpCode`, because the last enum member is 254 ([G10](ImplementationGaps.md)).
-- Two chunks with the same name pass ([G8](ImplementationGaps.md)).
 - A script for a newer VM is valid with a warning. See [Compatibility Mode](../VM/Compatibility%20Mode.md).
 - The executor does not ask whether a script was validated.

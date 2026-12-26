@@ -50,12 +50,18 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `InvalidVersion` | The script's VM version is below 1 |
 | `InvalidEntryPoint` | No chunk has the name in `EntryPointName` |
 | `UnsupportedOpCode` | The opcode is not built, or is newer than the script's version |
-| `InvalidOpCode` | The opcode byte is outside the known range (only 255 today) |
+| `InvalidOpCode` | The opcode byte is not in the `OpCodes` enum |
 | `ArgumentCountMismatch` | Too few or too many operands |
 | `InvalidArgumentType` | The operand type is not allowed at that position |
 | `ConstantsIndexOutOfRange` | The constant index is outside the constants block |
 | `CouldNotLoad` | The data could not be read as a script |
 | `MissingData` | A name, chunk, instruction list, operand list or operand is null |
 | `SlotOutOfRange` | A slot number is negative or above the highest slot |
+| `InvalidJumpTarget` | A jump leads out of its chunk |
+| `InvalidConstantKind` | The constant has a kind that the opcode cannot use |
+| `InvalidConstantValue` | The constant has a value that the opcode always refuses, such as a zero divisor |
+| `MissingComparison` | A conditional jump does not directly follow a `cmp`, or another jump leads to it |
+| `DuplicateChunkName` | A second chunk has the same name |
+| `TermNotAllowed` | The script contains `term` |
 
 `ScriptValidationWarningCode` has one member, `CompatibilityModeActive`: the script targets a newer VM. By the versioning rule in the design, that case becomes an error. See [Compatibility Mode](VM/Compatibility%20Mode.md).

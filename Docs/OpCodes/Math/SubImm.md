@@ -43,12 +43,6 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `[$A]` is filled and both values are integers | `VM2011` | Built |
 | Result size is within the integer limit | Not assigned | Missing. Integers grow until the host runs out of memory. |
 
-## Current implementation
-
-As of `d52e7f4`:
-
-- The validator does not check the kind of the constant, so a float constant is found only at run time.
-
 ## Example
 
 ```asm

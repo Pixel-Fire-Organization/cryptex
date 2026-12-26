@@ -24,7 +24,7 @@ public sealed class MissingDataTest
     [InlineData("""{"Code":6,"Args":null}""")]
     [InlineData("""{"Code":5,"Args":[null]}""")]
     [InlineData("""{"Code":6,"Args":[{"Value":0,"Type":2},null]}""")]
-    [InlineData("""{"Code":0,"Args":null}""")]
+    [InlineData("""{"Code":1,"Args":null}""")]
     public void Load_NullOperands_ReportsPosition(string instruction)
     {
         var data = File(ScriptJson(Main($"[{INC},{instruction}]")));

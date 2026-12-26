@@ -99,5 +99,5 @@ public enum OpCodes : byte
     ///     </item>
     /// </list>
     /// </remarks>
-    __LAST = byte.MaxValue - 1
+    __LAST
 }

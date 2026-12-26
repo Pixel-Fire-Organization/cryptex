@@ -42,13 +42,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | Slot is inside the chunk's region | Not assigned | Missing. Regions are planned. |
 | `X` is an index into the constants block | `VM2006` | Built (validator and run time) |
 | `[$A]` is filled and both values are integers | `VM2011` | Built |
-| `X` is not zero | `VM2015` | Built |
-
-## Current implementation
-
-As of `d52e7f4`:
-
-- The validator does not check the value of the constant, so a zero divisor or a float constant is found only at run time.
+| `X` is not zero | `VM2015` | Built (validator and run time) |
 
 ## Example
 
