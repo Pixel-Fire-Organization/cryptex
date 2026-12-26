@@ -44,6 +44,7 @@ Two rules follow from the design:
 | Project | Kind | Contents |
 |---|---|---|
 | `Cryptex` | Library, `net10.0` | The VM: model, composer, loader, validator, executor, hooks |
+| `Cryptex.Native` | Library with Native AOT | C functions for [programs without .NET](NativeLibrary.md) |
 | `Cryptex.Compiler` | Library, `net10.0` | Kinds and code generation, shared by all front ends |
 | `CSharpTranspiler` | Library, `net10.0` | [C#](CSharp.md) front end |
 | `JavaScriptTranspiler` | Console app, `net10.0` | JavaScript front end. Also runs a `.js` file. |
@@ -52,7 +53,7 @@ Two rules follow from the design:
 | `Cryptex.Cli` | Console app, `net10.0` | The [command line](CommandLine.md) tool `cryptex` |
 | `CryptexTester` | Console app | Runs one fixed sample script, for trying things by hand |
 | `Cryptex.Test` | xUnit | Unit and stress tests of the VM |
-| `Cryptex.Cli.Tests`, `Cryptex.Compiler.Tests` | xUnit | Tests of the tool and of the shared code generation |
+| `Cryptex.Cli.Tests`, `Cryptex.Compiler.Tests`, `Cryptex.Native.Tests` | xUnit | Tests of the tool, the shared code generation and the native library |
 | `Cryptex.TranspilerTesting` | Library | [Tests](Testing.md#source-languages) that every source language passes |
 | `Cryptex.PackageTest` | Console app, not in the solution | Uses the finished [packages](Distribution.md) |
 | `CSharpTranspiler.Tests`, `JavaScriptTranspiler.Tests`, `LuaTranspiler.Tests`, `PythonTranspiler.Tests` | xUnit | Tests of the front ends |

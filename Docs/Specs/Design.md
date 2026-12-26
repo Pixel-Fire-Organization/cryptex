@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.34 (draft for review) |
+| Version | 0.35 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -591,15 +591,17 @@ Rules for all Cryptex code:
 - A new dependency must build cleanly under AOT.
 - CI publishes and runs an AOT build, and treats AOT and trim warnings as failures.
 
-### 14.2 C bindings [Proposed]
+### 14.2 C bindings [Built]
 
 - Functions are exported with `UnmanagedCallersOnly`.
 - Only plain types cross: integers, pointers with lengths, and UTF-8 text. Objects cross as handles.
 - Every function returns an error code. No exception may cross the boundary.
 - A hook is a C function pointer registered with a name and signature.
-- The set is: create, register, load, attach, run, read error, destroy.
+- The basic set is: create, register, load, attach, run, cancel, read error, destroy. Others change limits, keys and the console, and read and write the values of hooks.
+- One handle holds a script with its hooks and limits. It does one thing at a time, for any thread. Only cancel is allowed during a run.
+- The caller gives the buffer for returned text.
 
-A test build confirms the basic mechanism: a C program called an AOT library and passed it a function pointer, which the library called back.
+[Native library](NativeLibrary.md) has the details. In CI, a C program uses it on each platform.
 
 ### 14.3 Current AOT state
 
@@ -609,7 +611,7 @@ CI publishes `Cryptex.AotTest` for `win-x64` and `linux-x64` and runs it. macOS 
 |---|---|
 | Core library | Saving, loading, validating and running works, without warnings |
 | JavaScript transpiler | Builds without warnings, compiles and runs a script |
-| Native library builds | Built by CI, but export no functions yet |
+| Native library | Builds without warnings, and a C program uses it |
 
 ### 14.4 Tooling
 
@@ -691,3 +693,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.32 | 2026-12-26 | Lua front end, error code 2043 |
 | 0.33 | 2026-12-26 | Python front end |
 | 0.34 | 2026-12-26 | NuGet packages `Cryptex` and `Cryptex.Cli`. The first version is 0.1; 1.0 follows after testing |
+| 0.35 | 2026-12-26 | Native library with C functions |

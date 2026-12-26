@@ -18,6 +18,8 @@ executed by a lightweight stack-less VM.
 | `Cryptex`            | Core VM library — instruction set, executor, memory model |
 | `Cryptex.Test`       | xUnit unit and stress tests                               |
 | `Cryptex.Benchmarks` | BenchmarkDotNet benchmarks for every instruction          |
+| `Cryptex.Native`     | Native library for C, C++, Rust and others                |
+| `Cryptex.Native.Tests` | Its tests, and a C program that uses it                 |
 | `Cryptex.AotTest`    | Checks that CI builds with Native AOT and runs            |
 | `Cryptex.Cli`        | The command line tool `cryptex`                           |
 | `Cryptex.Cli.Tests`  | End-to-end tests of the tool                              |
@@ -97,6 +99,8 @@ Type hints are optional, but checked. [Python](Docs/Specs/Python.md) lists what 
 | `Cryptex.Cli` | The command line tool `cryptex`, a `dotnet` tool with all front ends |
 
 [Distribution](Docs/Specs/Distribution.md) tells how to install them.
+
+Programs that are not written in .NET use the [native library](Docs/Specs/NativeLibrary.md) of a release.
 
 ## CI / Workflows
 

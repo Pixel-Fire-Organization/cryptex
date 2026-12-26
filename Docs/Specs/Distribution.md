@@ -25,7 +25,7 @@ CI publishes `Cryptex.AotTest` with AOT for `win-x64` and `linux-x64`, and runs 
 |---|---|
 | Core library | Saving, loading, validating and running works |
 | JavaScript front end | Compiles and runs a script |
-| Native library | Built by the publish workflow, but exports no functions |
+| Native library | Built, and used by a C program |
 
 `Cryptex` and the front ends set `IsAotCompatible`, so a normal build reports AOT problems too.
 
@@ -74,30 +74,9 @@ bash .github/scripts/pack.sh "$PWD/packages" false     # true: with debug symbol
 bash .github/scripts/test-packages.sh packages false
 ```
 
-### Other languages: C bindings [Proposed]
+### Other languages: native library [Built]
 
-| Rule | Detail |
-|---|---|
-| Exports | Methods with `UnmanagedCallersOnly` |
-| Types that cross | Integers, pointers with a length, UTF-8 text |
-| Objects | Handles |
-| Errors | Every function returns an error code. No exception crosses. |
-| Hooks | A C function pointer, registered with name and signature |
-| Unloading | Not possible once the library is loaded |
-
-The set of functions:
-
-| Function | Purpose |
-|---|---|
-| create | Make a host instance, with its limits |
-| register | Offer a hook |
-| load | Read and validate a script from bytes |
-| attach | Match hooks |
-| run | Run the script |
-| read error | Get the details of the last failure |
-| destroy | Release everything |
-
-Open questions: names and exact signatures, who frees returned text, and which threads may call. A handle that was already destroyed must give an error code, not a crash.
+A library with C functions, for programs that are not written in .NET. See [Native library](NativeLibrary.md).
 
 ## Publishing today [Built]
 
@@ -106,9 +85,7 @@ The workflow `publish-cryptex-lib.yml` is started by hand with a tag name.
 1. Read the version from the tag, such as `v0.1.0`, or `v1.0.0-beta.1` for a pre-release. A pre-release of version 0 needs no suffix. Other tags are refused, and so are a version that does not fit the VM, and a tag or release that exists already and does not fit this run.
 2. Inspect the code with ReSharper, and build and test the packages.
 3. Create a GitHub release for the tag, unless it exists.
-4. Publish `Cryptex` with AOT for `win-x64` and `linux-x64`, with warnings as errors. macOS is off until there is a self-hosted runner.
-5. Attach the two files to the release.
+4. Publish `Cryptex.Native` with AOT for `win-x64` and `linux-x64`, with warnings as errors. macOS is off until there is a self-hosted runner.
+5. Test the native libraries with a C program, and attach their archives.
 6. If this fails, delete a release that this run created.
 7. Attach the packages, and push them to GitHub Packages. If this fails, the release stays. Run the failed job again: a package may already be in the feed, and has to belong to the same code as the other one.
-
-The native files are named `MyLibrary-<platform>`, which looks like a placeholder that was never changed. They export no functions, so they cannot be used yet ([G16](ImplementationGaps.md)).

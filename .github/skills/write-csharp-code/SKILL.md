@@ -73,7 +73,7 @@ Every C# class in this repository must follow SOLID:
 
 ## AOT Compatibility
 
-The `Cryptex` library is published with **Native AOT** (`dotnet publish -p:PublishAOT=true`). The following constructs are **strictly forbidden** in the `Cryptex` project:
+The `Cryptex` library is part of programs with **Native AOT**. The following constructs are **strictly forbidden** in the `Cryptex` project:
 
 ### Forbidden
 
