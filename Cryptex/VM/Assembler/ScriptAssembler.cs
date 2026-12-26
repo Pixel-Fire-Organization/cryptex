@@ -15,7 +15,7 @@ namespace Cryptex.VM.Assembler;
 public sealed class ScriptAssembler
 {
     private static readonly Dictionary<string, OpCodes> s_mnemonics = Enum.GetValues<OpCodes>()
-        .Where(code => OpCodeInfo.IsKnownOpCode(code))
+        .Where(OpCodeInfo.IsKnownOpCode)
         .ToDictionary(code => code.ToString(), StringComparer.OrdinalIgnoreCase);
 
     private readonly ExecutorLimits m_limits;
@@ -184,7 +184,6 @@ public sealed class ScriptAssembler
 
         List<ScriptInstructionArgument> operands = [];
         if (line.Next.Kind is not TokenKind.End)
-        {
             do
             {
                 if (ReadOperand(line.Next, code, operands.Count) is not { } operand)
@@ -193,7 +192,6 @@ public sealed class ScriptAssembler
                 operands.Add(operand);
                 line.Take();
             } while (line.Next.Kind is TokenKind.Comma && line.Take().Kind is TokenKind.Comma);
-        }
 
         m_chunks[^1].Instructions.Add(new SourceInstruction(code, [.. operands], m_line, mnemonic.Column));
         return true;

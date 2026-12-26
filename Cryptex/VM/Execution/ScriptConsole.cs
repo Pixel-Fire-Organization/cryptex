@@ -8,7 +8,7 @@ public sealed class ScriptConsole
     /// <summary>Input and output of the console of this process.</summary>
     public static ScriptConsole SystemConsole { get; } = new()
     {
-        Output = text => Console.WriteLine(text),
+        Output = Console.WriteLine,
         ReadInput = () => Console.In
     };
 

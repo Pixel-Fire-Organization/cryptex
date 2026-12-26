@@ -18,7 +18,7 @@ internal sealed class NumStrInstruction : IInstruction
             throw new VMRuntimeException(ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
         var number = vm.GetMemory().GetSlot(c.Args[1].Value);
-        if (!number.IsInteger && !number.IsFloat)
+        if (number is { IsInteger: false, IsFloat: false })
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
         vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromString(number.ToString()));
