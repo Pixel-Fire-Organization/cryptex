@@ -15,6 +15,7 @@ namespace Cryptex.VM.Execution.Scripts.Validation;
 /// </summary>
 public static class ScriptValidator
 {
+    /// <param name="script">The script to check.</param>
     /// <param name="limits">The limits of the executor that will run the script.</param>
     public static ScriptValidationResult Validate(Script script, ExecutorLimits? limits = null)
     {
