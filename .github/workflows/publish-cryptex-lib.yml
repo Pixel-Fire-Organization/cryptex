@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release-tag-name:
-        description: 'Tag name for the release (e.g., v1.0.0, or v1.1.0-beta.1 for a pre-release)'
+        description: 'Tag name for the release (e.g., v0.1.0, or v1.0.0-beta.1 for a pre-release)'
         required: true
         type: string
       is-prerelease:
@@ -30,16 +30,28 @@ jobs:
         env:
           TAG: ${{ inputs.release-tag-name }}
           IS_PRERELEASE: ${{ inputs.is-prerelease }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           version="${TAG#v}"
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::'$TAG' is not a version such as v1.0.0 or v1.1.0-beta.1."; exit 1
+            echo "::error::'$TAG' is not a version such as v0.1.0 or v1.0.0-beta.1."; exit 1
           fi
-          # NuGet knows a pre-release only by its version.
-          if [[ "$version" == *-* ]]; then has_suffix=true; else has_suffix=false; fi
-          if [ "$has_suffix" != "$IS_PRERELEASE" ]; then
-            echo "::error::A pre-release needs a version such as v1.1.0-beta.1, and any other release one such as v1.1.0."; exit 1
+          # NuGet knows a pre-release only by its version, and a feed never takes the same version twice.
+          # Without a suffix, a pre-release would use up the version of the real release. Version 0 is all for testing.
+          if [[ "$version" == *-* ]] && [ "$IS_PRERELEASE" != true ]; then
+            echo "::error::'$TAG' is the version of a pre-release, but the release is not marked as one."; exit 1
+          fi
+          if [[ "$version" != *-* && "$version" != 0.* ]] && [ "$IS_PRERELEASE" = true ]; then
+            echo "::error::A pre-release needs a version such as v1.0.0-beta.1."; exit 1
+          fi
+          # A run may be repeated, but must not add files to a release of other code.
+          if tagged="$(gh api "repos/$GH_REPO/commits/refs%2Ftags%2F$TAG" --jq .sha 2> /dev/null)" && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::The tag '$TAG' exists already, for the commit $tagged."; exit 1
+          fi
+          if marked="$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease 2> /dev/null)" && [ "$marked" != "$IS_PRERELEASE" ]; then
+            echo "::error::The release '$TAG' exists already, with another setting for pre-release."; exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

@@ -53,7 +53,7 @@ There are no others. An application loads scripts that the tool has compiled, so
 - `Cryptex.Cli` is one package for all platforms, and runs on the installed .NET 10. Only the [parser of Python](Python.md#the-parser) is native. The package has it for `win-x64` and for `linux-x64` with glibc. On other platforms, a Python script is refused with a message.
 - The licence is MIT. `THIRD-PARTY-NOTICES.txt` in `Cryptex.Cli` names the software of others in it.
 
-**Version.** The package `1.0.x` contains the VM `1.0`: major and minor are the same, and the third number is for fixes. Both packages always have the same version. `Directory.Build.props` holds it for local builds, and a release takes it from its tag.
+**Version.** The first version is `0.1.0`. `1.0.0` follows when all changes for it are merged and tested. The package `0.1.x` contains the VM `0.1`: major and minor are the same, and the third number is for fixes. Both packages always have the same version. `Directory.Build.props` holds it for local builds, and a release takes it from its tag. To raise it, change that file and `Executor.VM_VERSION`.
 
 **Debug symbols.** The packages of a pre-release contain them. Those of any other release do not.
 
@@ -103,7 +103,7 @@ Open questions: names and exact signatures, who frees returned text, and which t
 
 The workflow `publish-cryptex-lib.yml` is started by hand with a tag name.
 
-1. Read the version from the tag, such as `v1.0.0`, or `v1.1.0-beta.1` for a pre-release. Other tags are refused, and so is a version that does not fit the VM.
+1. Read the version from the tag, such as `v0.1.0`, or `v1.0.0-beta.1` for a pre-release. A pre-release of version 0 needs no suffix. Other tags are refused, and so are a version that does not fit the VM, and a tag or release that exists already and does not fit this run.
 2. Inspect the code with ReSharper, and build and test the packages.
 3. Create a GitHub release for the tag, unless it exists.
 4. Publish `Cryptex` with AOT for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, with warnings as errors.

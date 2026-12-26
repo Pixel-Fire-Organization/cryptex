@@ -8,8 +8,8 @@ The bytes of a script file. Design section 8.1. Binary is the only format in whi
 |---:|---:|---|---|
 | 0 | 4 | Magic | The letters `CRXB`: `43 52 58 42` |
 | 4 | 2 | Format version | 1 |
-| 6 | 4 | VM version, major | 1 |
-| 10 | 2 | VM version, minor | 0 |
+| 6 | 4 | VM version, major | 0 |
+| 10 | 2 | VM version, minor | 1 |
 | 12 | 1 | Build type | 0 debug, 1 release |
 | 13 | 1 | Reserved | 0 |
 | 14 | 4 | Signature length *n* | 64, or 0 in an unsigned debug file |

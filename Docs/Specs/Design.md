@@ -690,4 +690,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.31 | 2026-12-26 | C# front end, error codes 2041 and 2042 |
 | 0.32 | 2026-12-26 | Lua front end, error code 2043 |
 | 0.33 | 2026-12-26 | Python front end |
-| 0.34 | 2026-12-26 | NuGet packages `Cryptex` and `Cryptex.Cli` |
+| 0.34 | 2026-12-26 | NuGet packages `Cryptex` and `Cryptex.Cli`. The first version is 0.1; 1.0 follows after testing |

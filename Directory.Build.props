@@ -3,7 +3,7 @@
     <!-- For the packages, but the same in all projects. See Docs/Specs/Distribution.md. -->
     <PropertyGroup>
         <!-- Major and minor must be those of Executor.VM_VERSION. A release takes the version from its tag. -->
-        <Version>1.0.0</Version>
+        <Version>0.1.0</Version>
         <Authors>Pixel Fire Organization</Authors>
         <Copyright>Copyright (c) 2023-2026 Pixel Fire Organization</Copyright>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>

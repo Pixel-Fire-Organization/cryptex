@@ -47,6 +47,7 @@ internal sealed class HealHook() : Hook<long, long>("Player::Heal")
 Scripts are debug scripts unless `compile` gets a private key. An application should only allow signed ones in production,
 see [Builds](https://github.com/Pixel-Fire-Organization/cryptex/blob/master/Docs/Specs/Builds.md).
 
-The version of the package starts with the version of the virtual machine. A script for 1.0 runs with every package 1.x.
+The version of the package starts with the version of the virtual machine. A script
+runs only with the same major version, and with the same or a newer minor version.
 
 [Documentation](https://github.com/Pixel-Fire-Organization/cryptex/blob/master/Docs/README.md)

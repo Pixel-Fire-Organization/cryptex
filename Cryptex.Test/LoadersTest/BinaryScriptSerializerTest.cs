@@ -110,8 +110,8 @@ public sealed class BinaryScriptSerializerTest
     }
 
     // If this has to change, files that people have saved can no longer be read. Raise the format version then.
-    private const string SAVED_FILE =
-        "43525842010001000000000000000000000083A653637269707482AA456E747279506F696E7400A64368756E6B739281AC49" +
+    private const string SAVED_CONTENT =
+        "83A653637269707482AA456E747279506F696E7400A64368756E6B739281AC49" +
         "6E737472756374696F6E739382A4436F64652AA4417267739282A556616C7565CCC8A4547970650282A556616C756500A454" +
         "7970650182A4436F64653FA4417267739282A556616C7565FFA4547970650282A556616C7565CE00011170A4547970650382" +
         "A4436F646501A4417267739081AC496E737472756374696F6E7390A9436F6E7374616E74739482A44B696E6401A556616C75" +
@@ -142,10 +142,12 @@ public sealed class BinaryScriptSerializerTest
             }
         ], [VMValue.FromInteger(-300), VMValue.FromFloat(1.50m), VMValue.FromString("tëxt"), VMValue.Undefined]);
 
-        Assert.Equal(SAVED_FILE, Convert.ToHexString(BinaryScriptSerializer.Serialize(script)));
+        // The header has its own test, and changes with the version of the VM.
+        var file = Convert.ToHexString(FileBytes.Header) + SAVED_CONTENT;
+        Assert.Equal(file, Convert.ToHexString(BinaryScriptSerializer.Serialize(script)));
 
-        var loaded = BinaryScriptSerializer.Deserialize(Convert.FromHexString(SAVED_FILE), out _, FileBytes.AllowDebug);
+        var loaded = BinaryScriptSerializer.Deserialize(Convert.FromHexString(file), out _, FileBytes.AllowDebug);
         Assert.NotNull(loaded);
-        Assert.Equal(SAVED_FILE, Convert.ToHexString(BinaryScriptSerializer.Serialize(loaded)));
+        Assert.Equal(file, Convert.ToHexString(BinaryScriptSerializer.Serialize(loaded)));
     }
 }

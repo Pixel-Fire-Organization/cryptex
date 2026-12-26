@@ -45,9 +45,9 @@ public static class ScriptValidator
 
     internal static ScriptValidationError? CheckVersion(VMVersion version)
     {
-        if (version.Major < 1)
+        if (version.Major < 0 || version is { Major: 0, Minor: 0 })
             return new ScriptValidationError(ScriptValidationErrorCode.InvalidVersion,
-                $"Script has an invalid VM version ({version}). The first version is 1.0.");
+                $"Script has an invalid VM version ({version}). The first version is 0.1.");
 
         return Executor.VM_VERSION.CanRun(version)
             ? null
@@ -155,7 +155,8 @@ public static class ScriptValidator
             return;
         }
 
-        if (!script.VMVersion.CanRun(info.IntroducedInVersion))
+        var introduced = info.IntroducedInVersion;
+        if ((introduced.Major, introduced.Minor).CompareTo((script.VMVersion.Major, script.VMVersion.Minor)) > 0)
         {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.UnsupportedOpCode,
