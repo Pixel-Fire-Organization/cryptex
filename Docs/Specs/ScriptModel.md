@@ -45,9 +45,9 @@ classDiagram
 
 ## ScriptChunk
 
-A list of instructions, and the unit that [`call`](../OpCodes/Function/Call.md) will run. Instructions are numbered from 0. A label is such a number, and it is valid only inside its own chunk.
+A list of instructions, and the unit that [`call`](../OpCodes/Function/Call.md) runs. Instructions are numbered from 0. A label is such a number, and it is valid only inside its own chunk.
 
-Execution starts at instruction 0 and ends after the last one. An empty chunk is valid and does nothing.
+Execution starts at instruction 0. The last instruction has to be [`ret`](../OpCodes/Function/Ret.md), which marks the end of the chunk.
 
 Chunks are found by their **index** in `Chunks`. Names are optional: scripts from release files have none. `FindChunk(name)` returns the index of a name, or -1. Names are case-sensitive, and the validator refuses a script in which two chunks have the same one.
 
@@ -64,7 +64,7 @@ An [opcode](../OpCodes/OpCodes.md) and its operands. `new ScriptInstruction()` g
 | `Empty` | 0 | Ignored. No instruction accepts it. |
 | `Constant` | 1 | An index into the constants block |
 | `MemoryAddress` | 2 | A slot number |
-| `Label` | 3 | The index of an instruction in the same chunk |
+| `Label` | 3 | The index of an instruction in the same chunk. In `call` the index of a chunk. |
 | External | - | A hook [Planned]. Not in the code yet. |
 
 `Value` is a 32-bit integer. The numbers are stored in script files, so they must not change.

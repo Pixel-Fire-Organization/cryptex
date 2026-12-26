@@ -17,20 +17,18 @@ public sealed class RunResultTest
         return new Executor(script);
     }
 
-    private static ScriptChunk Main(params ScriptInstruction[] instructions) => new("main", instructions);
+    private static ScriptChunk Main(params ScriptInstruction[] instructions) => Args.Chunk("main", instructions);
 
     [Fact]
     public void RuntimeError_TellsCodeAndPosition()
     {
         var executor = Validated(
-            new ScriptChunk("other", []),
-            new ScriptChunk("main", [Load(0, 0), Load(1, 1), new ScriptInstruction(OpCodes.Div, [Args.Mem(0), Args.Mem(1)])])
-            {
-                DebugData = new ChunkDebugData
+            Args.Chunk("other", []),
+            Args.Chunk("main", [Load(0, 0), Load(1, 1), new ScriptInstruction(OpCodes.Div, [Args.Mem(0), Args.Mem(1)])],
+                new ChunkDebugData
                 {
                     Positions = [new SourcePosition(0, 1, 1), new SourcePosition(1, 2, 3), new SourcePosition(3, 9, 9)]
-                }
-            });
+                }));
 
         Assert.False(executor.ExecuteScript());
 
@@ -59,8 +57,8 @@ public sealed class RunResultTest
     {
         var executor = Validated(
             Main(Load(0, 0), new ScriptInstruction(OpCodes.Exit, [Args.Const(0)])),
-            new ScriptChunk("fail", [new ScriptInstruction(OpCodes.Crash, [Args.Const(2)])]),
-            new ScriptChunk("ok", [Load(1, 0)]));
+            Args.Chunk("fail", [new ScriptInstruction(OpCodes.Crash, [Args.Const(2)])]),
+            Args.Chunk("ok", [Load(1, 0)]));
 
         for (var i = 0; i < 2; i++)
         {

@@ -40,18 +40,22 @@ A host reads results through the executor: `GetValueInMemory(slot)` and `DumpMem
 
 ## Lifetime
 
+Each [call](Functions.md) has its own slots, numbered from 0. They are empty at the start, except for the arguments, and `ret` empties them again.
+
 Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with empty slots. After the run the host can read them until the next one.
 
 ## The memory unit [Built]
 
-`ExecutorMemory` is the memory unit: one per executor. It owns every slot, and later every array and call frame, and charges each against `ExecutorLimits.MaxMemory`. The default is 64 MiB.
+`ExecutorMemory` is the memory unit: one per executor. It owns every slot, and later every array, and charges each against `ExecutorLimits.MaxMemory`. The default is 64 MiB.
 
 | Item | Charge |
 |---|---|
 | Page | Its full size of 40 KiB, when it is created |
 | Integer | 56 bytes and its size, if it does not fit in 64 bits. Otherwise nothing. |
 | String | 24 bytes, and two bytes per UTF-16 unit |
-| Array, call frame [Planned] | Through the same `Charge` method |
+| Open call | 72 bytes |
+| Argument that waits for its call | 40 bytes and its content |
+| Array [Planned] | Through the same `Charge` method |
 
 - The charge comes **before** the allocation. One that would pass the limit stops the script with `VM2024`, and nothing is changed.
 - Replacing or emptying a slot gives its charge back.
@@ -69,7 +73,7 @@ Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with emp
 
 ## Regions [Planned]
 
-[`reg`](../OpCodes/Memory/Reg.md) limits the current chunk to a range of slots, and [`unreg`](../OpCodes/Memory/UnReg.md) removes the limit. A region keeps a called chunk away from the slots of its caller.
+[`reg`](../OpCodes/Memory/Reg.md) limits the current chunk to a range of slots, and [`unreg`](../OpCodes/Memory/UnReg.md) removes the limit. It was meant to keep a called chunk away from the slots of its caller. Since each call has its own slots, it is no longer needed for that.
 
 - The bounds are the values in the two operands of `reg`.
 - Every read or write outside the region is an error, in every instruction.

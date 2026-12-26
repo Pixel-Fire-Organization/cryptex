@@ -25,6 +25,7 @@ Methods without another result return the composer, so calls can be chained.
 | Member | Effect |
 |---|---|
 | `Emit(code, operands...)`, `Emit(instruction)` | Adds an instruction at the end |
+| `EmitCall(slot, chunkName)` | Adds a `call`. `ScriptComposer.Build` looks the chunk up, so it may be added later. The validator reports a name that does not exist. |
 | `InsertAt(index, instruction)`, `ReplaceAt(index, instruction)`, `RemoveAt(index)` | Edit by position |
 | `MarkSource(line, column)`, `NameLabel(name)`, `NameVariable(slot, name)` | Add debug data for the next instruction or a slot. See [Script model](ScriptModel.md). |
 | `Count` | Number of instructions, which is also the index of the **next** one |
@@ -42,7 +43,7 @@ Methods without another result return the composer, so calls can be chained.
 |---|---|
 | `RemoveConstant(i)` | Every later constant moves down by one. Instructions silently use the wrong constant. |
 | `InsertAt`, `RemoveAt` | Every later instruction moves. Jumps lead to the wrong place, and debug data names the wrong instructions. |
-| `RemoveChunk` | Every later chunk moves down by one. The entry point is found again. |
+| `RemoveChunk` | Every later chunk moves down by one. The entry point and the calls are corrected. Calls to the removed chunk become invalid. |
 
 The validator finds only the cases that end up out of range. Prefer `ReplaceAt`, which moves nothing.
 
@@ -69,21 +70,22 @@ var script = composer.AddChunk("main", c =>
     c.Emit(OpCodes.Inc, Slot(0));
     c.Emit(OpCodes.Cmp, Slot(0), Slot(1));
     c.Emit(OpCodes.Jls, Label(top));
+    c.Emit(OpCodes.Ret);
 }).Build();
 ```
 
 ## Example: editing a script
 
 ```csharp
-var original = new Script("example", [new ScriptChunk("main", [])], [VMValue.FromInteger(7)]);
+var original = new Script("example", [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Ret)])], [VMValue.FromInteger(7)]);
 
 var changed = ScriptComposer.FromExisting(original)
     .WithName("example-2")
-    .ReplaceChunk("main", c => c.Emit(OpCodes.Exit,
-        new ScriptInstructionArgument(0, InstructionArgumentType.Constant)))
+    .ReplaceChunk("main", c => c.InsertAt(0, new ScriptInstruction(OpCodes.Exit,
+        [new ScriptInstructionArgument(0, InstructionArgumentType.Constant)])))
     .Build();
 ```
 
 ## Planned additions
 
-The composer gains what the script model gains: declared [hooks](Hooks.md), calls to chunks, versions with major and minor, and the [build type](Builds.md).
+The composer gains what the script model gains: declared [hooks](Hooks.md).

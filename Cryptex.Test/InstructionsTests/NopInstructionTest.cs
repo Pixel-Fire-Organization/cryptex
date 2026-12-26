@@ -8,7 +8,7 @@ public sealed class NopInstructionTest
     public void TestNop_FloatingTime()
     {
         // Float constant — Nop requires an integer, so it fails.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Nop, [Args.Const(0)])
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromFloat(5.5m)]);
@@ -22,7 +22,7 @@ public sealed class NopInstructionTest
     public void TestNop_MemoryLocation()
     {
         // MemoryAddress type — Nop only accepts Constant, so it fails.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Nop, [Args.Mem(5)])
         ]);
         Script script = new Script("script", [mainChunk]);
@@ -34,7 +34,7 @@ public sealed class NopInstructionTest
     [Fact]
     public void TestNop_CorrectTime()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Nop, [Args.Const(0)])
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(10)]);

@@ -7,7 +7,7 @@ public sealed class DecInstructionTest
     [Fact]
     public void TestDec_CorrectValue()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Dec, [Args.Mem(1)])
         ]);
@@ -24,7 +24,7 @@ public sealed class DecInstructionTest
     [Fact]
     public void TestDec_Floating()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.DecF, [Args.Mem(1)])
         ]);

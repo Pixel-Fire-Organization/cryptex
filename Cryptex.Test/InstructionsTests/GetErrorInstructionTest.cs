@@ -7,7 +7,7 @@ public sealed class GetErrorInstructionTest
     [Fact]
     public void TestGetError_WithActiveError_StoresCode()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Read,     [Args.Mem(1)]),
             new ScriptInstruction(OpCodes.GetError, [Args.Mem(2)])
         ]);
@@ -24,7 +24,7 @@ public sealed class GetErrorInstructionTest
     [Fact]
     public void TestGetError_WithNoError_StoresZero()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load,     [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.GetError, [Args.Mem(2)])
         ]);
@@ -39,7 +39,7 @@ public sealed class GetErrorInstructionTest
     [Fact]
     public void TestGetError_ClearsFlag()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Read,     [Args.Mem(1)]),
             new ScriptInstruction(OpCodes.GetError, [Args.Mem(2)]),
             new ScriptInstruction(OpCodes.Read,     [Args.Mem(3)]),
@@ -61,7 +61,7 @@ public sealed class GetErrorInstructionTest
     [Fact]
     public void TestGetError_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.GetError, [Args.Const(0)])
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);

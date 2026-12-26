@@ -64,7 +64,7 @@ public sealed class ReadInstructionTest
     [Fact]
     public void TestRead_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Read, [Args.Const(0)])
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);
@@ -80,7 +80,7 @@ public sealed class ReadInstructionTest
     [Fact]
     public void TestReadLine_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.ReadLine, [Args.Const(0)])
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);

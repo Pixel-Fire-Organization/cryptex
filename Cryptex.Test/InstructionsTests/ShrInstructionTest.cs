@@ -8,7 +8,7 @@ public sealed class ShrInstructionTest
     [Fact]
     public void TestShr_BigShiftingFactor()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Shr, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -24,7 +24,7 @@ public sealed class ShrInstructionTest
     [Fact]
     public void TestShr_SmallShiftingFactor()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Shr, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -40,7 +40,7 @@ public sealed class ShrInstructionTest
     [Fact]
     public void TestShr_CorrectShiftingFactor()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Shr, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -56,7 +56,7 @@ public sealed class ShrInstructionTest
     [Fact]
     public void TestShr_FloatingShiftingFactor()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Shr, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -72,7 +72,7 @@ public sealed class ShrInstructionTest
     [Fact]
     public void TestShr_FloatingValue()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Shr, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -88,7 +88,7 @@ public sealed class ShrInstructionTest
     [Fact]
     public void TestShr_CorrectValue()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Shr, [Args.Mem(1), Args.Const(1)])
         ]);

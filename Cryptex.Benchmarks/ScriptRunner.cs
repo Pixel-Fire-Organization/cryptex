@@ -1,3 +1,4 @@
+using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts.Validation;
 
 namespace Cryptex.Benchmarks;
@@ -18,12 +19,18 @@ internal static class ScriptRunner
 
     internal static Script Build(string name, VMValue[] constants, params ScriptInstruction[] instructions)
     {
-        var chunk = new ScriptChunk("main", instructions);
-        var script = new Script(name, [chunk], constants);
+        return Validate(new Script(name, [Chunk("main", instructions)], constants));
+    }
+
+    internal static ScriptChunk Chunk(string name, params ScriptInstruction[] instructions)
+        => new(name, [.. instructions, new ScriptInstruction(OpCodes.Ret)]);
+
+    internal static Script Validate(Script script)
+    {
         var result = ScriptValidator.Validate(script);
         return result.IsValid
             ? script
-            : throw new InvalidOperationException($"The benchmark {name} is not valid: {result.Errors[0].Message}");
+            : throw new InvalidOperationException($"The benchmark {script.ScriptName} is not valid: {result.Errors[0].Message}");
     }
 
     internal static ScriptInstructionArgument Mem(int slot)

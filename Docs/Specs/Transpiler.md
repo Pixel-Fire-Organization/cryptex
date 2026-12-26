@@ -82,7 +82,7 @@ top:
 end:
     load $5, $1
     print $5
-    exit 0
+    ret
 ```
 
 - Every literal and every use of a variable gets a **new slot**, and operators write into the slot of their left operand. Variables are copied before use, so `i + i++` reads the old value.
@@ -91,7 +91,7 @@ end:
 - `&&` and `||` skip their right side when the left decides.
 - Jumps are written without a target first and filled in at the end.
 - Equal constants share one entry.
-- The final `exit 0` gives jumps past the last statement a target.
+- The final `ret` also gives jumps past the last statement a target.
 
 ## Next steps [Proposed]
 

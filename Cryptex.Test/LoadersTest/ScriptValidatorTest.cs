@@ -12,7 +12,7 @@ public sealed class ScriptValidatorTest
         new ScriptInstruction(OpCodes.Inc, [Args.Mem(1)]));
 
     private static Script EmptyChunkScript() => new Script("empty",
-        [new ScriptChunk("main", [])], []);
+        [Args.Chunk("main", [])], []);
 
     [Fact]
     public void Validate_ValidScript_IsValid()
@@ -24,7 +24,7 @@ public sealed class ScriptValidatorTest
     }
 
     [Fact]
-    public void Validate_EmptyChunk_IsValid()
+    public void Validate_ChunkWithOnlyRet_IsValid()
     {
         var result = ScriptValidator.Validate(EmptyChunkScript());
 
@@ -35,7 +35,7 @@ public sealed class ScriptValidatorTest
     public void Validate_VersionZero_ReportsInvalidVersion()
     {
         var script = new Script("test", new VMVersion(0, 1), "main",
-            [new ScriptChunk("main", [])], []);
+            [Args.Chunk("main", [])], []);
 
         var result = ScriptValidator.Validate(script);
 
@@ -47,7 +47,7 @@ public sealed class ScriptValidatorTest
     public void Validate_NegativeVersion_ReportsInvalidVersion()
     {
         var script = new Script("test", new VMVersion(-1, 0), "main",
-            [new ScriptChunk("main", [])], []);
+            [Args.Chunk("main", [])], []);
 
         var result = ScriptValidator.Validate(script);
 
@@ -59,7 +59,7 @@ public sealed class ScriptValidatorTest
     public void Validate_MissingEntryPointChunk_ReportsInvalidEntryPoint()
     {
         var script = new Script("test", Executor.VM_VERSION, "nonexistent",
-            [new ScriptChunk("main", [])], []);
+            [Args.Chunk("main", [])], []);
 
         var result = ScriptValidator.Validate(script);
 
@@ -71,7 +71,7 @@ public sealed class ScriptValidatorTest
     public void Validate_UnsupportedOpCode_ReportsUnsupportedOpCode()
     {
         var script = Args.Build("test", [],
-            new ScriptInstruction(OpCodes.Arg));
+            new ScriptInstruction(OpCodes.StrNum));
 
         var result = ScriptValidator.Validate(script);
 
@@ -213,7 +213,7 @@ public sealed class ScriptValidatorTest
     public void Validate_InstructionError_IncludesChunkNameAndInstructionIndex()
     {
         var script = new Script("test", Executor.VM_VERSION, "main",
-            [new ScriptChunk("main", [
+            [Args.Chunk("main", [
                 new ScriptInstruction(OpCodes.Inc, [Args.Mem(1)]), // valid, index 0
                 new ScriptInstruction(OpCodes.Add),                // wrong arg count, index 1
             ])], []);
@@ -230,8 +230,8 @@ public sealed class ScriptValidatorTest
     {
         var script = new Script("test", Executor.VM_VERSION, "main",
             [
-                new ScriptChunk("main", []),
-                new ScriptChunk("helper", []),
+                Args.Chunk("main", []),
+                Args.Chunk("helper", []),
             ], []);
 
         var result = ScriptValidator.Validate(script);
@@ -243,7 +243,7 @@ public sealed class ScriptValidatorTest
     public void Validate_NonMainEntryPoint_IsValid()
     {
         var script = new Script("test", Executor.VM_VERSION, "start",
-            [new ScriptChunk("start", [])], []);
+            [Args.Chunk("start", [])], []);
 
         var result = ScriptValidator.Validate(script);
 
@@ -264,10 +264,10 @@ public sealed class ScriptValidatorTest
     [Fact]
     public void LoadAndValidate_InvalidScript_ReturnsNullAndExposesErrors()
     {
-        // Arg is a defined opcode but unsupported in this VM version, so it serialises
+        // StrNum is a defined opcode but unsupported in this VM version, so it serialises
         // fine but fails validation. This verifies the LoadAndValidate overload exposes
         // the validation result even when it prevents loading.
-        var invalid = Args.Build("test", [], new ScriptInstruction(OpCodes.Arg));
+        var invalid = Args.Build("test", [], new ScriptInstruction(OpCodes.StrNum));
         var data = ScriptLoader.Save(invalid);
 
         var loaded = ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug);

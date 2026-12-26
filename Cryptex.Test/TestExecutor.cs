@@ -12,7 +12,7 @@ internal static class TestExecutor
     {
         var instructions = script.Chunks.Select(chunk => chunk.Instructions).ToArray();
         foreach (var chunk in script.Chunks)
-            chunk.Instructions = [];
+            chunk.Instructions = [Args.Ret];
 
         Assert.True(ScriptValidator.Validate(script).IsValid);
 

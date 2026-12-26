@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 25 (`0x19`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 25 (`0x19`) |
 | Category | [Functions](../OpCodes.md) |
 
 ## Signature
@@ -19,8 +19,10 @@ Pauses the current chunk, runs the chunk `L`, and stores that chunk's result in 
 ### Remarks
 
 - Execution continues after the `call` when the called chunk runs [`ret`](Ret.md).
-- Arguments come from the preceding [`arg`](Arg.md) instructions.
-- Functions are designed in [Functions](../../Specs/Functions.md).
+- The called chunk has its own slots. The arguments from the preceding [`arg`](Arg.md) instructions are in the first ones.
+- `L` is the index of a chunk, not of an instruction as in a jump. In [text assembly](../../Specs/Assembly.md) it is the name of the chunk.
+- `$A` is emptied if the called chunk sets no result.
+- See [Functions](../../Specs/Functions.md) for all rules.
 
 ## Operands
 
@@ -31,21 +33,22 @@ Pauses the current chunk, runs the chunk `L`, and stores that chunk's result in 
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- The chunk exists
-- Call depth is within the limit
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 2 operands | `VM2002` | Built |
+| `$A` is MemoryAddress, `L` is Label | `VM2003` | Built |
+| The chunk exists | `VM2000` | Built (validator and run time) |
+| Call depth is within the limit | `VM2027` | Built. 1,000 by default. |
+| The call fits in the memory limit | `VM2024` | Built |
 
 ## Example
 
 ```asm
 call $0, heal_once
 ```
-
-## Open questions
-
-- How is a chunk encoded? A jump label is an instruction index, but a chunk has a name.
-- What does `$A` hold when the called chunk never runs `res`?
 
 ## Related
 

@@ -13,7 +13,7 @@ public sealed class ScriptLoaderTest
         new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Mem(2)]));
 
     private static Script NopScript() => new Script("nop_script",
-        [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
+        [Args.Chunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
 
     [Fact]
     public void Save_StartsWithTheMagicBytes()

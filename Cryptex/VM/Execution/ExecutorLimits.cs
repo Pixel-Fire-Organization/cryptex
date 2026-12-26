@@ -10,6 +10,8 @@ public sealed record ExecutorLimits
     public const long DEFAULT_MAX_FILE_SIZE = 16 * 1024 * 1024;
     public const long DEFAULT_MAX_MEMORY = 64 * 1024 * 1024;
     public const int DEFAULT_MAX_INTEGER_SIZE = 8 * 1024;
+    public const int DEFAULT_MAX_CALL_DEPTH = 1_000;
+    public const int DEFAULT_MAX_CALL_ARGUMENTS = 255;
 
     public static readonly TimeSpan DefaultMaxWaitTime = TimeSpan.FromMinutes(1);
 
@@ -19,8 +21,8 @@ public sealed record ExecutorLimits
     public static ExecutorLimits Default { get; } = new();
 
     /// <summary>
-    ///     The highest slot number a script may name. All memory pages up to the highest slot in use are
-    ///     allocated, about 48 bytes for each slot.
+    ///     The highest slot number a chunk may name. All memory pages up to the highest slot in use are
+    ///     allocated, about 40 bytes for each slot.
     /// </summary>
     public int HighestSlot
     {
@@ -67,6 +69,28 @@ public sealed record ExecutorLimits
             field = value;
         }
     } = DEFAULT_MAX_INTEGER_SIZE;
+
+    /// <summary>How many calls may be open at the same time. 0 means that a script cannot call at all.</summary>
+    public int MaxCallDepth
+    {
+        get;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            field = value;
+        }
+    } = DEFAULT_MAX_CALL_DEPTH;
+
+    /// <summary>The arguments that one call may have.</summary>
+    public int MaxCallArguments
+    {
+        get;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            field = value;
+        }
+    } = DEFAULT_MAX_CALL_ARGUMENTS;
 
     /// <summary>
     ///     The instructions that one run may execute. By default there is no limit in practice, so a host that runs

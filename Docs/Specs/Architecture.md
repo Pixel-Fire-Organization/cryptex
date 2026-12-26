@@ -68,7 +68,6 @@ Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`) and Acornima
 ```csharp
 var composer = ScriptComposer.Create("hello");
 var text = composer.AddConstant(VMValue.FromString("Hello"));
-var zero = composer.AddConstant(VMValue.FromInteger(0));
 
 var script = composer
     .AddChunk("main", c => c
@@ -76,7 +75,7 @@ var script = composer
             new ScriptInstructionArgument(0, InstructionArgumentType.MemoryAddress),
             new ScriptInstructionArgument(text, InstructionArgumentType.Constant))
         .Emit(OpCodes.Print, new ScriptInstructionArgument(0, InstructionArgumentType.MemoryAddress))
-        .Emit(OpCodes.Exit, new ScriptInstructionArgument(zero, InstructionArgumentType.Constant)))
+        .Emit(OpCodes.Ret))
     .Build();
 
 byte[] file = ScriptLoader.Save(script); // A debug file. See Builds and signing for release files.
@@ -89,7 +88,7 @@ if (loaded is null)
     return;
 }
 
-var executor = new Executor(loaded);
+var executor = new Executor(loaded) { Console = ScriptConsole.SystemConsole };
 bool finished = executor.ExecuteScript();
 Console.WriteLine($"finished: {finished}, exit code: {executor.GetExitCode()}");
 ```

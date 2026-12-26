@@ -7,7 +7,7 @@ public sealed class FreeInstructionTest
     [Fact]
     public void TestFree_OnExistingAddress()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Free, [Args.Mem(1)])
@@ -28,7 +28,7 @@ public sealed class FreeInstructionTest
     [Fact]
     public void TestFree_OnEmptySlot_DoesNothing()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Free, [Args.Mem(3)])

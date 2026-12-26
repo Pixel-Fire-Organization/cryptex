@@ -10,7 +10,7 @@ public sealed class AndInstructionTest
     [Fact]
     public void TestAnd_MemoryAddresses()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.And, [Args.Mem(1), Args.Mem(2)])
@@ -28,7 +28,7 @@ public sealed class AndInstructionTest
     public void TestAnd_MemoryAddressAndDecimalValue()
     {
         // Constant type — And only accepts MemoryAddress for the second operand.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.And, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -43,7 +43,7 @@ public sealed class AndInstructionTest
     [Fact]
     public void TestAnd_FloatingInMemoryAddresses()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.And, [Args.Mem(1), Args.Mem(2)])
@@ -60,7 +60,7 @@ public sealed class AndInstructionTest
     [Fact]
     public void TestAnd_MemoryAddresses_Floating()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.And, [Args.Mem(1), Args.Mem(2)])
@@ -80,7 +80,7 @@ public sealed class AndInstructionTest
     public void TestAnd_MemoryAddressAndDecimalValue_Floating()
     {
         // Constant type — invalid type, fails immediately.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.And, [Args.Mem(1), Args.Const(1)])
         ]);
@@ -97,7 +97,7 @@ public sealed class AndInstructionTest
     public void TestAnd_IncorrectFirstArgument()
     {
         // First arg is Constant — And requires MemoryAddress for both operands.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.And, [Args.Const(0), Args.Const(1)])
         ]);

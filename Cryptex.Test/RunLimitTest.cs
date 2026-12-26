@@ -37,8 +37,8 @@ public sealed class RunLimitTest
     }
 
     [Theory]
-    [InlineData(2, true)]
-    [InlineData(1, false)]
+    [InlineData(3, true)]
+    [InlineData(2, false)]
     [InlineData(0, false)]
     public void Budget_CountsExactly(long budget, bool succeeds)
     {

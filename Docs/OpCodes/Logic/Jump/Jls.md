@@ -50,7 +50,7 @@ Reads and clears `Compare`. See [VM Flags](../../../VM/VM%20Flags.md).
 
 As of `d52e7f4`:
 
-- A label may not point just past the last instruction. End the chunk with `exit 0` to give such a jump a target.
+- A label may not point just past the last instruction. Jump to the final `ret` to leave the chunk.
 
 ## Example
 

@@ -7,7 +7,7 @@ public sealed class CmpInstructionTest
     [Fact]
     public void TestCmp_IntegersEqual_SetsEqualsThenJeqFires()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]), // 0
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(0)]), // 1
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),   // 2
@@ -28,7 +28,7 @@ public sealed class CmpInstructionTest
     [Fact]
     public void TestCmp_IntegersGreater_SetsGreater()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]), // 0: $1 = 6
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]), // 1: $2 = 5
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),   // 2: Greater
@@ -49,7 +49,7 @@ public sealed class CmpInstructionTest
     [Fact]
     public void TestCmp_IntegersLess_SetsLess()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]), // 0: $1 = 4
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]), // 1: $2 = 5
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),   // 2: Less
@@ -70,7 +70,7 @@ public sealed class CmpInstructionTest
     [Fact]
     public void TestCmp_FloatsEqual()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),
@@ -90,7 +90,7 @@ public sealed class CmpInstructionTest
     [Fact]
     public void TestCmp_TypeMismatch_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)])
@@ -105,7 +105,7 @@ public sealed class CmpInstructionTest
     [Fact]
     public void TestCmp_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Const(0)])
         ]);

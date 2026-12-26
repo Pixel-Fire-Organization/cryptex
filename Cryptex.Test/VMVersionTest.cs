@@ -37,7 +37,7 @@ public sealed class VMVersionTest
     public void IncompatibleScript_IsRefusedEverywhere(int major, ushort minor)
     {
         var script = new Script("test", new VMVersion(major, minor), "main",
-            [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(0)])])],
+            [Args.Chunk("main", [new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(0)])])],
             [VMValue.FromInteger(1)]);
 
         AssertIncompatible(ScriptValidator.Validate(script));

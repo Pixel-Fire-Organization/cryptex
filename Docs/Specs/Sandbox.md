@@ -27,14 +27,14 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 | Altered release files are noticed | [Built] |
 | Instruction budget and cancellation | [Built] |
 | Cap on the wait of `nop` | [Built] |
-| Cap on call depth | [Proposed] |
+| Cap on call depth | [Built] |
 | Cap on the highest slot number | [Built] |
 | No exception escapes the executor | [Built] |
 | Console only if the host enables it | [Built] |
 | Patched serialization library | [Proposed] |
 
 > [!WARNING]
-> Do not run untrusted scripts with the current version. Most limits are missing.
+> The instruction budget is off by default. Set one, or cancel the run, before you run untrusted scripts.
 
 ## Limits
 
@@ -48,7 +48,8 @@ The host sets the limits for each executor. Passing one is a fatal error, and a 
 | Highest slot | Large allocations from one instruction | Built: 65,535 by default, at most about 3 MB of pages |
 | Instruction budget | Endless loops | Built, but **off by default**: a host that sets no budget has to cancel the run |
 | Wait of `nop` | Blocking a thread | Built: one minute for each run by default |
-| Call depth | Endless recursion | Calls do not exist yet |
+| Call depth | Endless recursion | Built: 1,000 by default |
+| Arguments of a call | Large allocations | Built: 255 by default |
 | Length of `read` and `readline` | Very long input | Built: `read` takes one character, `readline` what fits into the memory that is left |
 | Time in hooks | Not covered | The hook's author sets a timeout |
 

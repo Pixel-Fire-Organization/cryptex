@@ -1,6 +1,6 @@
 # Functions
 
-How a chunk calls another chunk. Design section 6.7. [Planned]: nothing on this page is built.
+How a chunk calls another chunk. Design section 6.7. [Built], except for hooks.
 
 A function is a [chunk](ScriptModel.md). There is no separate kind of definition.
 
@@ -12,9 +12,25 @@ A function is a [chunk](ScriptModel.md). There is no separate kind of definition
 | [`call $A, L`](../OpCodes/Function/Call.md) | Runs chunk `L`, stores its result in `$A` |
 | [`res $A`](../OpCodes/Function/Res.md) | Sets the result of the current chunk |
 | [`ret`](../OpCodes/Function/Ret.md) | Returns to the caller and clears the chunk's slots |
-| [`exec $A, E`](../OpCodes/Function/Exec.md) | The same for a [hook](Hooks.md) |
+| [`exec $A, E`](../OpCodes/Function/Exec.md) | The same for a [hook](Hooks.md) [Planned] |
 
-The operand of `arg` and the slot operand of `res` are [Proposed].
+## Example
+
+```asm
+.chunk main
+    load $0, 20
+    load $1, 22
+    arg $0
+    arg $1
+    call $2, sum     ; $2 = 42
+    print $2
+    ret
+
+.chunk sum           ; the arguments are in $0 and $1
+    add $0, $1
+    res $0
+    ret
+```
 
 ## Sequence
 
@@ -24,43 +40,39 @@ sequenceDiagram
     participant VM as Executor
     participant B as Called chunk
     A->>VM: arg $0
-    A->>VM: call $2, heal_once
+    A->>VM: call $2, sum
     VM->>VM: Check depth, create frame
-    VM->>B: Start at instruction 0
-    B->>VM: res $11
+    VM->>B: Arguments in the first slots, start at instruction 0
+    B->>VM: res $0
     B->>VM: ret
     VM->>VM: Clear the chunk's slots, remove frame
     VM->>A: Result in $2, continue after call
 ```
 
-## Call frame
-
-The [memory unit](Memory.md) owns call frames and charges them to the limit [Planned]. From the rules of the instructions, a frame has to remember:
-
-| Item | Needed for |
-|---|---|
-| The calling chunk and the instruction after `call` | `ret` |
-| The slot that receives the result | `ret` |
-| The result, if set | `res` |
-| The arguments | `arg` |
-| The slots the chunk used | `ret` clears them |
-| The chunk's region | `reg`, `unreg` |
-
-[Suggested]: the call stack belongs to the VM and does not use the .NET stack. A script that calls itself without end would otherwise crash the whole application, because .NET cannot recover from a stack overflow. The depth limit [Proposed] stops it with a script error.
-
 ## Rules
 
-- Every `ret` matches a `call`.
-- The arguments collected by `arg` belong to the next `call` or `exec` only.
-- [Suggested]: `exit` and `crash` end the whole script from any depth.
-- [Suggested]: all chunks share the same slots, and a [region](Memory.md) keeps a chunk away from the slots of its caller.
+- **Each call has its own slots**, numbered from 0 and empty except for the arguments. A called chunk can neither see nor change the slots of its caller, so a chunk can call itself.
+- **Arguments** are copies. They are in `$0`, `$1` and so on, in the order of their `arg` instructions. They belong to the next `call` only. A chunk that returns drops those that it did not use.
+- **The result** is a copy too. If `res` never ran, the caller gets an empty slot. If it ran twice, the last value counts.
+- **Every chunk ends with `ret`.** It marks where the chunk ends, so it has to be the last instruction, even behind an `exit` or a jump. A chunk may have more of them. The [validator](Validation.md) refuses other scripts.
+- **`ret` in the chunk where the run started** ends the script with exit code 0. `res` is an error there (`VM2029`), because nobody gets the result.
+- **`exit` and `crash`** end the whole script from any depth.
+- **Flags:** a call and a return clear the `Compare` flag. The `Error` flag stays, so a caller sees an error of the chunk that it called.
+- A chunk is named by its **index** in a `Label` operand, in debug and in release files. In jumps the same type names an instruction.
 
-## Open questions
+## Limits
 
-1. **How does a chunk get its arguments?** Copied into its first slots, or read by a new instruction? This decides what calling code looks like, so it comes first.
-2. **Which operand type does `call` use?** It names a chunk by its index in both builds. `Label` holds an instruction index today. It could hold the chunk index in `call`, or a new operand type could be added.
-3. **What are "the slots the chunk used"?** If a called chunk writes to a slot of its caller, does `ret` clear it? Slots inside the chunk's region would be a clear definition.
-4. **What does `ret` do in the entry chunk?** End the script, or fail?
-5. **What if a called chunk ends without `ret`?** Treat it as `ret`, or fail?
-6. **What does the caller get if `res` never ran?** An empty slot is the natural choice.
-7. **Do flags survive a call?** A called chunk with its own `cmp` changes the caller's `Compare` flag.
+| Limit | Default | Error |
+|---|---:|---|
+| `ExecutorLimits.MaxCallDepth`, the calls that are open at the same time | 1,000 | `VM2027` |
+| `ExecutorLimits.MaxCallArguments`, the arguments of one call | 255 | `VM2028` |
+
+Open calls, waiting arguments and results also count against the [memory limit](Memory.md).
+
+## How it works
+
+The VM keeps the open calls in a list of its own, `CallStack`, and runs all chunks in one loop. If it used a .NET method call for each `call`, endless recursion would overflow the stack of .NET, and that ends the whole application.
+
+A frame remembers what the caller needs later: its chunk, the next instruction, the slot for the result, its slots, and the result that it has set itself so far.
+
+The slots of a call start directly behind those that its caller has used, in the same pages. A call therefore needs no new pages, unless it uses more slots than there are.

@@ -14,7 +14,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDiv_CorrectValues()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Div, [Args.Mem(1), Args.Mem(2)])
@@ -31,7 +31,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDivf_CorrectValues()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.DivF, [Args.Mem(1), Args.Mem(2)])
@@ -48,7 +48,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDiv_FloatingAndInteger()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Div, [Args.Mem(1), Args.Mem(2)])
@@ -65,7 +65,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDivf_FloatingInteger()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.DivF, [Args.Mem(1), Args.Mem(2)])
@@ -82,7 +82,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDiv_ArgumentNotMemory()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Div, [Args.Mem(1), Args.Const(0)])
@@ -99,7 +99,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDivf_ArgumentNotMemory()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.DivF, [Args.Mem(1), Args.Const(0)])
@@ -116,7 +116,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDiv_TooFewArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Div, [Args.Mem(1)])
@@ -133,7 +133,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDivf_TooFewArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.DivF, [Args.Mem(1)])
@@ -150,7 +150,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDiv_TooMuchArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Div, [Args.Mem(1), Args.Mem(2), Args.Mem(3)])
@@ -167,7 +167,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDivf_TooMuchArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.DivF, [Args.Mem(1), Args.Mem(2), Args.Mem(3)])
@@ -184,7 +184,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDiv_NoArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Div, [ScriptInstructionArgument.Default])
@@ -201,7 +201,7 @@ public sealed class DivInstructionTest
     [Fact]
     public void TestDivf_NoArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.DivF, [ScriptInstructionArgument.Default])

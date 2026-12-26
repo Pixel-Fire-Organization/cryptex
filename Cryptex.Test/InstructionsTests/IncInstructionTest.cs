@@ -7,7 +7,7 @@ public sealed class IncInstructionTest
     [Fact]
     public void TestInc_CorrectValue()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Inc, [Args.Mem(1)])
         ]);
@@ -24,7 +24,7 @@ public sealed class IncInstructionTest
     [Fact]
     public void TestInc_Floating()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.IncF, [Args.Mem(1)])
         ]);

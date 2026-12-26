@@ -9,14 +9,14 @@ public sealed class VmExecutorTest
         [VMValue.FromInteger(5), VMValue.FromInteger(6), VMValue.FromFloat(6.25m)];
 
     // A chunk that adds two integers — succeeds.
-    private static ScriptChunk IntAddChunk() => new ScriptChunk("main", [
+    private static ScriptChunk IntAddChunk() => Args.Chunk("main", [
         new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
         new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
         new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Mem(2)])
     ]);
 
     // A chunk that tries to add int + float — fails.
-    private static ScriptChunk MixedAddChunk() => new ScriptChunk("main", [
+    private static ScriptChunk MixedAddChunk() => Args.Chunk("main", [
         new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
         new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(2)]),
         new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Mem(2)])
@@ -76,7 +76,7 @@ public sealed class VmExecutorTest
     }
 
     // A chunk that stores its marker in slot 0.
-    private static ScriptChunk MarkerChunk(string name, int constant) => new(name,
+    private static ScriptChunk MarkerChunk(string name, int constant) => Args.Chunk(name,
         [new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(constant)])]);
 
     [Fact]

@@ -56,10 +56,13 @@ public sealed class OpCodeTableTest
         => ScriptValidator.Validate(BuildScript(code, operands)).Errors.Select(e => e.Code);
 
     // Label 1 lets jumps leave the instruction.
-    private static Script BuildScript(OpCodes code, ScriptInstructionArgument[] operands) => Args.Build("table",
-        [ConstantFor(code)],
-        new ScriptInstruction(code, operands),
-        new ScriptInstruction(OpCodes.Exit, [Args.Const(0)]));
+    // The second chunk lets it lead somewhere in a call, too.
+    internal static Script BuildScript(OpCodes code, ScriptInstructionArgument[] operands) => new("table",
+        [
+            Args.Chunk("main", [new ScriptInstruction(code, operands), new ScriptInstruction(OpCodes.Exit, [Args.Const(0)])]),
+            Args.Chunk("other", [])
+        ],
+        [ConstantFor(code)]);
 
     /// <summary>A constant that the opcode can use: 0 keeps `nop` short and is a known code for `crash`.</summary>
     internal static VMValue ConstantFor(OpCodes code)

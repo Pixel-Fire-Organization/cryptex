@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 23 (`0x17`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 23 (`0x17`) |
 | Category | [Functions](../OpCodes.md) |
 
 ## Signature
@@ -14,13 +14,15 @@ arg $A
 
 ## Description
 
-Adds the value in `$A` to the arguments of the next [`call`](Call.md) or [`exec`](Exec.md).
+Adds the value in `$A` to the arguments of the next [`call`](Call.md) or [`exec`](Exec.md) [Planned].
 
 ### Remarks
 
-- Arguments are passed in the order of their `arg` instructions.
-- Functions are designed in [Functions](../../Specs/Functions.md).
-- The operand is [Proposed]. The first idea for this opcode had none, and it is still marked as work in progress.
+- The called chunk finds its arguments in `$0`, `$1` and so on, in the order of the `arg` instructions.
+- The value is copied. Later changes of `$A` do not matter.
+- An empty slot can be passed.
+- Arguments that no call used are dropped when the chunk returns.
+- See [Functions](../../Specs/Functions.md) for all rules.
 
 ## Operands
 
@@ -30,22 +32,23 @@ Adds the value in `$A` to the arguments of the next [`call`](Call.md) or [`exec`
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- The number of pending arguments is within the limit
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 1 operand | `VM2002` | Built |
+| `$A` is MemoryAddress | `VM2003` | Built |
+| The call has not too many arguments | `VM2028` | Built. 255 by default. |
+| The argument fits in the memory limit | `VM2024` | Built |
 
 ## Example
 
 ```asm
 load $0, 25
 arg $0
-exec $1, Player::Heal
+call $1, heal    ; $0 is 25 in the chunk heal
 ```
-
-## Open questions
-
-- Where does the called chunk find its arguments?
-- What happens to arguments that are still pending when the chunk ends without a `call` or `exec`?
 
 ## Related
 

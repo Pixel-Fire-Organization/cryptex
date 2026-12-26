@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.20 (draft for review) |
+| Version | 0.21 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -145,7 +145,7 @@ flowchart LR
 
 ### 5.3 The memory unit [Built]
 
-One memory unit per executor owns every slot, string, array and call frame, and charges each against a byte limit set by the app. The charge follows the real size of integers and strings. The default is 64 MiB. Arrays and call frames will be charged when they exist. The size of one integer is limited too, to 8 KiB by default, and the highest slot is 65,535 unless the host sets another limit. See [Memory](Memory.md).
+One memory unit per executor owns every slot, string, array and call frame, and charges each against a byte limit set by the app. The charge follows the real size of integers and strings. The default is 64 MiB. Open calls count too. Arrays will be charged when they exist. The size of one integer is limited too, to 8 KiB by default, and the highest slot is 65,535 unless the host sets another limit. See [Memory](Memory.md).
 
 ### 5.4 Large integers
 
@@ -244,17 +244,17 @@ Each conditional jump clears the flag, so it needs its own `cmp`. The jump must 
 | `random $A` | Stores a random integer | Slot in range |
 | `randomf $A` | Stores a random float from 0.0 to 1.0 | Slot in range |
 
-### 6.7 Functions [Planned]
+### 6.7 Functions [Built]
 
 | Instruction | Effect | Checks |
 |---|---|---|
 | `arg $A` | Adds `[$A]` to the arguments of the next `call` or `exec` | Argument count limit |
 | `call $A, L` | Runs chunk `L`, stores its result in `$A` | Chunk exists, call depth |
 | `res $A` | Sets the current chunk's result | Inside a call |
-| `ret` | Returns and clears the chunk's slots | Matches a `call` |
+| `ret` | Returns and clears the chunk's slots. Ends the script in the first chunk. | Every chunk ends with one |
 | `exec $A, E` | Calls hook `E`, stores its result in `$A` | Declared hook, argument and result types |
 
-The operand of `arg` is [Proposed]; the code marks it as work in progress. `res $A` is also [Proposed], so that a computed result can be returned. The reference page gives `res` a constant.
+`exec` is [Planned]. Each call has its own slots, with the arguments in the first ones. See [Functions](Functions.md).
 
 ### 6.8 Arrays [Planned]
 
@@ -317,13 +317,13 @@ loop:
     inc $0
     cmp $0, $1
     jls loop
-    exit 0
+    ret
 
 .chunk heal_once
-    load $10, 25
-    arg $10
-    exec $11, Player::Heal
-    res $11
+    load $0, 25
+    arg $0
+    exec $1, Player::Heal
+    res $1
     ret
 ```
 
@@ -506,7 +506,7 @@ flowchart TD
 | Release files cannot be altered unnoticed | [Built]: signatures |
 | Instruction budget and cancellation | [Built] |
 | Cap on `nop` sleep | [Built] |
-| Cap on call depth | [Proposed] |
+| Cap on call depth | [Built] |
 | No exception escapes the executor | [Built] |
 | Console input and output only if the app enables it | [Built] |
 | Patched serialization library | [Built]: MessagePack 3.1.9 has no known vulnerabilities. Only its reader and writer are used. |
@@ -674,3 +674,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.18 | 2026-12-25 | Instruction budget (off by default), cancellation, and one minute for all waits of a run |
 | 0.19 | 2026-12-25 | Console per executor, off by default. `read` stores the code of one character. No static output |
 | 0.20 | 2026-12-25 | Integers are held as `long` while they fit |
+| 0.21 | 2026-12-25 | Functions: own slots for each call, `ret` at the end of every chunk, limits on depth and arguments |

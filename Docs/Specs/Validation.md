@@ -37,8 +37,10 @@ Validation answers one question: is this script well formed? It cannot know what
 | 14 | Chunk names, if there are any, are unique | `DuplicateChunkName` | [Built] |
 | 15 | The script does not contain `term` | `TermNotAllowed` | [Built] |
 | 16 | Integer constants are within `ExecutorLimits.MaxIntegerSize` | `InvalidConstantValue` | [Built] |
+| 17 | The last instruction of each chunk is `ret` | `MissingReturn` | [Built] |
+| 18 | A `call` names a chunk that exists | `InvalidCallTarget` | [Built] |
 
-Checks 9 and 11 can be complete: everything they need is in the script. Check 10 needs the highest slot that the host allows, so `Validate` takes the same `ExecutorLimits` as the executor.
+Checks 9, 11, 17 and 18 can be complete: everything they need is in the script. Check 10 needs the highest slot that the host allows, so `Validate` takes the same `ExecutorLimits` as the executor.
 
 ### Notes for check 12
 

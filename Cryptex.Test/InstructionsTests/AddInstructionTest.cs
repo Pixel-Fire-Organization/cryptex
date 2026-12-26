@@ -14,7 +14,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAdd_CorrectValues()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Mem(2)])
@@ -31,7 +31,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAddf_CorrectValues()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.AddF, [Args.Mem(1), Args.Mem(2)])
@@ -48,7 +48,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAdd_FloatingAndInteger()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Mem(2)])
@@ -65,7 +65,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAddf_FloatingInteger()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.AddF, [Args.Mem(1), Args.Mem(2)])
@@ -83,7 +83,7 @@ public sealed class AddInstructionTest
     public void TestAdd_ArgumentNotMemory()
     {
         // Second arg is Constant type — Add requires MemoryAddress.
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Const(0)])
@@ -100,7 +100,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAddf_ArgumentNotMemory()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.AddF, [Args.Mem(1), Args.Const(0)])
@@ -117,7 +117,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAdd_TooFewArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Add, [Args.Mem(1)])
@@ -134,7 +134,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAddf_TooFewArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.AddF, [Args.Mem(1)])
@@ -151,7 +151,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAdd_TooMuchArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Mem(2), Args.Mem(3)])
@@ -168,7 +168,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAddf_TooMuchArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.AddF, [Args.Mem(1), Args.Mem(2), Args.Mem(3)])
@@ -185,7 +185,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAdd_NoArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Add, [ScriptInstructionArgument.Default])
@@ -202,7 +202,7 @@ public sealed class AddInstructionTest
     [Fact]
     public void TestAddf_NoArguments()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(2)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(3)]),
             new ScriptInstruction(OpCodes.AddF, [ScriptInstructionArgument.Default])

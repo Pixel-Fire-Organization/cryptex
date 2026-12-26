@@ -7,7 +7,7 @@ public sealed class NotInstructionTest
     [Fact]
     public void TestNot_ValidAddress()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Not, [Args.Mem(1)])
         ]);
@@ -24,7 +24,7 @@ public sealed class NotInstructionTest
     [Fact]
     public void TestNot_Floating()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Not, [Args.Mem(1)])
         ]);

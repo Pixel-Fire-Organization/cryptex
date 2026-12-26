@@ -5,7 +5,7 @@ namespace Cryptex.Test.InstructionsTests;
 public sealed class JeqInstructionTest
 {
     private static ScriptChunk BuildChunk(int v1, int v2, OpCodes jumpOp, int labelIdx) =>
-        new("main", [
+        Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]), // 0
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]), // 1
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),   // 2
@@ -150,7 +150,7 @@ public sealed class JeqInstructionTest
     [Fact]
     public void TestJeq_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Jeq, [Args.Const(0)])
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);

@@ -7,7 +7,7 @@ public sealed class LoadInstructionTest
     [Fact]
     public void TestLoad_ValueToMemoryLocation()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)])
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(5)]);
@@ -23,7 +23,7 @@ public sealed class LoadInstructionTest
     [Fact]
     public void TestLoad_IntegerConstantToMemoryLocation()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)])
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(16)]);
@@ -39,7 +39,7 @@ public sealed class LoadInstructionTest
     [Fact]
     public void TestLoad_SetMemoryLocation1ToMemoryLocation2Value()
     {
-        ScriptChunk mainChunk = new ScriptChunk("main", [
+        ScriptChunk mainChunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Mem(2)])

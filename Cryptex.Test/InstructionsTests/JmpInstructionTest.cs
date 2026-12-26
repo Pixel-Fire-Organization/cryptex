@@ -7,7 +7,7 @@ public sealed class JmpInstructionTest
     [Fact]
     public void TestJmp_SkipsInstruction()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]), // 0
             new ScriptInstruction(OpCodes.Jmp,  [Args.Label(3)]),              // 1 → jump to 3
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(0)]), // 2 SKIPPED
@@ -26,7 +26,7 @@ public sealed class JmpInstructionTest
     [Fact]
     public void TestJmp_DoesNotClearCompareFlag()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]), // 0
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(0)]), // 1
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),   // 2 → Equals
@@ -48,7 +48,7 @@ public sealed class JmpInstructionTest
     [Fact]
     public void TestJmp_InvalidLabel_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Jmp, [Args.Label(999)])
         ]);
         Script script = new Script("script", [chunk]);
@@ -60,7 +60,7 @@ public sealed class JmpInstructionTest
     [Fact]
     public void TestJmp_WrongArgType_Errors()
     {
-        ScriptChunk chunk = new ScriptChunk("main", [
+        ScriptChunk chunk = Args.Chunk("main", [
             new ScriptInstruction(OpCodes.Jmp, [Args.Const(0)])
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);

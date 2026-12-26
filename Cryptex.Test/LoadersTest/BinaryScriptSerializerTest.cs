@@ -17,12 +17,11 @@ public sealed class BinaryScriptSerializerTest
         new ScriptInstruction(OpCodes.Load,  [Args.Mem(2), Args.Const(1)]),
         new ScriptInstruction(OpCodes.AddF,  [Args.Mem(1), Args.Mem(2)]));
 
-    // A chunk with no instructions: the execution loop completes immediately and succeeds.
     private static Script EmptyScript() => new Script("empty_script",
-        [new ScriptChunk("main", [])], []);
+        [Args.Chunk("main", [])], []);
 
     private static Script NopScript() => new Script("nop_script",
-        [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
+        [Args.Chunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
 
     [Fact]
     public void Serialize_ProducesMagicHeader()
@@ -39,7 +38,7 @@ public sealed class BinaryScriptSerializerTest
     public void RoundTrip_PreservesMetadata()
     {
         var original = new Script("my_script", Executor.VM_VERSION, "entry",
-            [new ScriptChunk("other", []), new ScriptChunk("entry", [new ScriptInstruction(OpCodes.Nop)])], []);
+            [Args.Chunk("other", []), Args.Chunk("entry", [new ScriptInstruction(OpCodes.Nop)])], []);
 
         var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(original), out _, FileBytes.AllowDebug);
 
@@ -53,8 +52,8 @@ public sealed class BinaryScriptSerializerTest
     public void RoundTrip_PreservesMultipleChunks()
     {
         var original = new Script("multi", [
-            new ScriptChunk("main",   [new ScriptInstruction(OpCodes.Nop)]),
-            new ScriptChunk("helper", [new ScriptInstruction(OpCodes.Nop), new ScriptInstruction(OpCodes.Nop)])
+            Args.Chunk("main",   [new ScriptInstruction(OpCodes.Nop)]),
+            Args.Chunk("helper", [new ScriptInstruction(OpCodes.Nop), new ScriptInstruction(OpCodes.Nop)])
         ], []);
 
         var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(original), out _, FileBytes.AllowDebug);
@@ -63,8 +62,8 @@ public sealed class BinaryScriptSerializerTest
         Assert.Equal(2,        loaded.Chunks.Length);
         Assert.Equal("main",   loaded.Chunks[0].ChunkName);
         Assert.Equal("helper", loaded.Chunks[1].ChunkName);
-        Assert.Single(         loaded.Chunks[0].Instructions);
-        Assert.Equal(2,        loaded.Chunks[1].Instructions.Length);
+        Assert.Equal(2,        loaded.Chunks[0].Instructions.Length);
+        Assert.Equal(3,        loaded.Chunks[1].Instructions.Length);
     }
 
     [Fact]
