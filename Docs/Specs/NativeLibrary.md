@@ -8,7 +8,7 @@ Each release has one archive per platform, `cryptex-win-x64.tar.gz` and `cryptex
 |---|---|
 | `cryptex.h` | All functions, with their rules. Works in C and C++. |
 | `cryptex_native.dll`, `cryptex_native.lib` | The library for Windows, and what a linker needs for it |
-| `libcryptex_native.so` | The library for Linux with glibc |
+| `libcryptex_native.so` | The library for Linux with glibc 2.35 or later |
 | `LICENSE`, `*-NOTICES.txt` | Licences. Pass them on with the library. |
 
 The library needs no .NET runtime. Do not rename the DLL, because the `.lib` contains its name.
@@ -65,7 +65,7 @@ The [command line tool](CommandLine.md) makes `game.crx`. Build the program with
 
 ```bash
 clang game.c cryptex_native.lib -o game.exe                 # Windows
-cc game.c -L. -lcryptex_native -Wl,-rpath,. -o game         # Linux
+cc game.c -L. -lcryptex_native '-Wl,-rpath,$ORIGIN' -o game         # Linux
 ```
 
 ## Rules

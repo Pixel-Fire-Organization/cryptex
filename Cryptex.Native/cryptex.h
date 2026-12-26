@@ -96,7 +96,7 @@ CRYPTEX_IMPORT cryptex_status CRYPTEX_CALL cryptex_create(cryptex_host *host);
 /* Releases everything. Returns CRYPTEX_BUSY and does nothing while the host works. */
 CRYPTEX_IMPORT cryptex_status CRYPTEX_CALL cryptex_destroy(cryptex_host host);
 
-/* The settings below apply to scripts that are loaded after them. */
+/* Limits, keys and the permission for debug scripts apply to scripts that are loaded after them. */
 
 CRYPTEX_IMPORT cryptex_status CRYPTEX_CALL cryptex_set_limit(cryptex_host host, int32_t limit, int64_t value);
 
@@ -109,7 +109,10 @@ CRYPTEX_IMPORT cryptex_status CRYPTEX_CALL cryptex_add_public_key(cryptex_host h
 /* Not 0 also accepts debug scripts, which need no signature. Only for development. */
 CRYPTEX_IMPORT cryptex_status CRYPTEX_CALL cryptex_allow_debug_scripts(cryptex_host host, int32_t allow);
 
-/* Without one of these two, print does nothing and reading finds no input. NULL takes the output away again. */
+/*
+ * Without one of these two, print does nothing and reading finds no input. They apply from the next run.
+ * NULL takes the output away again.
+ */
 CRYPTEX_IMPORT cryptex_status CRYPTEX_CALL cryptex_set_output(cryptex_host host, cryptex_output output, void *user_data);
 
 /* Prints to and reads from the console of the process. */
@@ -136,7 +139,8 @@ CRYPTEX_IMPORT cryptex_status CRYPTEX_CALL cryptex_run(cryptex_host host);
 
 /*
  * Stops the run between two instructions. It then fails with the error 2026. For any thread, and for hooks.
- * It cannot interrupt a hook, or a script that waits for input.
+ * It cannot interrupt a hook, or a script that waits for input. CRYPTEX_NOT_RUNNING means that nothing was stopped: if
+ * another thread is about to call cryptex_run, try again.
  */
 CRYPTEX_IMPORT cryptex_status CRYPTEX_CALL cryptex_cancel(cryptex_host host);
 

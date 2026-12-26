@@ -93,11 +93,11 @@ static int32_t CRYPTEX_CALL stop(void *user_data, cryptex_call call)
 {
     cryptex_host host = *(cryptex_host *)user_data;
     int64_t number;
-    (void)call;
     IS(CRYPTEX_BUSY, cryptex_run(host));
     IS(CRYPTEX_BUSY, cryptex_destroy(host));
     IS(CRYPTEX_BUSY, cryptex_get_exit_code(host, &number));
     IS(CRYPTEX_OK, cryptex_cancel(host));
+    IS(CRYPTEX_OK, cryptex_set_result_integer(call, 1));
     return 0;
 }
 
@@ -175,7 +175,7 @@ static void test_failing_hooks(const char *script)
     IS(CRYPTEX_NOT_RUNNING, cryptex_cancel(host));
     IS(CRYPTEX_RUN_FAILED, cryptex_run(host));
     error_of(host, &code);
-    CHECK(code == 2034 || code == 2026); /* It gave no result either. */
+    CHECK(code == 2026);
     IS(CRYPTEX_NOT_RUNNING, cryptex_cancel(host));
     IS(CRYPTEX_OK, cryptex_destroy(host));
 }

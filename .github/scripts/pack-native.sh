@@ -20,6 +20,13 @@ case "$platform" in
     ;;
   *)
     cp "$published/cryptex_native.so" "$folder/libcryptex_native.so"
+    # Docs/Specs/NativeLibrary.md names the oldest glibc that works. A newer build computer could raise it unnoticed.
+    needed="$(objdump -T "$folder/libcryptex_native.so" | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1)"
+    echo "The library needs $needed."
+    if [ "$(printf '%s\n' "$needed" GLIBC_2.35 | sort -V | tail -1)" != GLIBC_2.35 ]; then
+      echo "This is newer than GLIBC_2.35." >&2
+      exit 1
+    fi
     ;;
 esac
 cp Cryptex.Native/cryptex.h Cryptex.Native/THIRD-PARTY-NOTICES.txt LICENSE "$folder"

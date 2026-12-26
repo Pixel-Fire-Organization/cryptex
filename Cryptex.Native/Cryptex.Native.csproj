@@ -21,7 +21,7 @@
     </ItemGroup>
 
     <!-- What programs look for when they start. The file gets the prefix "lib" when it is packed. -->
-    <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
         <LinkerArg Include="-Wl,-soname,libcryptex_native.so" />
     </ItemGroup>
 

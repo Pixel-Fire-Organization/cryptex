@@ -134,7 +134,8 @@ jobs:
         include:
           - os: windows-latest
             rid: win-x64
-          - os: ubuntu-latest
+          # Not the latest, so that the libraries also work with an older glibc.
+          - os: ubuntu-22.04
             rid: linux-x64
           # macOS (osx-arm64 and osx-x64) is left out until there is a self-hosted runner.
     steps:
