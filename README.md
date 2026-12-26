@@ -22,6 +22,8 @@ executed by a lightweight stack-less VM.
 | `Cryptex.Cli`        | The command line tool `cryptex`                           |
 | `Cryptex.Cli.Tests`  | End-to-end tests of the tool                              |
 | `CryptexTester`      | Console app for manual testing                            |
+| `Cryptex.Compiler`   | Code generation that all source languages share           |
+| `Cryptex.Compiler.Tests` | Its tests, with a second small language               |
 | `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
 | `Cryptex.TranspilerTesting` | Shared tests and scenarios for every source language  |
 | `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |

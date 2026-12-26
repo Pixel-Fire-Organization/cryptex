@@ -1,0 +1,29 @@
+using System.Numerics;
+
+namespace Cryptex.Compiler.Tree;
+
+/// <summary>Evaluates an expression for its effects.</summary>
+public sealed record Evaluate(CodeLocation Location, Expression Expression) : Statement(Location);
+
+/// <summary>Several statements in place of one. It is no scope, because front ends resolve all names.</summary>
+public sealed record Block(CodeLocation Location, IReadOnlyList<Statement> Statements) : Statement(Location);
+
+public sealed record If(CodeLocation Location, Expression Condition, Statement Then, Statement? Otherwise) : Statement(Location);
+
+/// <param name="Condition">Without one the loop only ends with <see cref="Break" />.</param>
+/// <param name="Update">Runs after each round, also after <see cref="Continue" />.</param>
+/// <param name="ChecksFirst">Whether the condition is tested before the first round, or only after it.</param>
+public sealed record Loop(CodeLocation Location, Expression? Condition, Statement Body, Statement? Update = null, bool ChecksFirst = true)
+    : Statement(Location);
+
+/// <summary>Leaves the innermost loop.</summary>
+public sealed record Break(CodeLocation Location) : Statement(Location);
+
+/// <summary>Goes to the next round of the innermost loop.</summary>
+public sealed record Continue(CodeLocation Location) : Statement(Location);
+
+/// <summary>Prints an integer, float or string.</summary>
+public sealed record Print(CodeLocation Location, Expression Value) : Statement(Location);
+
+/// <summary>Ends the script.</summary>
+public sealed record Exit(CodeLocation Location, BigInteger Code) : Statement(Location);

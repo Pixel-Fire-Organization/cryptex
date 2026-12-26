@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Cryptex.Compiler;
 using Cryptex.VM.Assembler;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.Scripts;

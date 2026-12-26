@@ -7,6 +7,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 - **Cryptex** — Core class library implementing the VM execution engine, instruction set, memory model, and data types. Targets `net10.0` with AOT (
   Ahead-of-Time) compilation support.
 - **Cryptex.Test** — xUnit unit test project covering all instructions and VM components.
+- **Cryptex.Compiler** and **Cryptex.Compiler.Tests** — the shared form of a program (`Tree/`), `KindResolver` and `CodeGenerator` for all source languages.
 - **JavaScriptTranspiler** and **JavaScriptTranspiler.Tests** — compiles a subset of JavaScript into scripts, and its tests.
 - **Cryptex.Cli** and **Cryptex.Cli.Tests** — the command line tool `cryptex`, and tests that start it as a process. `CRYPTEX_PROGRAM` names another program to test, such as the native one.
 - **Cryptex.TranspilerTesting** — shared tests that every source language passes, see `Docs/Specs/Testing.md`.

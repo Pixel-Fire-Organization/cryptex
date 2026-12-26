@@ -75,10 +75,10 @@ let a = true;
 === (2,3): '??' is not supported.
 let a = true;
   1 ?? 2;
-=== (2,3): '**' is not supported between Integer and Integer.
+=== (2,3): '**' is not supported.
 let a = true;
   1 ** 2;
-=== (2,3): 'typeof' is not supported for Integer.
+=== (2,3): 'typeof' is not supported.
 let a = true;
   typeof 1;
 === (2,9): Unexpected token ';'

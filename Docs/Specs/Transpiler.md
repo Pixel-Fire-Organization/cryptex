@@ -11,7 +11,7 @@ Script script = ScriptCompiler.Compile("let x = 2; console.log(x * 21);", "answe
 new Executor(script).ExecuteScript();
 ```
 
-Or for a file: `dotnet run --project JavaScriptTranspiler -- script.js`. The process ends with the script's exit code, 1 after a runtime error and 2 for wrong arguments.
+Or for a file, with the [command line](CommandLine.md): `cryptex run script.js`.
 
 `Compile` returns a validated script or throws:
 
@@ -25,14 +25,44 @@ Or for a file: `dotnet run --project JavaScriptTranspiler -- script.js`. The pro
 
 ```mermaid
 flowchart LR
-    S["Source text"] --> A["Acornima"]
-    A --> T["Syntax tree"]
-    T --> G["CodeGenerator"]
-    G --> C["Composer"]
-    C --> V["Validator"]
+    S["Source text"] --> P["Parser"]
+    P --> F["Front end"]
+    F --> T["Shared form"]
+    T --> K["Kinds"]
+    K --> G["Code generator"]
+    G --> V["Validator"]
 ```
 
-[Acornima](https://github.com/adams85/acornima), a parser written in C#, reads ECMAScript 2022, with `return` allowed at the top level. `CodeGenerator` walks the tree once and writes one chunk, `main`.
+| Step | Where | Does |
+|---|---|---|
+| Parser | Each language | For JavaScript that is [Acornima](https://github.com/adams85/acornima), written in C#. It reads ECMAScript 2022, with `return` allowed at the top level. |
+| Front end | Each language | Resolves names and scopes, reads literals, refuses what the subset leaves out. `TreeBuilder` for JavaScript. |
+| Kinds | `Cryptex.Compiler` | Works out whether each value is an integer, float, string or boolean |
+| Code generator | `Cryptex.Compiler` | Slots, jumps, constants and debug data, through the [composer](Composer.md) |
+
+The project `Cryptex.Compiler` contains the last steps once for all languages. The runtime does not refer to it.
+
+## The shared form [Built]
+
+A `Program` has functions, a function has statements, and statements have expressions. The classes are in `Cryptex.Compiler.Tree`, and `ProgramCompiler.Compile` turns a program into a validated script.
+
+- **There are no names to look up.** A variable is an object, and the front end decides which one a name means. So block scope and function scope need nothing in the shared part.
+- **Every node has a line and column**, for errors and debug data.
+- **Operators say exactly what they do.** For example, `Divide` gives the exact result and does not take integers. A language with another division gets its own operator, so the shared part never asks which language it works for.
+
+A program with several functions can be written already. Calls, parameters, arrays, string operations and hooks follow with issue 54.
+
+### Kinds
+
+The VM has separate instructions for integers and floats, so every kind must be known when compiling. In every language:
+
+- A variable keeps the kind of the first value that it gets in the source. That can be further down than its first use, for example in a loop.
+- An integer constant becomes a float where one is needed.
+- Code whose kinds cannot be worked out, or do not fit, is refused with line and column.
+
+### Slots
+
+Every variable keeps its own slot, so debug names are unambiguous. The slots of intermediate results are used again after each statement. A variable never gets such a slot, so it is empty until its first value, and using it before that stops the script.
 
 ## Supported language
 
@@ -66,44 +96,44 @@ The VM has separate instructions for integers and floats, so the compiler must k
 
 ## Generated code
 
-For `let i = 0; while (i < 3) { i++; } console.log(i);`:
+For `let i = 0; while (i < 3) { i++; } console.log(i);`, as `cryptex inspect` prints it:
 
 ```asm
-    load $0, 0           ; the literal
-    load $1, $0          ; i
-top:
-    load $2, $1          ; copy of i
-    load $3, 3
-    cmp $2, $3
-    jge end              ; the opposite of <
-    load $4, $1          ; value of i++, not used
+.chunk main
+    ; $1 is i
+    load $0, 0
+    load $1, $0
+label2:
+    load $0, $1
+    load $2, 3
+    cmp $0, $2
+    jge label9          ; the opposite of <
+    load $0, $1         ; value of i++, not used
     inc $1
-    jmp top
-end:
-    load $5, $1
-    print $5
+    jmp label2
+label9:
+    load $0, $1
+    print $0
     ret
 ```
 
-- Every literal and every use of a variable gets a **new slot**, and operators write into the slot of their left operand. Variables are copied before use, so `i + i++` reads the old value.
-- Slots are never reused inside the compiler. A long script uses many slots, but a loop does not use more with each round. A script that needs more slots than the limit is refused; `Compile` takes other limits as an argument.
+- Operators write into the slot of their left operand. Variables are copied before use, so `i + i++` reads the old value.
+- A script that needs more slots than the limit is refused at the statement where that happens. `Compile` takes other limits as an argument.
 - A condition jumps over the body with the opposite jump, right after its `cmp`.
 - `&&` and `||` skip their right side when the left decides.
-- Jumps are written without a target first and filled in at the end.
 - Equal constants share one entry.
 - The final `ret` also gives jumps past the last statement a target.
 
 ## Next steps [Proposed]
 
 - **Functions, arrays, strings and hooks**, as the VM gains them. A call on a declared application object, `Player.heal(25)`, becomes a [hook](Hooks.md) call.
-- **A shared intermediate form** before the second language, so that code generation is written once. The code generator already separates its work into kinds, labels and slots; those parts can move there.
 - **Separate packages** for front ends, so that the runtime stays small.
 
 ## Requirements for a front end
 
 Points 1 and 5 come from the design. The others are [Suggested] and describe what the JavaScript front end aims for.
 
-1. Produce scripts through the composer, and validate them.
+1. Produce the shared form, and scripts only with `ProgramCompiler`, which uses the composer and the validator.
 2. Reject what it cannot translate faithfully. A clear error is better than a script that behaves differently from its source.
 3. Report errors with line and column.
 4. Document each difference from the source language.

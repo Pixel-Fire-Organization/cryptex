@@ -8,6 +8,7 @@ Tests, benchmarks and automation. Design section 14.4. [Built]
 |---|---|
 | `Cryptex.Test` | Every instruction, memory, executor, loader, binary format, validator, assembler, stress |
 | `Cryptex.Cli.Tests` | The [command line](CommandLine.md) tool, started as a process |
+| `Cryptex.Compiler.Tests` | Kinds and code generation, with a small language that only exists there |
 | `JavaScriptTranspiler.Tests` | The JavaScript front end |
 | `Cryptex.TranspilerTesting` | No tests of its own, but the shared tests for every source language |
 

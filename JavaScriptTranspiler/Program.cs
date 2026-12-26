@@ -1,3 +1,4 @@
+using Cryptex.Compiler;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.Scripts;
 using JavaScriptTranspiler.Compilation;
