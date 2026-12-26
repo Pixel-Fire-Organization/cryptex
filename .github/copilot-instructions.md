@@ -8,6 +8,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
   Ahead-of-Time) compilation support.
 - **Cryptex.Test** — xUnit unit test project covering all instructions and VM components.
 - **JavaScriptTranspiler** and **JavaScriptTranspiler.Tests** — compiles a subset of JavaScript into scripts, and its tests.
+- **Cryptex.Cli** and **Cryptex.Cli.Tests** — the command line tool `cryptex`, and tests that start it as a process. `CRYPTEX_PROGRAM` names another program to test, such as the native one.
 - **Cryptex.AotTest** — small program that CI builds with Native AOT and runs.
 - **Cryptex.Benchmarks** — BenchmarkDotNet benchmarks for every instruction.
 - **CryptexTester** — Console application for manually exercising the library.
@@ -147,7 +148,7 @@ Instructions execute on every VM tick and lie in the hot path. Follow these rule
 |---------------------------------------------|---------------------|------------------------------------------------------|
 | `.github/workflows/dotnet-build.yml`        | Push                | Restore, build (`Release`), and test                 |
 | `.github/workflows/inspect-code.yml`        | Push                | Run ReSharper InspectCode; upload SARIF              |
-| `.github/workflows/aot.yml`                 | Push                | Publish `Cryptex.AotTest` with Native AOT and run it |
+| `.github/workflows/aot.yml`                 | Push                | Publish `Cryptex.AotTest` and `Cryptex.Cli` with Native AOT, run the first and test the second |
 | `.github/workflows/stress-and-benchmark.yml` | Push               | Stress tests and benchmarks                          |
 | `.github/workflows/publish-cryptex-lib.yml` | `workflow_dispatch` | AOT-publish for all platforms; create GitHub Release |
 

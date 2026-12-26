@@ -64,4 +64,16 @@ public sealed class ScriptHeaderTest
         Assert.Contains("compiled again", Refusal(
             [.. "CRXB"u8, .. MessagePackSerializer.ConvertFromJson($$"""{"Script":{{SCRIPT}},"Constants":[]}""")]));
     }
+
+    [Fact]
+    public void ReadBuildType_OnlyReadsTheHeader()
+    {
+        byte[] release = [.. FileBytes.Header];
+        release[12] = (byte)ScriptBuildType.Release;
+
+        Assert.Equal(ScriptBuildType.Debug, ScriptLoader.ReadBuildType(FileBytes.Header));
+        Assert.Equal(ScriptBuildType.Release, ScriptLoader.ReadBuildType(release));
+        Assert.Null(ScriptLoader.ReadBuildType(FileBytes.Header.AsSpan(1)));
+        Assert.Null(ScriptLoader.ReadBuildType([]));
+    }
 }

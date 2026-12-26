@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <PublishAot>true</PublishAot>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <!-- Report each warning inside a package instead of one per package. -->
+        <TrimmerSingleWarn>false</TrimmerSingleWarn>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <!-- The front ends are programs too, and not published on their own here. -->
+        <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
+        <ProjectReference Include="..\JavaScriptTranspiler\JavaScriptTranspiler.csproj" />
+    </ItemGroup>
+
+    <!--
+        The program is called cryptex. The assembly cannot be, because cryptex.dll and Cryptex.dll are the same file on
+        Windows and macOS. A native program has no such files next to it.
+    -->
+    <Target Name="NameNativeProgram" AfterTargets="CopyNativeBinary" Condition="'$(PublishAot)' == 'true'">
+        <PropertyGroup>
+            <ProgramExtension Condition="$(RuntimeIdentifier.StartsWith('win'))">.exe</ProgramExtension>
+        </PropertyGroup>
+        <Move SourceFiles="$(PublishDir)$(AssemblyName)$(ProgramExtension)"
+              DestinationFiles="$(PublishDir)cryptex$(ProgramExtension)" />
+    </Target>
+
+</Project>

@@ -19,9 +19,20 @@ executed by a lightweight stack-less VM.
 | `Cryptex.Test`       | xUnit unit and stress tests                               |
 | `Cryptex.Benchmarks` | BenchmarkDotNet benchmarks for every instruction          |
 | `Cryptex.AotTest`    | Checks that CI builds with Native AOT and runs            |
+| `Cryptex.Cli`        | The command line tool `cryptex`                           |
+| `Cryptex.Cli.Tests`  | End-to-end tests of the tool                              |
 | `CryptexTester`      | Console app for manual testing                            |
 | `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
 | `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |
+
+## Command line
+
+```bash
+cryptex compile script.js     # also .casm, text assembly
+cryptex run script.crx
+```
+
+See [Command line](Docs/Specs/CommandLine.md) for all commands and options.
 
 ## JavaScript
 
@@ -30,7 +41,7 @@ Script script = ScriptCompiler.Compile(source);
 new Executor(script).ExecuteScript();
 ```
 
-Or run a file: `dotnet run --project JavaScriptTranspiler -- script.js`. The [exit codes](Docs/Specs/CommandLine.md#today) are the
+Or run a file: `dotnet run --project Cryptex.Cli -- run script.js`. The [exit codes](Docs/Specs/CommandLine.md#errors-and-exit-codes) are the
 script's `return` value, or 1 to 5 for a failure.
 
 Supported:

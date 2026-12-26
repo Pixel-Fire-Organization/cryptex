@@ -1,14 +1,13 @@
 # Builds and signing
 
-Debug scripts are for development, release scripts for distribution. Design section 8.2. [Built], except the parts of the [command line](CommandLine.md).
+Debug scripts are for development, release scripts for distribution. Design section 8.2. [Built]
 
 ## The two builds
 
 | | Debug | Release |
 |---|---|---|
 | Names and source positions | Included | Left out |
-| `inspect` in the CLI [Planned] | Allowed | Refused |
-| Changes with the CLI [Planned] | Allowed | Refused |
+| `inspect` in the [command line](CommandLine.md) | Allowed | Refused |
 | Signature | Optional | Required |
 | Accepted by the loader | Only if the host allows it | If a key of the host fits |
 
