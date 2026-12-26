@@ -203,6 +203,8 @@ internal sealed class CodeGenerator
         {
             case Constant constant:
                 return Load(constant.Value);
+            case Nil:
+                return Load(VMValue.Undefined);
             case VariableValue value:
                 return Copy(value.Variable);
             case Unary unary:
@@ -214,16 +216,39 @@ internal sealed class CodeGenerator
             }
             case Binary binary:
             {
-                var left = Load(binary.Left, binary.Kind!);
+                if (binary is { Left: Text { IsForJoining: true } leftText, Right: Text { IsForJoining: true } rightText })
+                {
+                    // Both values first, because the conversion to a text can fail.
+                    var leftValue = Load(leftText.Value);
+                    var rightValue = Load(rightText.Value);
+                    var joined = LoadText(leftText, leftValue);
+                    Emit(OpCodes.StrAppend, Slot(joined), Slot(LoadText(rightText, rightValue)));
+                    return joined;
+                }
+
+                // The same for an integer that becomes a float, but only a missing value can fail there.
+                var isLate = binary.Left.MayBeNil && binary.Kind == ValueKind.Float && binary.Left.Kind == ValueKind.Integer;
+                var left = isLate ? Load(binary.Left) : Load(binary.Left, binary.Kind!);
                 var right = Load(binary.Right, binary.Kind!);
+                if (isLate)
+                    ToFloat(left, binary);
                 if (binary.Kind == ValueKind.String)
                 {
                     Emit(OpCodes.StrAppend, Slot(left), Slot(right));
                     return left;
                 }
 
-                Emit(Operators.FindOpCode(binary.Operator, binary.Kind!)!.Value, Slot(left), Slot(right));
-                return left;
+                switch (binary.Operator)
+                {
+                    case BinaryOperator.FloorDivide:
+                        return FloorDivide(left, right, binary.Kind!);
+                    case BinaryOperator.FloorRemainder:
+                        return FloorRemainder(left, right, binary);
+                    default:
+                        Emit(Operators.FindOpCode(binary.Operator is BinaryOperator.DivideToFloat ? BinaryOperator.Divide : binary.Operator, binary.Kind!)!.Value,
+                            Slot(left), Slot(right));
+                        return left;
+                }
             }
             case Assignment assignment:
             {
@@ -262,6 +287,25 @@ internal sealed class CodeGenerator
             }
             case Conditional conditional:
                 return LoadConditional(conditional);
+            case Choice choice:
+                return LoadChoice(choice);
+            case Text text:
+                return LoadText(text, Load(text.Value));
+            case TextPart part:
+            {
+                return EmitCall(m_parts.Library.Use(RuntimeLibrary.TEXT_PART), LoadFilled(part.Value, part.First, part.Last));
+            }
+            case Shift64 shift:
+            {
+                return EmitCall(m_parts.Library.Use(RuntimeLibrary.SHIFT), LoadFilled(shift.Value, shift.Count));
+            }
+            case Floor floor:
+            {
+                var value = LoadFilled([floor.Value])[0];
+                return floor.Value.Kind == ValueKind.Float ? FloorOf(value) : value;
+            }
+            case InsertAt insert:
+                return LoadInsertAt(insert);
             case Conversion conversion:
                 return LoadConversion(conversion);
             case Wrap wrap:
@@ -293,9 +337,220 @@ internal sealed class CodeGenerator
             return Load(VMValue.FromFloat((decimal)((Constant)expression).Value.AsInteger()));
 
         var slot = Load(expression);
-        if (wanted == ValueKind.String && expression.Kind != ValueKind.String)
+        if (wanted == ValueKind.String && expression.Kind!.IsNumber)
             Emit(OpCodes.NumStr, Slot(slot), Slot(slot));
+        else if (wanted == ValueKind.Float && expression.Kind == ValueKind.Integer)
+            ToFloat(slot, expression);
         return slot;
+    }
+
+    private void ToFloat(int slot, Node node)
+    {
+        Emit(OpCodes.IToF, Slot(slot));
+        Jump(OpCodes.JErr, FailWith(ErrorCodes.VM2040_IntegerOutsideFloatRange, node));
+    }
+
+    // For a chunk of the library, which would fail without a line of the source if the value is missing.
+    private int[] LoadFilled(params Expression[] expressions)
+    {
+        var slots = expressions.Select(Load).ToArray();
+        for (var i = 0; i < slots.Length; i++)
+            CheckFilled(slots[i], expressions[i]);
+        return slots;
+    }
+
+    /// <summary>Stops the script if a number or string is missing.</summary>
+    private void CheckFilled(int slot, Expression expression)
+    {
+        if (!expression.MayBeNil)
+            return;
+
+        if (expression.Kind == ValueKind.String)
+            Emit(OpCodes.StrLen, Slot(TakeTemporary()), Slot(slot));
+        else
+            Emit(OpCodes.Cmp, Slot(slot), Slot(slot));
+    }
+
+    /// <summary>Jumps if the value of an expression, which is in <paramref name="slot" />, is missing.</summary>
+    private void JumpIfNil(int slot, Expression expression, Label target)
+    {
+        if (!expression.MayBeNil)
+            return;
+
+        var kind = TakeTemporary();
+        Emit(OpCodes.Type, Slot(kind), Slot(slot));
+        Emit(OpCodes.Cmp, Slot(kind), Slot(Load(VMValue.FromInteger((int)VMValueKind.Undefined))));
+        Jump(OpCodes.Jeq, target);
+    }
+
+    private void JumpIfFalsy(int slot, Expression expression, Label target)
+    {
+        JumpIfNil(slot, expression, target);
+        if (expression.Kind != ValueKind.Boolean)
+            return;
+
+        Emit(OpCodes.Cmp, Slot(slot), Slot(Load(VMValue.FromInteger(0))));
+        Jump(OpCodes.Jeq, target);
+    }
+
+    private int LoadChoice(Choice choice)
+    {
+        var result = TakeTemporary();
+        var end = NewLabel();
+        if (choice.IsAnd)
+        {
+            Emit(OpCodes.Load, Slot(result), Slot(Load(choice.Left)));
+            JumpIfFalsy(result, choice.Left, end);
+        }
+        else
+        {
+            var otherwise = NewLabel();
+            LoadTruthy(choice.Left, result, otherwise);
+            Jump(OpCodes.Jmp, end);
+            Mark(otherwise);
+        }
+
+        Emit(OpCodes.Load, Slot(result), Slot(Load(choice.Right)));
+        Mark(end);
+        return result;
+    }
+
+    /// <summary>Loads a value into a slot, or jumps if it is nil or false.</summary>
+    private void LoadTruthy(Expression value, int result, Label otherwise)
+    {
+        Operators.EnsureStack(value);
+        if (value is Choice { IsAnd: true } choice)
+        {
+            JumpIfFalsy(Load(choice.Left), choice.Left, otherwise);
+            LoadTruthy(choice.Right, result, otherwise);
+            return;
+        }
+
+        Emit(OpCodes.Load, Slot(result), Slot(Load(value)));
+        JumpIfFalsy(result, value, otherwise);
+    }
+
+    private int LoadText(Text text, int value)
+    {
+        var kind = text.Value.Kind!;
+        if (text.IsForJoining)
+            CheckFilled(value, text.Value);
+        if (kind == ValueKind.String && (text.IsForJoining || !text.Value.MayBeNil))
+            return value;
+
+        var result = TakeTemporary();
+        Emit(OpCodes.Load, Slot(result), m_parts.Constants.Get(VMValue.FromString(text.Style.Nil)));
+        var end = NewLabel();
+        if (!text.IsForJoining)
+            JumpIfNil(value, text.Value, end);
+
+        if (kind == ValueKind.Boolean)
+        {
+            Emit(OpCodes.Load, Slot(result), m_parts.Constants.Get(VMValue.FromString(text.Style.False)));
+            Emit(OpCodes.Cmp, Slot(value), Slot(Load(VMValue.FromInteger(0))));
+            Jump(OpCodes.Jeq, end);
+            Emit(OpCodes.Load, Slot(result), m_parts.Constants.Get(VMValue.FromString(text.Style.True)));
+        }
+        else if (kind == ValueKind.Integer)
+        {
+            Emit(OpCodes.NumStr, Slot(result), Slot(value));
+        }
+        else if (kind == ValueKind.Float)
+        {
+            var digits = Load(VMValue.FromInteger(BigInteger.Pow(10, text.Style.Digits - 1)));
+            var exponent = Load(VMValue.FromInteger(text.Style.ExponentFrom));
+            Emit(OpCodes.Load, Slot(result), Slot(EmitCall(m_parts.Library.Use(RuntimeLibrary.FLOAT_TEXT), value, digits, exponent)));
+        }
+        else if (kind == ValueKind.String)
+        {
+            Emit(OpCodes.Load, Slot(result), Slot(value));
+        }
+
+        Mark(end);
+        return result;
+    }
+
+    /// <summary>Rounds a float down to an integer.</summary>
+    private int FloorOf(int value)
+    {
+        var result = TakeTemporary();
+        Emit(OpCodes.Load, Slot(result), Slot(value));
+        Emit(OpCodes.FToI, Slot(result));
+        var whole = TakeTemporary();
+        Emit(OpCodes.Load, Slot(whole), Slot(result));
+        Emit(OpCodes.IToF, Slot(whole));
+
+        var end = NewLabel();
+        Emit(OpCodes.Cmp, Slot(whole), Slot(value));
+        Jump(OpCodes.Jle, end);
+        Emit(OpCodes.Dec, Slot(result));
+        Mark(end);
+        return result;
+    }
+
+    private int FloorDivide(int left, int right, ValueKind kind)
+    {
+        if (kind == ValueKind.Float)
+        {
+            Emit(OpCodes.DivF, Slot(left), Slot(right));
+            var result = FloorOf(left);
+            Emit(OpCodes.IToF, Slot(result));
+            return result;
+        }
+
+        var quotient = TakeTemporary();
+        Emit(OpCodes.Load, Slot(quotient), Slot(left));
+        Emit(OpCodes.Div, Slot(quotient), Slot(right));
+        Emit(OpCodes.Mod, Slot(left), Slot(right));
+        var end = NewLabel();
+        JumpIfSameSign(left, right, end);
+        Emit(OpCodes.Dec, Slot(quotient));
+        Mark(end);
+        return quotient;
+    }
+
+    private int FloorRemainder(int left, int right, Binary binary)
+    {
+        if (binary.Kind == ValueKind.Float)
+        {
+            var quotient = TakeTemporary();
+            Emit(OpCodes.Load, Slot(quotient), Slot(left));
+            Emit(OpCodes.DivF, Slot(quotient), Slot(right));
+            var whole = FloorOf(quotient);
+            Emit(OpCodes.IToF, Slot(whole));
+            Emit(OpCodes.MulF, Slot(whole), Slot(right));
+            Emit(OpCodes.SubF, Slot(left), Slot(whole));
+            return left;
+        }
+
+        Emit(OpCodes.Mod, Slot(left), Slot(right));
+        var end = NewLabel();
+        if (binary.Right is Constant { Value: var divisor } && divisor.AsInteger().Sign > 0)
+        {
+            Emit(OpCodes.Cmp, Slot(left), Slot(Load(VMValue.FromInteger(0))));
+            Jump(OpCodes.Jge, end);
+        }
+        else
+        {
+            JumpIfSameSign(left, right, end);
+        }
+
+        Emit(OpCodes.Add, Slot(left), Slot(right));
+        Mark(end);
+        return left;
+    }
+
+    // Also if the remainder is 0, which needs no correction either.
+    private void JumpIfSameSign(int remainder, int divisor, Label target)
+    {
+        var zero = Load(VMValue.FromInteger(0));
+        Emit(OpCodes.Cmp, Slot(remainder), Slot(zero));
+        Jump(OpCodes.Jeq, target);
+        var signs = TakeTemporary();
+        Emit(OpCodes.Load, Slot(signs), Slot(remainder));
+        Emit(OpCodes.Xor, Slot(signs), Slot(divisor));
+        Emit(OpCodes.Cmp, Slot(signs), Slot(zero));
+        Jump(OpCodes.Jge, target);
     }
 
     private void LoadAndForget(Expression expression)
@@ -337,7 +592,10 @@ internal sealed class CodeGenerator
     {
         var value = Load(conversion.Value);
         if (conversion.Value.Kind == conversion.Target)
+        {
+            CheckFilled(value, conversion.Value);
             return value;
+        }
 
         if (conversion.Target == ValueKind.Integer)
         {
@@ -345,8 +603,7 @@ internal sealed class CodeGenerator
             return value;
         }
 
-        Emit(OpCodes.IToF, Slot(value));
-        Jump(OpCodes.JErr, FailWith(ErrorCodes.VM2040_IntegerOutsideFloatRange, conversion));
+        ToFloat(value, conversion);
         return value;
     }
 
@@ -355,6 +612,9 @@ internal sealed class CodeGenerator
     {
         var half = m_parts.Constants.Get(VMValue.FromInteger(BigInteger.One << (wrap.Bits - 1)));
         var value = Load(wrap.Value);
+        if (wrap.Kind == ValueKind.Float)
+            return value;
+
         Emit(OpCodes.AddImm, Slot(value), half);
         Emit(OpCodes.And, Slot(value), Slot(Load(VMValue.FromInteger((BigInteger.One << wrap.Bits) - 1))));
         Emit(OpCodes.SubImm, Slot(value), half);
@@ -429,7 +689,10 @@ internal sealed class CodeGenerator
             m_slots.ReleaseTemporary(mark);
         }
 
-        return LoadListOf(elements);
+        var result = LoadListOf(elements);
+        if (list is { IsTable: true, Elements: [.., { MayBeNil: true }] })
+            EmitCall(m_parts.Library.Use(RuntimeLibrary.TRIM), result);
+        return result;
     }
 
     private int LoadListOf(int elements)
@@ -469,6 +732,8 @@ internal sealed class CodeGenerator
     {
         var list = Load(element.List);
         var index = Load(element.Index);
+        if (element is { IsTable: true, List.Kind: ListKind })
+            return LoadTableElement(list, index);
         if (element.List.Kind is ListKind)
         {
             CheckIndex(list, index, element);
@@ -485,8 +750,113 @@ internal sealed class CodeGenerator
         return list;
     }
 
+    private int LoadTableElement(int list, int index)
+    {
+        var result = Load(VMValue.Undefined);
+        var end = NewLabel();
+        Emit(OpCodes.Cmp, Slot(index), Slot(LoadListLength(list)));
+        Jump(OpCodes.Jge, end);
+        Emit(OpCodes.Cmp, Slot(index), Slot(Load(VMValue.FromInteger(0))));
+        Jump(OpCodes.Jls, end);
+        Emit(OpCodes.ArrAccess, Slot(result), Slot(list), Constant(0));
+        Emit(OpCodes.ArrAccess, Slot(result), Slot(result), Slot(index));
+        Mark(end);
+        return result;
+    }
+
+    private int LoadSetTableElement(SetElement change)
+    {
+        var list = Load(change.List);
+        var index = Load(change.Index);
+        var value = Load(change.Value, ((ListKind)change.List.Kind!).Element!);
+        var length = LoadListLength(list);
+        var zero = Load(VMValue.FromInteger(0));
+        var nil = NewLabel();
+        var add = NewLabel();
+        var end = NewLabel();
+
+        JumpIfNil(value, change.Value, nil);
+        Emit(OpCodes.Cmp, Slot(index), Slot(length));
+        Jump(OpCodes.Jeq, add);
+        Emit(OpCodes.Cmp, Slot(index), Slot(length));
+        Jump(OpCodes.Jgr, FailWith(ErrorCodes.VM2030_ArrayIndexOutOfRange, change));
+        Emit(OpCodes.Cmp, Slot(index), Slot(zero));
+        Jump(OpCodes.Jls, FailWith(ErrorCodes.VM2030_ArrayIndexOutOfRange, change));
+        var elements = TakeTemporary();
+        Emit(OpCodes.ArrAccess, Slot(elements), Slot(list), Constant(0));
+        Emit(OpCodes.ArrSet, Slot(value), Slot(elements), Slot(index));
+        Jump(OpCodes.Jmp, end);
+
+        Mark(add);
+        EmitCall(m_parts.Library.Use(RuntimeLibrary.APPEND), list, value);
+
+        if (change.Value.MayBeNil)
+        {
+            Jump(OpCodes.Jmp, end);
+            // Outside of the list there is nothing to remove.
+            Mark(nil);
+            Emit(OpCodes.Cmp, Slot(index), Slot(length));
+            Jump(OpCodes.Jge, end);
+            Emit(OpCodes.Cmp, Slot(index), Slot(zero));
+            Jump(OpCodes.Jls, end);
+            Emit(OpCodes.ArrAccess, Slot(elements), Slot(list), Constant(0));
+            Emit(OpCodes.ArrSet, Slot(value), Slot(elements), Slot(index));
+            EmitCall(m_parts.Library.Use(RuntimeLibrary.TRIM), list);
+        }
+
+        Mark(end);
+        return value;
+    }
+
+    private int LoadInsertAt(InsertAt insert)
+    {
+        var list = Load(insert.List);
+        var index = Load(insert.Index);
+        var value = Load(insert.Value, ((ListKind)insert.List.Kind!).Element!);
+        Emit(OpCodes.Cmp, Slot(index), Slot(LoadListLength(list)));
+        Jump(OpCodes.Jgr, FailWith(ErrorCodes.VM2030_ArrayIndexOutOfRange, insert));
+        Emit(OpCodes.Cmp, Slot(index), Slot(Load(VMValue.FromInteger(0))));
+        Jump(OpCodes.Jls, FailWith(ErrorCodes.VM2030_ArrayIndexOutOfRange, insert));
+        EmitCall(m_parts.Library.Use(RuntimeLibrary.APPEND), list, value);
+        EmitCall(m_parts.Library.Use(RuntimeLibrary.MOVE_LAST), list, index);
+        if (insert.Value.MayBeNil)
+            EmitCall(m_parts.Library.Use(RuntimeLibrary.TRIM), list);
+        return value;
+    }
+
+    private int LoadRemoveFromTable(RemoveAt remove)
+    {
+        var list = Load(remove.List);
+        var index = Load(remove.Index);
+        var result = Load(VMValue.Undefined);
+        var length = LoadListLength(list);
+        var zero = Load(VMValue.FromInteger(0));
+        var end = NewLabel();
+        var notEmpty = NewLabel();
+
+        Emit(OpCodes.Cmp, Slot(index), Slot(length));
+        Jump(OpCodes.Jeq, end);
+        // Lua also accepts the length itself as position, and that is one less than the first one if the table is empty.
+        Emit(OpCodes.Cmp, Slot(length), Slot(zero));
+        Jump(OpCodes.Jnq, notEmpty);
+        Emit(OpCodes.Cmp, Slot(index), Slot(Load(VMValue.FromInteger(-1))));
+        Jump(OpCodes.Jeq, end);
+        Mark(notEmpty);
+        Emit(OpCodes.Cmp, Slot(index), Slot(length));
+        Jump(OpCodes.Jgr, FailWith(ErrorCodes.VM2030_ArrayIndexOutOfRange, remove));
+        Emit(OpCodes.Cmp, Slot(index), Slot(zero));
+        Jump(OpCodes.Jls, FailWith(ErrorCodes.VM2030_ArrayIndexOutOfRange, remove));
+        Emit(OpCodes.Load, Slot(result), Slot(EmitCall(m_parts.Library.Use(RuntimeLibrary.REMOVE), list, index)));
+        EmitCall(m_parts.Library.Use(RuntimeLibrary.TRIM), list);
+        Mark(end);
+        return result;
+    }
+
     private int LoadSetElement(SetElement change)
     {
+        if (change.IsTable)
+            return LoadSetTableElement(change);
+
         var list = Load(change.List);
         var index = Load(change.Index);
         var value = Load(change.Value, ((ListKind)change.List.Kind!).Element!);
@@ -532,6 +902,9 @@ internal sealed class CodeGenerator
 
     private int LoadRemoveAt(RemoveAt remove)
     {
+        if (remove.IsTable)
+            return LoadRemoveFromTable(remove);
+
         var list = Load(remove.List);
         var index = Load(remove.Index);
         CheckIndex(list, index, remove);
@@ -582,6 +955,26 @@ internal sealed class CodeGenerator
             case Comparison comparison:
                 Compare(comparison, jumpWhen, target);
                 break;
+            case IsNil test:
+            {
+                var value = Load(test.Value);
+                var isNil = NewLabel();
+                JumpIfNil(value, test.Value, jumpWhen ? target : isNil);
+                if (!jumpWhen)
+                    Jump(OpCodes.Jmp, target);
+                Mark(isNil);
+                break;
+            }
+            case IsTruthy test:
+            {
+                var value = Load(test.Value);
+                var isFalsy = NewLabel();
+                JumpIfFalsy(value, test.Value, jumpWhen ? isFalsy : target);
+                if (jumpWhen)
+                    Jump(OpCodes.Jmp, target);
+                Mark(isFalsy);
+                break;
+            }
             default:
             {
                 var value = Load(condition);
@@ -605,12 +998,50 @@ internal sealed class CodeGenerator
             _ => (OpCodes.Jge, OpCodes.Jls)
         };
 
-        // Only a constant can differ from the other side, and it becomes a float then.
+        if (comparison.Operator is ComparisonOperator.Equal or ComparisonOperator.NotEqual && (comparison.Left.MayBeNil || comparison.Right.MayBeNil))
+        {
+            CompareWithNil(comparison, jumpWhen == comparison.Operator is ComparisonOperator.Equal, target);
+            return;
+        }
+
+        // An integer becomes a float if the other side is one.
         var kind = comparison.Left.Kind == ValueKind.Float ? comparison.Left.Kind : comparison.Right.Kind!;
-        var left = Load(comparison.Left, kind);
+        var isLate = comparison.Left.MayBeNil && kind == ValueKind.Float && comparison.Left.Kind == ValueKind.Integer;
+        var left = isLate ? Load(comparison.Left) : Load(comparison.Left, kind);
         var right = Load(comparison.Right, kind);
+        if (isLate)
+            ToFloat(left, comparison);
         Emit(kind == ValueKind.String ? OpCodes.StrCmp : OpCodes.Cmp, Slot(left), Slot(right));
         Jump(jumpWhen ? whenTrue : whenFalse, target);
+    }
+
+    /// <summary>Jumps if two values, of which one or both may be missing, are equal or not.</summary>
+    private void CompareWithNil(Comparison comparison, bool jumpWhenEqual, Label target)
+    {
+        var left = Load(comparison.Left);
+        var right = Load(comparison.Right);
+        var end = NewLabel();
+        var (whenEqual, whenDifferent) = jumpWhenEqual ? (target, end) : (end, target);
+
+        var leftIsNil = NewLabel();
+        JumpIfNil(left, comparison.Left, leftIsNil);
+        JumpIfNil(right, comparison.Right, whenDifferent);
+        var kind = comparison.Left.Kind!;
+        if (kind != ValueKind.Nil && comparison.Right.Kind != ValueKind.Nil)
+        {
+            if (kind == ValueKind.Integer && comparison.Right.Kind == ValueKind.Float)
+                ToFloat(left, comparison);
+            else if (kind == ValueKind.Float && comparison.Right.Kind == ValueKind.Integer)
+                ToFloat(right, comparison);
+            Emit(kind == ValueKind.String ? OpCodes.StrCmp : OpCodes.Cmp, Slot(left), Slot(right));
+            Jump(OpCodes.Jeq, whenEqual);
+        }
+
+        Jump(OpCodes.Jmp, whenDifferent);
+        Mark(leftIsNil);
+        JumpIfNil(right, comparison.Right, whenEqual);
+        Jump(OpCodes.Jmp, whenDifferent);
+        Mark(end);
     }
 
     private int SlotOf(Variable variable)

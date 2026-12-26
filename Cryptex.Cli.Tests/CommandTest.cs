@@ -54,6 +54,10 @@ public sealed class CommandTest : Tool
 
         Write("a.cs", "for (int i = 0; i < 2; i++) Console.WriteLine(i);\nreturn 8;");
         Prints("0\n1\n", 8, "run", "a.cs");
+        Write("a.lua", "for i = 1, 2 do print(i / 2) end\nos.exit(3)");
+        Prints("0.5\n1.0\n", 3, "run", "a.lua");
+        Write("b.lua", "local x = 1\nx = true");
+        AssertFails(ExitCodes.REFUSED, "b.lua(2,1): An Integer variable cannot take a Boolean.", "check", "b.lua");
         Write("b.cs", "int x = 1;\nx = true;");
         AssertFails(ExitCodes.REFUSED, "b.cs(2,5): 'bool' cannot be converted to 'int'.", "check", "b.cs");
     }
@@ -307,7 +311,7 @@ public sealed class CommandTest : Tool
 
     [Fact]
     public void Compile_NeedsASourceFile()
-        => AssertFails(ExitCodes.WRONG_ARGUMENTS, "a.txt: This is not a source file. The extension must be .casm or .cs or .js.", "compile", "a.txt");
+        => AssertFails(ExitCodes.WRONG_ARGUMENTS, "a.txt: This is not a source file. The extension must be .casm or .cs or .js or .lua.", "compile", "a.txt");
 
     [Fact]
     public void Help_IsPrinted()
