@@ -3,6 +3,8 @@
 The command line tool of [Cryptex](https://github.com/Pixel-Fire-Organization/cryptex), a virtual machine for scripts in
 .NET applications.
 
+The packages are in GitHub Packages, not on nuget.org. [Add that feed](https://github.com/Pixel-Fire-Organization/cryptex/blob/master/Docs/Specs/Distribution.md) first.
+
 ```bash
 dotnet tool install --global Cryptex.Cli
 

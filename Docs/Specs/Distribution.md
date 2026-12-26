@@ -106,9 +106,9 @@ The workflow `publish-cryptex-lib.yml` is started by hand with a tag name.
 1. Read the version from the tag, such as `v0.1.0`, or `v1.0.0-beta.1` for a pre-release. A pre-release of version 0 needs no suffix. Other tags are refused, and so are a version that does not fit the VM, and a tag or release that exists already and does not fit this run.
 2. Inspect the code with ReSharper, and build and test the packages.
 3. Create a GitHub release for the tag, unless it exists.
-4. Publish `Cryptex` with AOT for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, with warnings as errors.
-5. Attach the four files to the release.
-6. Attach the packages, and push them to GitHub Packages.
-7. If publishing fails, delete a release that this run created.
+4. Publish `Cryptex` with AOT for `win-x64` and `linux-x64`, with warnings as errors. macOS is off until there is a self-hosted runner.
+5. Attach the two files to the release.
+6. If this fails, delete a release that this run created.
+7. Attach the packages, and push them to GitHub Packages. If this fails, the release stays. Run the failed job again: a package may already be in the feed, and has to belong to the same code as the other one.
 
 The native files are named `MyLibrary-<platform>`, which looks like a placeholder that was never changed. They export no functions, so they cannot be used yet ([G16](ImplementationGaps.md)).

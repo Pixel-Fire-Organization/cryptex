@@ -3,6 +3,8 @@
 A virtual machine for scripts in .NET applications. A script can only do what the application offers, and has limits for
 time and memory. Works with Native AOT.
 
+The packages are in GitHub Packages, not on nuget.org. [Add that feed](https://github.com/Pixel-Fire-Organization/cryptex/blob/master/Docs/Specs/Distribution.md) first.
+
 Scripts are compiled from C#, JavaScript, Lua, Python or text assembly with the tool `Cryptex.Cli`:
 
 ```bash

@@ -603,7 +603,7 @@ A test build confirms the basic mechanism: a C program called an AOT library and
 
 ### 14.3 Current AOT state
 
-CI publishes `Cryptex.AotTest` for all four platforms and runs it. Any warning fails the job.
+CI publishes `Cryptex.AotTest` for `win-x64` and `linux-x64` and runs it. macOS is left out until there is a self-hosted runner. Any warning fails the job.
 
 | Part | Result under AOT |
 |---|---|

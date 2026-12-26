@@ -47,9 +47,11 @@ jobs:
             echo "::error::A pre-release needs a version such as v1.0.0-beta.1."; exit 1
           fi
           # A run may be repeated, but must not add files to a release of other code.
-          if tagged="$(gh api "repos/$GH_REPO/commits/refs%2Ftags%2F$TAG" --jq .sha 2> /dev/null)" && [ "$tagged" != "$GITHUB_SHA" ]; then
-            echo "::error::The tag '$TAG' exists already, for the commit $tagged."; exit 1
-          fi
+          for name in "$version" "v$version"; do
+            if tagged="$(gh api "repos/$GH_REPO/commits/refs%2Ftags%2F$name" --jq .sha 2> /dev/null)" && [ "$tagged" != "$GITHUB_SHA" ]; then
+              echo "::error::The tag '$name' exists already, for the commit $tagged."; exit 1
+            fi
+          done
           if marked="$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease 2> /dev/null)" && [ "$marked" != "$IS_PRERELEASE" ]; then
             echo "::error::The release '$TAG' exists already, with another setting for pre-release."; exit 1
           fi
@@ -110,11 +112,13 @@ jobs:
             if [ "${{ inputs.is-prerelease }}" = "true" ]; then
               gh release create ${{ inputs.release-tag-name }} \
                 --title "Release ${{ inputs.release-tag-name }}" \
+                --target "$GITHUB_SHA" \
                 --generate-notes \
                 --prerelease
             else
               gh release create ${{ inputs.release-tag-name }} \
                 --title "Release ${{ inputs.release-tag-name }}" \
+                --target "$GITHUB_SHA" \
                 --generate-notes
             fi
             echo "created_new=true" >> "$GITHUB_OUTPUT"
@@ -134,12 +138,7 @@ jobs:
           - os: ubuntu-latest
             rid: linux-x64
             ext: .so
-          - os: macos-latest
-            rid: osx-arm64
-            ext: .dylib
-          - os: macos-15-intel
-            rid: osx-x64
-            ext: .dylib
+          # macOS (osx-arm64 and osx-x64) is left out until there is a self-hosted runner.
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -171,7 +170,7 @@ jobs:
         run: |
           gh release upload ${{ inputs.release-tag-name }} "./publish-folder/out/MyLibrary-${{ matrix.rid }}${{ matrix.ext }}" --clobber
 
-  # Last, because a feed keeps a version for good.
+  # Last, because a feed keeps a version for good. When it fails, run the failed job again.
   publish-packages:
     runs-on: ubuntu-latest
     name: Publish packages
@@ -204,10 +203,11 @@ jobs:
           FEED: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
         run: dotnet nuget push "packages/*.nupkg" --source "$FEED" --api-key "$TOKEN" --skip-duplicate
 
+  # Not after publish-packages: the tag has to stay as soon as a package may be in the feed.
   cleanup-failed-release:
     runs-on: ubuntu-latest
     name: Cleanup on Failure
-    needs: [ create-release-tag, publish-aot, publish-packages ]
+    needs: [ create-release-tag, publish-aot ]
     if: ${{ failure() && needs.create-release-tag.result == 'success' && needs.create-release-tag.outputs.release_created == 'true' }}
     
     steps:

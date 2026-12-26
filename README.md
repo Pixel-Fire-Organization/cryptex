@@ -106,7 +106,7 @@ Type hints are optional, but checked. [Python](Docs/Specs/Python.md) lists what 
 | [Stress Tests & Benchmarks](.github/workflows/stress-and-benchmark.yml) | Push    | Stress tests + BenchmarkDotNet benchmarks; results uploaded as artifacts |
 | [Native AOT](.github/workflows/aot.yml)                                 | Push    | AOT build of the library and front ends on four platforms, then runs it  |
 | [Packages](.github/workflows/packages.yml)                              | Push    | Builds the NuGet packages, installs and uses them on Windows and Linux   |
-| [Publish](.github/workflows/publish-cryptex-lib.yml)                    | Manual  | AOT publish for four platforms, and the NuGet packages                   |
+| [Publish](.github/workflows/publish-cryptex-lib.yml)                    | Manual  | AOT publish for Windows and Linux, and the NuGet packages                |
 
 ## Stress Tests
 
