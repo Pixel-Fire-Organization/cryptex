@@ -156,7 +156,7 @@ Instructions execute on every VM tick and lie in the hot path. Follow these rule
 | `.github/workflows/dotnet-build.yml`        | Push                | Restore, build (`Release`), and test                 |
 | `.github/workflows/inspect-code.yml`        | Push                | Run ReSharper InspectCode; upload SARIF              |
 | `.github/workflows/aot.yml`                 | Push                | Publish `Cryptex.AotTest`, `Cryptex.Cli` and `Cryptex.Native` with Native AOT, and test them |
-| `.github/workflows/stress-and-benchmark.yml` | Push               | Stress tests and benchmarks                          |
+| `.github/workflows/stress-and-benchmark.yml` | Push               | Stress tests, and benchmarks compared with the commit in `.github/benchmarks/baseline.json` |
 | `.github/workflows/publish-cryptex-lib.yml` | `workflow_dispatch` | Publish the native library and the NuGet packages; create GitHub Release |
 
 - All workflows run inside `mcr.microsoft.com/dotnet/sdk:10.0` container (or `actions/setup-dotnet@v4` for AOT matrix).

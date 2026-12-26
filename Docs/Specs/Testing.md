@@ -74,26 +74,47 @@ They are marked with the category `Stress`, which the filter above selects. They
 
 ## Benchmarks
 
-`Cryptex.Benchmarks` uses BenchmarkDotNet and has a benchmark for each math, bitwise, comparison, jump and memory instruction, and for `nop` and `exit`. There is none for `geterror`, `crash`, `term` and the console and random instructions.
+`Cryptex.Benchmarks` uses BenchmarkDotNet and has a benchmark for every instruction. A new instruction needs one too.
 
 ```bash
 dotnet run --project Cryptex.Benchmarks --configuration Release -- --filter "*"
 ```
 
-Each benchmark includes creating an executor and running a short script, so the numbers compare versions rather than give the cost of one instruction.
+A benchmark repeats a short script 1,000 times in one chunk, so its time in microseconds is about the time of one repetition in nanoseconds. That includes loading the operands. `exit`, `crash` and `term` end a script, so they run once.
+
+### Comparison in CI
+
+Every push compares the benchmarks with an older commit, the baseline. `.github/benchmarks/baseline.json` names it. The job fails if a benchmark
+
+- takes more than 25 % longer than in the baseline, in four measurements,
+- allocates more than 2 % (and 64 bytes) more,
+- fails, or no longer exists.
+
+Faster ones and new ones pass. The table with all results is in the summary of the job.
+
+There are no stored times, because the computers of GitHub are too different: in 24 runs there were six processors, and the same benchmark took up to four times as long. `compare_benchmarks.py` therefore builds both versions and measures them on the same computer. Whatever looks slower is measured up to three more times, and passes if it is fast enough once.
+
+**What it does not notice:** a slowdown of less than 25 %. One of more than about 50 % is noticed reliably, and between the two it depends on luck, because a single measurement can be 20 % off. An instruction is measured together with the ones that load its operands, so its own time has to grow by more than that.
+
+**When to change the baseline:** set it to a commit that is already pushed, when
+
+- something got slower or bigger on purpose. Say why in the pull request.
+- something got faster, so that it stays fast.
+- a benchmark itself changed or was removed, because the old and the new one do not measure the same.
+
+The commit can be one of the same pull request. GitHub keeps it, also after a squash merge.
+
+```bash
+python3 .github/scripts/compare_benchmarks.py results     # the same comparison, about 10 minutes
+```
 
 ## Automation
 
 | Workflow | Starts | Does |
 |---|---|---|
 | `dotnet-build.yml` | Every push | Restore, build, all tests |
-| `aot.yml` | Every push | Native AOT builds of `Cryptex.AotTest` and the command line tool, and their checks |
+| `aot.yml` | Every push | Native AOT builds of `Cryptex.AotTest`, the command line tool and the native library, and their checks |
 | `inspect-code.yml` | Every push | ReSharper on the `Cryptex` project, results in GitHub's security tab |
-| `stress-and-benchmark.yml` | Every push, or by hand | Stress tests, benchmarks, comparison with the stored baseline |
+| `stress-and-benchmark.yml` | Every push, or by hand | Stress tests, and benchmarks compared with the baseline |
+| `packages.yml` | Every push | Builds the NuGet packages and uses them on Windows and Linux |
 | `publish-cryptex-lib.yml` | By hand | See [AOT and distribution](Distribution.md) |
-
-### The benchmark comparison does not guard anything yet
-
-- `baseline.json` is empty, so the comparison is skipped. Start the workflow by hand with `update_baseline` to fill it.
-- On CI the benchmarks run as a "dry" job, which measures each once. One measurement can vary by far more than the 10 % that the comparison allows, so with a filled baseline it would fail at random.
-- The comparison also fails when a benchmark gets 10 % **faster**.
