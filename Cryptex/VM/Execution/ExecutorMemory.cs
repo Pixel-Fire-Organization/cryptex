@@ -112,11 +112,8 @@ public sealed class ExecutorMemory
             throw new VMRuntimeException(ErrorCodes.VM2024_MemoryLimitExceeded);
     }
 
-    public VMValue GetSlot(int slot)
-    {
-        // Also keeps a chunk away from the slots of its caller, which are the ones before slot 0.
-        return IsUsed(slot) ? At(m_firstSlot + slot) : VMValue.Undefined;
-    }
+    // The check also keeps a chunk away from the slots of its caller, which are the ones before slot 0.
+    public VMValue GetSlot(int slot) => IsUsed(slot) ? At(m_firstSlot + slot) : VMValue.Undefined;
 
     /// <summary>Exchanges two values. Both slots must be filled.</summary>
     internal void SwapSlots(int first, int second)
