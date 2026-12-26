@@ -18,17 +18,21 @@
     <ItemGroup>
         <TrimmerRootAssembly Include="Cryptex" />
         <TrimmerRootAssembly Include="Cryptex.Compiler" />
+        <TrimmerRootAssembly Include="CSharpTranspiler" />
         <TrimmerRootAssembly Include="JavaScriptTranspiler" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
+        <ProjectReference Include="..\CSharpTranspiler\CSharpTranspiler.csproj" />
         <ProjectReference Include="..\JavaScriptTranspiler\JavaScriptTranspiler.csproj" />
         <ProjectReference Include="..\Cryptex.TranspilerTesting\Cryptex.TranspilerTesting.csproj" />
     </ItemGroup>
 
     <!-- Each front end brings its scenarios. -->
     <ItemGroup>
+        <Compile Include="..\CSharpTranspiler.Tests\CSharpFrontEnd.cs" />
+        <Content Include="..\CSharpTranspiler.Tests\Sources\**" LinkBase="Sources" CopyToOutputDirectory="PreserveNewest" />
         <Compile Include="..\JavaScriptTranspiler.Tests\JavaScriptFrontEnd.cs" />
         <Content Include="..\JavaScriptTranspiler.Tests\Sources\**" LinkBase="Sources" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>

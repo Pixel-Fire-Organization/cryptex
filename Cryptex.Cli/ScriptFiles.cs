@@ -4,7 +4,6 @@ using Cryptex.VM.Assembler;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.Scripts;
 using Cryptex.VM.Execution.Scripts.Loaders;
-using JavaScriptTranspiler.Compilation;
 using JavaScriptTranspiler.Exceptions;
 
 namespace Cryptex.Cli;
@@ -19,6 +18,7 @@ internal static class ScriptFiles
     private static readonly Dictionary<string, Compiler> s_compilers = new(StringComparer.OrdinalIgnoreCase)
     {
         [".casm"] = Assemble,
+        [".cs"] = CompileCSharp,
         [".js"] = CompileJavaScript
     };
 
@@ -98,11 +98,17 @@ internal static class ScriptFiles
             // A message with a place starts with "(line,column): ", any other one with ": ".
             : throw new ToolException(ExitCodes.REFUSED, [.. errors.Select(error => path + error)]);
 
+    private static Script CompileCSharp(string source, string path, ExecutorLimits limits)
+        => CompileWith(CSharpTranspiler.Compilation.ScriptCompiler.Compile, source, path, limits);
+
     private static Script CompileJavaScript(string source, string path, ExecutorLimits limits)
+        => CompileWith(JavaScriptTranspiler.Compilation.ScriptCompiler.Compile, source, path, limits);
+
+    private static Script CompileWith(Func<string, string, ExecutorLimits?, Script> compile, string source, string path, ExecutorLimits limits)
     {
         try
         {
-            return ScriptCompiler.Compile(source, Path.GetFileNameWithoutExtension(path), limits);
+            return compile(source, Path.GetFileNameWithoutExtension(path), limits);
         }
         catch (Exception ex) when (ex is JavaScriptASTParseException or ScriptCompileException)
         {

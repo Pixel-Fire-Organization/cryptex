@@ -1,3 +1,4 @@
+using System.Numerics;
 using Cryptex.Compiler.Tree;
 using Cryptex.VM.Composition;
 using Cryptex.VM.Execution;
@@ -97,6 +98,9 @@ internal sealed class CodeGenerator
             case Print print:
                 Emit(OpCodes.Print, Slot(Load(print.Value)));
                 m_slots.ReleaseTemporary();
+                break;
+            case Fail fail:
+                Emit(OpCodes.Crash, Constant((int)fail.Error));
                 break;
             case Exit exit:
                 Emit(OpCodes.Exit, m_parts.Constants.Get(VMValue.FromInteger(exit.Code)));
@@ -249,6 +253,28 @@ internal sealed class CodeGenerator
                 return LoadAppend(append);
             case RemoveLast remove:
                 return LoadRemoveLast(remove);
+            case RemoveAt remove:
+                return LoadRemoveAt(remove);
+            case FilledList list:
+            {
+                var count = Load(list.Count);
+                return EmitCall(m_parts.Library.Use(RuntimeLibrary.FILL), count, Load(list.Value, ((ListKind)list.Kind!).Element!));
+            }
+            case Conditional conditional:
+                return LoadConditional(conditional);
+            case Conversion conversion:
+                return LoadConversion(conversion);
+            case Wrap wrap:
+                return LoadWrap(wrap);
+            case RangeCheck check:
+            {
+                var value = Load(check.Value);
+                Emit(OpCodes.Cmp, Slot(value), Slot(Load(VMValue.FromInteger(check.Lowest))));
+                Jump(OpCodes.Jls, FailWith(ErrorCodes.VM2041_NumberOutsideTypeRange, check));
+                Emit(OpCodes.Cmp, Slot(value), Slot(Load(VMValue.FromInteger(check.Highest))));
+                Jump(OpCodes.Jgr, FailWith(ErrorCodes.VM2041_NumberOutsideTypeRange, check));
+                return value;
+            }
             case CharacterCode code:
             {
                 var text = Load(code.Text);
@@ -291,6 +317,48 @@ internal sealed class CodeGenerator
         var slot = TakeTemporary();
         Emit(OpCodes.Load, Slot(slot), Slot(SlotOf(variable)));
         return slot;
+    }
+
+    private int LoadConditional(Conditional conditional)
+    {
+        var result = TakeTemporary();
+        var otherwise = NewLabel();
+        var end = NewLabel();
+        JumpIf(conditional.Condition, false, otherwise);
+        Emit(OpCodes.Load, Slot(result), Slot(Load(conditional.WhenTrue, conditional.Kind!)));
+        Jump(OpCodes.Jmp, end);
+        Mark(otherwise);
+        Emit(OpCodes.Load, Slot(result), Slot(Load(conditional.WhenFalse, conditional.Kind!)));
+        Mark(end);
+        return result;
+    }
+
+    private int LoadConversion(Conversion conversion)
+    {
+        var value = Load(conversion.Value);
+        if (conversion.Value.Kind == conversion.Target)
+            return value;
+
+        if (conversion.Target == ValueKind.Integer)
+        {
+            Emit(OpCodes.FToI, Slot(value));
+            return value;
+        }
+
+        Emit(OpCodes.IToF, Slot(value));
+        Jump(OpCodes.JErr, FailWith(ErrorCodes.VM2040_IntegerOutsideFloatRange, conversion));
+        return value;
+    }
+
+    // Moves the range so that it starts at 0, cuts off the higher bits, and moves it back.
+    private int LoadWrap(Wrap wrap)
+    {
+        var half = m_parts.Constants.Get(VMValue.FromInteger(BigInteger.One << (wrap.Bits - 1)));
+        var value = Load(wrap.Value);
+        Emit(OpCodes.AddImm, Slot(value), half);
+        Emit(OpCodes.And, Slot(value), Slot(Load(VMValue.FromInteger((BigInteger.One << wrap.Bits) - 1))));
+        Emit(OpCodes.SubImm, Slot(value), half);
+        return value;
     }
 
     private int LoadStep(Step step)
@@ -460,6 +528,16 @@ internal sealed class CodeGenerator
         // So that the array does not hold it any longer.
         Emit(OpCodes.ArrSet, Slot(Load(VMValue.Undefined)), Slot(list), Slot(last));
         return result;
+    }
+
+    private int LoadRemoveAt(RemoveAt remove)
+    {
+        var list = Load(remove.List);
+        var index = Load(remove.Index);
+        CheckIndex(list, index, remove);
+        Emit(OpCodes.Cmp, Slot(index), Slot(Load(VMValue.FromInteger(0))));
+        Jump(OpCodes.Jls, FailWith(ErrorCodes.VM2030_ArrayIndexOutOfRange, remove));
+        return EmitCall(m_parts.Library.Use(RuntimeLibrary.REMOVE), list, index);
     }
 
     private int LoadBoolean(Expression condition)

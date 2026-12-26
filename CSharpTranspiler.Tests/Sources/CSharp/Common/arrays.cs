@@ -1,0 +1,10 @@
+int[] a = [3, 1, 2];
+Console.WriteLine(a.Length);
+Console.WriteLine(a[1]);
+a[1] = 5;
+int sum = 0;
+foreach (int value in a) sum += value;
+Console.WriteLine(sum);
+int[] b = a;
+b[0] = 4;
+Console.WriteLine(a[0]);
