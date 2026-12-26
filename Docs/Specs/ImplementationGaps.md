@@ -11,7 +11,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | # | Gap | Effect |
 |---|---|---|
 | G1 | `read` parses a line, not a character | Differs from the design |
-| G3 | `ExecuteChunk` handles errors differently from `ExecuteScript` | A script can crash the host |
 | G4 | The entry point is ignored | The wrong chunk runs |
 | G5 | `exit` cannot be undone on an executor | Later runs do nothing |
 | G6 | The host cannot read the error code | Only text |
@@ -27,20 +26,13 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G16 | Release files cannot be used | Wrong name, no exports |
 | G17 | Leftovers of removed features | Misleading for contributors |
 
-G3, G4 and G7 look the most urgent. G3 and G7 let a script or file crash a host that does not catch the exception. G4 runs the wrong code without a sign.
+G4 and G7 look the most urgent. G7 lets a file crash a host that does not catch the exception. G4 runs the wrong code without a sign.
 
 ## Running
 
 ### G1: `read` parses a line
 
 **Design:** `read` reads one character as an integer. **Code:** `ReadInstruction` calls `Console.ReadLine` and parses the line as an integer. The input `42` stores 42. The design has to say first whether the integer is the character's code or its digit value.
-
-### G3: `ExecuteChunk` differs from `ExecuteScript`
-
-| | `ExecuteScript` | `ExecuteChunk` |
-|---|---|---|
-| `term` | Returns `false`, exit code -2 | `TerminateInstructionFoundException` escapes |
-| Runtime error | Returns `false`, exit code -1 | Returns `false`, exit code unchanged |
 
 ### G4: the entry point is ignored
 

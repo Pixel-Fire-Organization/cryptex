@@ -17,7 +17,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `IsInCompatibilityMode` | See [Compatibility Mode](../VM/Compatibility%20Mode.md) |
 | `VM_VERSION` | The version of this VM, 1 |
 
-### Results of `ExecuteScript`
+### Results of `ExecuteScript` and `ExecuteChunk`
 
 | How the script ended | Return value | Exit code |
 |---|:---:|---|
@@ -26,7 +26,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | Runtime error or `crash` | `false` | -1 |
 | `term` | `false` | -2 |
 
-A return value of `true` means that the script ended in a regular way, not that it succeeded. `exit -1` also gives exit code -1, so check the return value first.
+A return value of `true` means that the script ended in a regular way, not that it succeeded. `exit -1` also gives exit code -1, so check the return value first. `ExecuteChunk` with a name that does not exist returns `false` and leaves the exit code unchanged.
 
 ## The run loop [Built]
 
@@ -90,6 +90,5 @@ Rules for the `Execute` method: check first, change last. No reflection or gener
 As of `d52e7f4`:
 
 - **`ExecuteScript` always runs the chunk `main`.** It ignores `EntryPointName`, although the validator checks it ([G4](ImplementationGaps.md)).
-- `ExecuteChunk` does not catch `term`, and it does not set the exit code when it fails ([G3](ImplementationGaps.md)).
 - After `exit`, the same executor runs nothing more, but still returns `true` ([G5](ImplementationGaps.md)).
 - The table entry and the instruction object are created again for **every** instruction that runs, 56 bytes for `inc` ([G11](ImplementationGaps.md)).
