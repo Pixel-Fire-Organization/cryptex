@@ -57,6 +57,8 @@ internal static class CheckedMath
         }
     }
 
+    /// <param name="left">The first factor.</param>
+    /// <param name="right">The second factor.</param>
     /// <param name="maxBytes">
     ///     A larger result is refused before it is calculated. It may still be one byte too large, which the memory
     ///     notices.

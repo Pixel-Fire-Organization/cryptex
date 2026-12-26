@@ -91,7 +91,7 @@ public sealed class ExecutorMemory
 
         var offset = slot & PAGE_MASK;
         var val = m_pages[pageIndex][offset];
-        Charge(-(long)val.ContentBytes);
+        Charge(-val.ContentBytes);
         m_pages[pageIndex][offset] = VMValue.Undefined;
         return val;
     }
