@@ -10,7 +10,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 |---:|---|---|---|
 | 0 | `SYS0000_ErrorCodeNotFound` | Error code is not found! Maybe the error code is not included with the other error messages? Code: | Not raised. [`geterror`](OpCodes/VM/GetError.md) stores 0 when no error is pending. |
 | 1000 | `VM1000_NullEmptyStringForExternalFunction` | Tried to invoke an external function, but provided name that is null or empty! | Not raised. `ExternalExecutor.Invoke` writes the text "VM1000: " instead. |
-| 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | The script has no chunk named `main` |
+| 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | The script has no chunk with the name in `EntryPointName` |
 | 2001 | `VM2001_WrongOpCodePassedForScriptOpCode` | Script chunk instruction opcode is not equal to vm instruction! | Not raised |
 | 2002 | `VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction` | Instruction was supplied with incorrect amount of arguments! | Wrong number of operands |
 | 2003 | `VM2003_InvalidArgumentTypeSpecifiedForInstruction` | Instruction was supplied with invalid argument! | Wrong operand type, or `crash` with an unknown code |

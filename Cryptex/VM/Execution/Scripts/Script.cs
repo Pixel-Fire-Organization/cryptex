@@ -49,7 +49,7 @@ public sealed class Script
 
     internal ScriptChunk? GetChunk(string chunkName) => Chunks.FirstOrDefault(chunk => chunk.ChunkName == chunkName);
 
-    internal void Execute(Executor vm, string chunkName = "main")
+    internal void Execute(Executor vm, string chunkName)
     {
         var chunk = GetChunk(chunkName);
         if (chunk is not null)

@@ -11,7 +11,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | # | Gap | Effect |
 |---|---|---|
 | G1 | `read` parses a line, not a character | Differs from the design |
-| G4 | The entry point is ignored | The wrong chunk runs |
 | G5 | `exit` cannot be undone on an executor | Later runs do nothing |
 | G6 | The host cannot read the error code | Only text |
 | G8 | Duplicate chunk names are accepted | A chunk never runs |
@@ -25,22 +24,11 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G16 | Release files cannot be used | Wrong name, no exports |
 | G17 | Leftovers of removed features | Misleading for contributors |
 
-G4 looks the most urgent. It runs the wrong code without a sign.
-
 ## Running
 
 ### G1: `read` parses a line
 
 **Design:** `read` reads one character as an integer. **Code:** `ReadInstruction` calls `Console.ReadLine` and parses the line as an integer. The input `42` stores 42. The design has to say first whether the integer is the character's code or its digit value.
-
-### G4: the entry point is ignored
-
-`ExecuteScript` always runs the chunk `main`. A valid script with the entry point `start`:
-
-- fails with error 2000 if it has no chunk `main`,
-- runs `main` in place of `start` if it has both.
-
-**Fix:** pass `EntryPointName` in `Executor.ExecuteScript`.
 
 ### G5: exit state is never reset
 

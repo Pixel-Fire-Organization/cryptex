@@ -111,4 +111,37 @@ public sealed class VmExecutorTest
 
         Assert.True(executor.ExecuteScript());
     }
+
+    // A chunk that stores its marker in slot 0.
+    private static ScriptChunk MarkerChunk(string name, int constant) => new(name,
+        [new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(constant)])]);
+
+    [Fact]
+    public void ExecuteScript_StartsAtTheEntryPoint_WithoutMainChunk()
+    {
+        var executor = new Executor(new Script("entry", 1, "start", [MarkerChunk("start", 0)], Constants));
+
+        Assert.True(executor.ExecuteScript());
+        Assert.Equal(Constants[0], executor.GetValueInMemory(0));
+    }
+
+    [Fact]
+    public void ExecuteScript_StartsAtTheEntryPoint_WithMainChunk()
+    {
+        var executor = new Executor(new Script("entry", 1, "start",
+            [MarkerChunk("main", 1), MarkerChunk("start", 0)], Constants));
+
+        Assert.True(executor.ExecuteScript());
+        Assert.Equal(Constants[0], executor.GetValueInMemory(0));
+    }
+
+    [Fact]
+    public void ExecuteScript_MissingEntryPoint_Fails()
+    {
+        var executor = new Executor(new Script("entry", 1, "start", [MarkerChunk("main", 0)], Constants));
+
+        Assert.False(executor.ExecuteScript());
+        Assert.Equal(-1, executor.GetExitCode());
+        Assert.True(executor.GetValueInMemory(0).IsUndefined);
+    }
 }
