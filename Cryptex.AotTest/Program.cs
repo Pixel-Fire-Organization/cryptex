@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using Cryptex.TranspilerTesting;
 using Cryptex.VM.Assembler;
 using Cryptex.VM.Composition;
 using Cryptex.VM.Execution;
@@ -9,6 +10,7 @@ using Cryptex.VM.Execution.Scripts.Loaders;
 using Cryptex.VM.Execution.Scripts.Validation;
 using Cryptex.VM.Hooks;
 using JavaScriptTranspiler.Compilation;
+using JavaScriptTranspiler.Tests;
 
 // Run as a Native AOT build by CI. The tests on the normal runtime do not find what is missing in such a build.
 
@@ -28,15 +30,7 @@ Check("a script calls a hook", CallsHook());
 Check("text assembly is assembled, run and printed", Assembles());
 
 // One line for each front end.
-Check("JavaScript", Run(ScriptCompiler.Compile(
-    """
-    let sum = 0;
-    for (let i = 1; i <= 4; i++) { if (i != 2) sum += i << 1; }
-    console.log(sum);
-    console.log(1.5 * 3);
-    console.log('done');
-    return 7;
-    """)) is (7, ["16", "4.5", "done"]));
+CheckScenarios<JavaScriptFrontEnd>();
 Check("JavaScript error with a position", RefusesJavaScript("let a = 1;\n  a?.b;", 2, 3));
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
@@ -47,6 +41,24 @@ void Check(string name, bool passed)
     Console.WriteLine($"{(passed ? "ok    " : "FAILED")} {name}");
     if (!passed)
         failures++;
+}
+
+void CheckScenarios<TFrontEnd>() where TFrontEnd : IFrontEnd
+{
+    var common = Scenarios.SupportedNames<TFrontEnd>().ToArray();
+    // Without this, missing files would look like success.
+    Check($"{TFrontEnd.Name} has scenarios", common.Length > 0);
+    foreach (var name in common)
+        Report(name, Scenarios.RunCommon<TFrontEnd>(name));
+    foreach (var name in Scenarios.OwnNames<TFrontEnd>())
+        Report(name, Scenarios.RunOwn<TFrontEnd>(name));
+
+    void Report(string name, IReadOnlyList<string> differences)
+    {
+        Check($"{TFrontEnd.Name}: {name}", differences.Count == 0);
+        foreach (var difference in differences)
+            Console.WriteLine("       " + difference);
+    }
 }
 
 (int ExitCode, List<string> Output) Run(Script script)

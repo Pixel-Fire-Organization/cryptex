@@ -1,0 +1,108 @@
+=== (1,1): FunctionDeclaration is not supported.
+function f() {}
+=== (1,1): Only console.log can be called; functions and hooks are not supported yet.
+foo();
+=== (1,9): ArrayExpression is not supported.
+let a = [1];
+=== (1,9): ObjectExpression is not supported.
+let o = {};
+=== (1,1): 'var' is not supported; use 'let' or 'const'.
+var x = 1;
+=== (1,5): 'x' needs an initial value, which fixes its type.
+let x;
+=== (1,14): 'x' is a constant.
+const x = 1; x = 2;
+=== (1,12): A Integer variable cannot take a String.
+let x = 1; x = 'a';
+=== (1,12): A Integer variable cannot take a Float.
+let x = 1; x = 1.5;
+=== (1,13): 'y' is not declared at this point.
+console.log(y);
+=== (1,26): 'x' is not declared at this point.
+let x = 1; { console.log(x); let x = 2; }
+=== (1,13): Integer division is not supported because it would drop the remainder; write a float such as 10.0.
+console.log(5 / 2);
+=== (1,13): '>>>' is not supported because integers are unbounded and have no highest bit.
+console.log(8 >>> 2);
+=== (1,13): '<<' is not supported between Float and Float.
+console.log(1.5 << 2);
+=== (1,12): '>>>' is not supported because integers are unbounded and have no highest bit.
+let x = 8; x >>>= 1;
+=== (1,13): '+' is not supported between String and String.
+console.log('a' + 'b');
+=== (1,5): '==' is not supported between String and String.
+if ('a' == 'b') {}
+=== (1,9): A Integer cannot be used as a condition here.
+let x = 5 || 0;
+=== (1,1): Printing a boolean is not supported; the VM would print 1 or 0.
+console.log(1 < 2);
+=== (1,1): console.log takes exactly one argument.
+console.log(1, 2);
+=== (1,13): The literal 0x10 is not supported; use decimal numbers, strings or booleans.
+console.log(0x10);
+=== (1,1): SwitchStatement is not supported.
+switch (1) {}
+=== (1,9): '??' is not supported.
+let x = 1 ?? 2;
+=== (1,5): '??' is not supported.
+if (1 ?? 2) {}
+=== (1,9): The number 99999999999999999999999999999999 is out of range for a decimal.
+let f = 1.5 + 99999999999999999999999999999999;
+=== (2,3): ChainExpression is not supported.
+let a = true;
+  a?.b;
+=== (2,3): ImportExpression is not supported.
+let a = true;
+  import('x');
+=== (2,3): ForOfStatement is not supported.
+let a = true;
+  for (const x of [1]) {}
+=== (2,3): TemplateLiteral is not supported.
+let a = true;
+  `text`;
+=== (2,3): The literal null is not supported; use decimal numbers, strings or booleans.
+let a = true;
+  null;
+=== (2,3): The literal /a/ is not supported; use decimal numbers, strings or booleans.
+let a = true;
+  /a/;
+=== (2,3): The literal 08 is not supported; use decimal numbers, strings or booleans.
+let a = true;
+  08;
+=== (2,3): '&&=' is not supported.
+let a = true;
+  a &&= 1;
+=== (2,3): '??' is not supported.
+let a = true;
+  1 ?? 2;
+=== (2,3): '**' is not supported between Integer and Integer.
+let a = true;
+  1 ** 2;
+=== (2,3): 'typeof' is not supported for Integer.
+let a = true;
+  typeof 1;
+=== (2,9): Unexpected token ';'
+let b = 1;
+let a = ;
+=== (1,12): Unexpected end of input
+if (true) {
+=== (1,1): 'return' only takes an integer literal, which becomes the exit code.
+return -1;
+=== (2,1): 'return' only takes an integer literal, which becomes the exit code.
+let x = 1;
+return x;
+=== (1,1): Illegal break statement
+break;
+=== (2,5): Identifier 'x' has already been declared
+let x = 1;
+let x = 2;
+=== (1,5): Destructuring is not supported.
+let [a] = 1;
+=== (1,1): ClassDeclaration is not supported.
+class A {}
+=== (1,1): TryStatement is not supported.
+try {} catch {}
+=== (1,1): ThrowStatement is not supported.
+throw 1;
+=== (1,9): ConditionalExpression is not supported.
+let a = 1 ? 2 : 3;

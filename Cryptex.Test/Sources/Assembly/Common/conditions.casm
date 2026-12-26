@@ -1,0 +1,23 @@
+.chunk main
+    load $0, 0
+next:
+    load $1, 0
+    cmp $0, $1
+    jnq one
+    load $2, "zero"
+    jmp show
+one:
+    load $1, 1
+    cmp $0, $1
+    jnq many
+    load $2, "one"
+    jmp show
+many:
+    load $2, "many"
+show:
+    print $2
+    inc $0
+    load $1, 4
+    cmp $0, $1
+    jls next
+    ret

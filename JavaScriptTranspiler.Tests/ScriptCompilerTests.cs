@@ -83,13 +83,6 @@ public class ScriptCompilerTests
     }
 
     [Fact]
-    public void LogicalOperatorsShortCircuit()
-    {
-        var (output, _) = Run("let n = 0; if (false && n++ > 0) {} if (true || n++ > 0) {} console.log(n);");
-        Assert.Equal(["0"], output);
-    }
-
-    [Fact]
     public void LoopsWithBreakAndContinue()
     {
         var (output, _) = Run("""
@@ -138,37 +131,6 @@ public class ScriptCompilerTests
         Assert.Equal(exitCode, result.ExitCode);
     }
 
-    [Theory]
-    [InlineData("function f() {}")]
-    [InlineData("foo();")]
-    [InlineData("let a = [1];")]
-    [InlineData("let o = {};")]
-    [InlineData("var x = 1;")]
-    [InlineData("let x;")]
-    [InlineData("const x = 1; x = 2;")]
-    [InlineData("let x = 1; x = 'a';")]
-    [InlineData("let x = 1; x = 1.5;")]
-    [InlineData("console.log(y);")]
-    [InlineData("let x = 1; { console.log(x); let x = 2; }")]
-    [InlineData("console.log(5 / 2);")]
-    [InlineData("console.log(8 >>> 2);")]
-    [InlineData("console.log(1.5 << 2);")]
-    [InlineData("let x = 8; x >>>= 1;")]
-    [InlineData("console.log('a' + 'b');")]
-    [InlineData("if ('a' == 'b') {}")]
-    [InlineData("let x = 5 || 0;")]
-    [InlineData("console.log(1 < 2);")]
-    [InlineData("console.log(1, 2);")]
-    [InlineData("console.log(0x10);")]
-    [InlineData("switch (1) {}")]
-    [InlineData("let x = 1 ?? 2;")]
-    [InlineData("if (1 ?? 2) {}")]
-    [InlineData("let f = 1.5 + 99999999999999999999999999999999;")]
-    public void UnsupportedCodeIsRejected(string source)
-    {
-        Assert.Throws<ScriptCompileException>(() => ScriptCompiler.Compile(source));
-    }
-
     [Fact]
     public void TooManySlotsAreRejectedAtTheStatement()
     {
@@ -190,33 +152,6 @@ public class ScriptCompilerTests
         // The jump back to the start of the loop belongs to the loop again.
         Assert.Equal([(1, 1), (2, 1), (3, 3), (2, 1), (5, 1)], data.Positions.Select(p => (p.Line, p.Column)));
         Assert.Equal(data.Positions.OrderBy(p => p.Instruction), data.Positions);
-    }
-
-    [Fact]
-    public void ErrorsReportLineAndColumn()
-    {
-        var error = Assert.Throws<ScriptCompileException>(() => ScriptCompiler.Compile("let a = 1;\n  foo();"));
-        Assert.Equal((2, 3), (error.Line, error.Column));
-    }
-
-    [Theory]
-    [InlineData("a?.b;", "ChainExpression")]
-    [InlineData("import('x');", "ImportExpression")]
-    [InlineData("for (const x of [1]) {}", "ForOfStatement")]
-    [InlineData("`text`;", "TemplateLiteral")]
-    [InlineData("null;", "null")]
-    [InlineData("/a/;", "/a/")]
-    [InlineData("08;", "08")]
-    [InlineData("a &&= 1;", "'&&='")]
-    [InlineData("1 ?? 2;", "'??'")]
-    [InlineData("1 ** 2;", "'**'")]
-    [InlineData("typeof 1;", "'typeof'")]
-    public void UnsupportedSyntaxIsNamedWithItsPosition(string statement, string name)
-    {
-        var error = Assert.Throws<ScriptCompileException>(() => ScriptCompiler.Compile("let a = true;\n  " + statement));
-
-        Assert.Equal((2, 3), (error.Line, error.Column));
-        Assert.Contains(name, error.Message);
     }
 
     [Theory]

@@ -1,0 +1,24 @@
+.chunk main
+    load $0, "ab"
+    load $1, "cd"
+    strappend $0, $1
+    print $0
+    strlen $1, $0
+    print $1
+    strsub $1, $0, 1, 2
+    print $1
+    load $1, "abc"
+    load $2, "abd"
+    strcmp $1, $2
+    jge second
+    load $3, "less"
+    print $3
+second:
+    load $1, "a"
+    load $2, "a"
+    strcmp $1, $2
+    jnq end
+    load $3, "equal"
+    print $3
+end:
+    ret

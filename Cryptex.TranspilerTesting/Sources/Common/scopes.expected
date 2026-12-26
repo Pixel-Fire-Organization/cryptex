@@ -1,0 +1,4 @@
+# x is 1. In an inner block another x is 2, and in a block inside of that one y is x + 1.
+> 2
+> 3
+> 1

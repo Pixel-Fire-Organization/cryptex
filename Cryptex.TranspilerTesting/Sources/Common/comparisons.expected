@@ -1,0 +1,7 @@
+# For x = 3 one line for each true condition: x < 4, x <= 3, x == 3 and not x == 4, x > 5 or x != 4.
+# Also one that is false: x > 5 and x < 10.
+> less
+> not more
+> equal
+> or
+variable x = 3

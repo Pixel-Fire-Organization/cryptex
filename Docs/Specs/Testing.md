@@ -4,10 +4,12 @@ Tests, benchmarks and automation. Design section 14.4. [Built]
 
 ## Tests
 
-| Project | Tests | Covers |
-|---|---:|---|
-| `Cryptex.Test` | 437 | Every built instruction (`mod` only in a stress test), memory, executor, loader, binary format, validator, stress |
-| `JavaScriptTranspiler.Tests` | 102 | Expressions, conditions, loops, scope, rejected code, positions, stress |
+| Project | Covers |
+|---|---|
+| `Cryptex.Test` | Every instruction, memory, executor, loader, binary format, validator, assembler, stress |
+| `Cryptex.Cli.Tests` | The [command line](CommandLine.md) tool, started as a process |
+| `JavaScriptTranspiler.Tests` | The JavaScript front end |
+| `Cryptex.TranspilerTesting` | No tests of its own, but the shared tests for every source language |
 
 `Cryptex.AotTest` is not a test project but a small program. CI builds it with Native AOT on each platform and runs it, because the tests above run only on the normal runtime. See [Distribution](Distribution.md).
 
@@ -28,9 +30,41 @@ The design requires point 2. The rest follows the contributor rules, except poin
 
 Build test scripts with the helpers in `Args` (`Mem`, `Const`, `Label`, `Build`).
 
+### Source languages
+
+Every source language passes the same tests. They take a source file through the whole chain: compile, save, load, validate, run, and compare the output, the exit code and the variables of the first chunk.
+
+A test project needs three things for a language:
+
+1. A class that implements `IFrontEnd`: the name, the file extension and the compile function.
+2. An empty test class that derives from `FrontEndTest<TFrontEnd>`.
+3. The source files, copied to the output folder:
+
+| File in `Sources/<Name>` | Content |
+|---|---|
+| `Common/<scenario>.<extension>` | A common scenario in this language |
+| `Common/<scenario>.unsupported` | Instead of the source file: why the language cannot express the scenario |
+| `Own/<name>.<extension>` and `.expected` | A scenario that only this language has. Optional. |
+| `rejected.txt` | Code that must not compile. Each case is a line `=== (line,column): message` with the source after it. |
+
+The common scenarios are the `.expected` files in `Cryptex.TranspilerTesting/Sources/Common`. A test fails if a language has neither a source file nor a reason for one of them, so a new scenario cannot be forgotten.
+
+```text
+# A comment. This one says what the source has to do.
+> a line of output
+exit 7
+variable total = 13
+```
+
+`Game::Add(int, int) -> int` and `Game::Announce(string)` are the hooks that scenarios can call.
+
+Text assembly takes part as well. It has no variables or scopes, but it shows that each scenario works in the VM.
+
+`Cryptex.AotTest` runs the scenarios of each front end once more in a Native AOT build. A new front end adds its class and files to `Cryptex.AotTest.csproj` and one line to `Program.cs`.
+
 ### Stress tests
 
-In `Cryptex.Test` they are marked with the category `Stress`. `TranspilerStressTests` has no such mark, so the filter above skips it. They use very large integers, loops with 10,000 rounds and extreme bit patterns.
+They are marked with the category `Stress`, which the filter above selects. They use very large integers, loops with 10,000 rounds and extreme bit patterns.
 
 ## Benchmarks
 
@@ -47,6 +81,7 @@ Each benchmark includes creating an executor and running a short script, so the 
 | Workflow | Starts | Does |
 |---|---|---|
 | `dotnet-build.yml` | Every push | Restore, build, all tests |
+| `aot.yml` | Every push | Native AOT builds of `Cryptex.AotTest` and the command line tool, and their checks |
 | `inspect-code.yml` | Every push | ReSharper on the `Cryptex` project, results in GitHub's security tab |
 | `stress-and-benchmark.yml` | Every push, or by hand | Stress tests, benchmarks, comparison with the stored baseline |
 | `publish-cryptex-lib.yml` | By hand | See [AOT and distribution](Distribution.md) |
@@ -56,8 +91,3 @@ Each benchmark includes creating an executor and running a short script, so the 
 - `baseline.json` is empty, so the comparison is skipped. Start the workflow by hand with `update_baseline` to fill it.
 - On CI the benchmarks run as a "dry" job, which measures each once. One measurement can vary by far more than the 10 % that the comparison allows, so with a filled baseline it would fail at random.
 - The comparison also fails when a benchmark gets 10 % **faster**.
-
-## Planned
-
-- CI publishes an AOT build, **runs** it, and fails on AOT and trim warnings.
-- Tests for the versioning rule, signatures, limits and hooks, together with those features.

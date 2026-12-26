@@ -1,0 +1,31 @@
+.chunk main
+    load $0, 1          ; x
+    load $1, 2
+    load $2, 3
+    arg $1
+    arg $2
+    call $3, add
+    print $3
+    arg $2
+    call $3, square
+    arg $3
+    call $3, square
+    print $3
+    call $4, greet
+    print $0
+    ret
+
+.chunk add
+    add $0, $1
+    res $0
+    ret
+
+.chunk square
+    mul $0, $0
+    res $0
+    ret
+
+.chunk greet
+    load $0, "hello"
+    print $0
+    ret

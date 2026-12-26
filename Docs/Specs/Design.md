@@ -613,7 +613,7 @@ CI publishes `Cryptex.AotTest` for all four platforms and runs it. Any warning f
 |---|---|
 | CLI: `compile`, `check`, `run` | [Built] |
 | CLI: `inspect` for debug scripts only (section 8.2) | [Built], replaces the removed WPF inspector |
-| Unit and stress tests (254 core and 65 transpiler, all passing), benchmarks | [Built] |
+| Unit and stress tests, shared tests for all source languages, benchmarks | [Built] |
 
 ## 15. Roadmap
 

@@ -3,6 +3,7 @@ using JavaScriptTranspiler.Exceptions;
 
 namespace JavaScriptTranspiler.Tests;
 
+[Trait("Category", "Stress")]
 public class TranspilerStressTests
 {
     [Theory]

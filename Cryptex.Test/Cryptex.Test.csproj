@@ -28,4 +28,9 @@
       <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\Cryptex.TranspilerTesting\Cryptex.TranspilerTesting.csproj" />
+        <Content Include="Sources\**" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>

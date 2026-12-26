@@ -1,0 +1,8 @@
+# total: adds 0 to 9, but skips 2 and stops at 6. n: doubles 1 while it is below 100. pairs: counts in a loop of 3
+# with a loop of 4 inside.
+> 13
+> 128
+> 12
+variable total = 13
+variable n = 128
+variable pairs = 12

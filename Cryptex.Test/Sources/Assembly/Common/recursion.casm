@@ -1,0 +1,42 @@
+.chunk main
+    load $0, 20
+    arg $0
+    call $0, factorial
+    print $0
+    load $0, 15
+    arg $0
+    call $0, fibonacci
+    print $0
+    ret
+
+.chunk factorial
+    load $1, 1
+    cmp $0, $1
+    jgr more
+    res $1
+    ret
+more:
+    load $2, $0
+    dec $2
+    arg $2
+    call $2, factorial
+    mul $0, $2
+    res $0
+    ret
+
+.chunk fibonacci
+    load $1, 2
+    cmp $0, $1
+    jge more
+    res $0
+    ret
+more:
+    dec $0
+    arg $0
+    call $2, fibonacci
+    dec $0
+    arg $0
+    call $3, fibonacci
+    add $2, $3
+    res $2
+    ret

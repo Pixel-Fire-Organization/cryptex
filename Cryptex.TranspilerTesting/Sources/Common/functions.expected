@@ -1,0 +1,6 @@
+# add(2, 3), square(square(3)), a function without a result that prints, and an x that a function with its own x
+# does not change.
+> 5
+> 81
+> hello
+> 1

@@ -108,3 +108,4 @@ Points 1 and 5 come from the design. The others are [Suggested] and describe wha
 3. Report errors with line and column.
 4. Document each difference from the source language.
 5. Work under Native AOT.
+6. Pass the shared tests for source languages, see [Testing](Testing.md#source-languages).
