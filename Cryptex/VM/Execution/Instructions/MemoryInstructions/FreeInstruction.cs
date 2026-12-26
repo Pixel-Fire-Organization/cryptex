@@ -16,9 +16,7 @@ internal sealed class FreeInstruction : IInstruction
         if (c.Args[0].Type != InstructionArgumentType.MemoryAddress)
             throw new VMRuntimeException(ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
-        var removed = vm.GetMemory().RemoveSlot(c.Args[0].Value);
-        if (removed.IsUndefined)
-            throw new VMRuntimeException(ErrorCodes.VM2007_InvalidMemoryLocationSpecifiedAsArgument);
+        vm.GetMemory().RemoveSlot(c.Args[0].Value);
     }
 }
 

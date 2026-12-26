@@ -74,8 +74,12 @@ public sealed class Executor
     internal void SetCompareFlag(CompareFlag flag) => m_compareFlag = flag;
     internal void ClearCompareFlag() => m_compareFlag = CompareFlag.None;
 
+    /// <summary>Reports an error to the script. One that is fatal stops the script instead.</summary>
     internal void SetError(ErrorCodes code)
     {
+        if (!code.IsRecoverable())
+            throw new VMRuntimeException(code);
+
         m_hasError = true;
         m_errorCode = code;
     }

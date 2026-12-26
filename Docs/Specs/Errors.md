@@ -9,20 +9,17 @@ What happens when something goes wrong while a script runs. Design section 9.3. 
 | Effect | The script stops | The `Error` flag is set, the script continues |
 | The script can react | no | yes, with [`geterror`](../OpCodes/VM/GetError.md) |
 | Seen by the host | `ExecuteScript` returns `false`, and `LastError` has the details | `PendingError`, if the script never read the flag |
-| Today | Everything except invalid input | [`read`](../OpCodes/IntegratedFunctions/Read.md) with invalid input |
+| Raised today | Everything except invalid input | [`read`](../OpCodes/IntegratedFunctions/Read.md) with invalid input |
 
-[Proposed]: decide for each error which kind it is. Limit violations should be fatal, because a script must not be able to ignore its limits.
-
-The design already implies these:
+The table in [Error codes](../ErrorCodes.md) gives the kind of each code. The rule: an error is recoverable only if the **data** may be wrong although the script is right.
 
 | Error | Kind |
 |---|---|
-| Memory, size, budget and depth limits | Fatal [Proposed] |
-| `crash`, `term` | Fatal [Built] |
-| Invalid input, text that is not a number, position outside a string | Recoverable ([Built] for input) |
-| Wrong operands, wrong kinds, division by zero, invalid jump | Fatal today. Whether division by zero should be recoverable is open. |
-| A hook that is not declared or gets wrong arguments | Open question |
-| An exception inside a hook | A script error [Proposed], kind open |
+| Invalid input, text that is not a number, position outside a string | Recoverable |
+| Memory, size, budget and depth limits, cancellation | Fatal. A script must not be able to ignore its limits. |
+| Wrong operands, wrong kinds, division by zero, array index, invalid jump | Fatal |
+| A hook that is unknown, gets wrong arguments or throws an exception | Fatal |
+| `crash`, `term` | Fatal, whichever code `crash` names |
 
 ## Recovering
 

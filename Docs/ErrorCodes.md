@@ -6,42 +6,54 @@ Codes for errors that happen while a script **runs** are members of the `ErrorCo
 
 A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised" means that nothing in the VM raises the code itself.
 
-| Code | Name | Message | Raised when |
-|---:|---|---|---|
-| 0 | `SYS0000_ErrorCodeNotFound` | Error code is not found! Maybe the error code is not included with the other error messages? Code: | Not raised. [`geterror`](OpCodes/VM/GetError.md) stores 0 when no error is pending. |
-| 1000 | `VM1000_NullEmptyStringForExternalFunction` | Tried to invoke an external function, but provided name that is null or empty! | Not raised. `ExternalExecutor.Invoke` writes the text "VM1000: " instead. |
-| 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | The script has no chunk with the index in `EntryPoint` |
-| 2001 | `VM2001_WrongOpCodePassedForScriptOpCode` | Script chunk instruction opcode is not equal to vm instruction! | Not raised |
-| 2002 | `VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction` | Instruction was supplied with incorrect amount of arguments! | Wrong number of operands |
-| 2003 | `VM2003_InvalidArgumentTypeSpecifiedForInstruction` | Instruction was supplied with invalid argument! | Wrong operand type, or `crash` with an unknown code |
-| 2004 | `VM2004_MemoryArgumentIsNotANumber` | Instruction was supplied with memory argument that isn't a memory location! | Not raised |
-| 2005 | `VM2005_DecimalArgumentIsNotANumber` | Instruction was supplied with decimal argument that isn't a decimal number! | Not raised |
-| 2006 | `VM2006_ConstantsIndexOutOfRange` | A constant was being fetched with invalid index by an instruction! | A constant index is outside the constants block |
-| 2007 | `VM2007_InvalidMemoryLocationSpecifiedAsArgument` | Instruction was supplied with an argument that isn't a valid memory location! | A negative slot, or `free` or `print` on an empty slot |
-| 2008 | `VM2008_InvalidInstructionFoundInScriptChunk` | Invalid instruction was found in a script chunk! | The opcode is unknown or not built |
-| 2009 | `VM2009_ArgumentsWithMismatchedTypesSpecified` | Arguments with mismatched types supplied to an instruction! | Not raised. `cmp` on two different kinds raises 2011. |
-| 2010 | `VM2010_HexArgumentCannotBeAFloatingPointNumber` | Floating numbers cannot be in hex format! | Not raised. Left over from hex constants, which no longer exist. |
-| 2011 | `VM2011_InvalidDataTypeAtSpecifiedLocation` | Data at memory location is not valid or not in the specified format! | A slot is empty or holds the wrong kind, or a constant has the wrong kind |
-| 2012 | `VM2012_InstructionArgumentIsOutOfRange` | An argument of an instruction is out of it's range! | A jump leaves the chunk, or the value for `nop`, `crash` or a shift is too large (or negative, for `nop`) |
-| 2013 | `VM2013_UnknownInstructionOverloadSpecified` | An unknown instruction overload is specified in an instruction! | Not raised |
-| 2014 | `VM2014_InvalidInputProvided` | The provided input could not be converted to the expected data type. | `read` gets invalid input. The only **recoverable** error: it sets the `Error` flag and the script continues. |
-| 2015 | `VM2015_DivisionByZero` | Division by zero attempted. | `div`, `divf`, `divimm`, `mod` or `modimm` with a zero divisor |
-| 2016 | `VM2016_FloatOverflow` | The result is outside the range of a float. | `addf`, `subf`, `mulf`, `divf`, `incf` or `decf` with a result outside the range of `decimal` |
-| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | `shl`, `shlmem`, `mul` or `mulimm` with a result that .NET cannot represent |
-| 2018 | `VM2018_UnexpectedInternalError` | An unexpected error occurred inside the VM. | Any .NET exception that the VM did not expect. It stops the script and does not reach the host. |
-| 2019 | `VM2019_NegativeShiftAmount` | An integer cannot be shifted by a negative number of bits. | `shl`, `shr`, `shlmem` or `shrmem` with a negative amount |
-| 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
-| 2021 | `VM2021_IncompatibleScriptVersion` | The script was made for a VM version that this VM cannot run. | Running a script that was not validated. See [Versions](VM/Versions.md). |
-| 2022 | `VM2022_ScriptNotValidated` | The script has not passed validation, or was changed since. | Running a script without a successful `ScriptValidator.Validate` |
+| Code | Name | Message | Kind | Raised when |
+|---:|---|---|---|---|
+| 0 | `SYS0000_ErrorCodeNotFound` | Error code is not found! Maybe the error code is not included with the other error messages? Code: | - | Not raised. [`geterror`](OpCodes/VM/GetError.md) stores 0 when no error is pending. |
+| 1000 | `VM1000_NullEmptyStringForExternalFunction` | Tried to invoke an external function, but provided name that is null or empty! | Fatal | Not raised. `ExternalExecutor.Invoke` writes the text "VM1000: " instead. |
+| 2000 | `VM2000_NoChunkFoundToExecute` | Tried to execute a script chunk that doesn't exist! | Fatal | The script has no chunk with the index in `EntryPoint` |
+| 2001 | `VM2001_WrongOpCodePassedForScriptOpCode` | Script chunk instruction opcode is not equal to vm instruction! | Fatal | Not raised |
+| 2002 | `VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction` | Instruction was supplied with incorrect amount of arguments! | Fatal | Wrong number of operands |
+| 2003 | `VM2003_InvalidArgumentTypeSpecifiedForInstruction` | Instruction was supplied with invalid argument! | Fatal | Wrong operand type, or `crash` with an unknown code |
+| 2004 | `VM2004_MemoryArgumentIsNotANumber` | Instruction was supplied with memory argument that isn't a memory location! | Fatal | Not raised |
+| 2005 | `VM2005_DecimalArgumentIsNotANumber` | Instruction was supplied with decimal argument that isn't a decimal number! | Fatal | Not raised |
+| 2006 | `VM2006_ConstantsIndexOutOfRange` | A constant was being fetched with invalid index by an instruction! | Fatal | A constant index is outside the constants block |
+| 2007 | `VM2007_InvalidMemoryLocationSpecifiedAsArgument` | Instruction was supplied with an argument that isn't a valid memory location! | Fatal | A negative slot, or `print` on an empty slot |
+| 2008 | `VM2008_InvalidInstructionFoundInScriptChunk` | Invalid instruction was found in a script chunk! | Fatal | The opcode is unknown or not built |
+| 2009 | `VM2009_ArgumentsWithMismatchedTypesSpecified` | Arguments with mismatched types supplied to an instruction! | Fatal | Not raised. `cmp` on two different kinds raises 2011. |
+| 2010 | `VM2010_HexArgumentCannotBeAFloatingPointNumber` | Floating numbers cannot be in hex format! | Fatal | Not raised. Left over from hex constants, which no longer exist. |
+| 2011 | `VM2011_InvalidDataTypeAtSpecifiedLocation` | Data at memory location is not valid or not in the specified format! | Fatal | A slot is empty or holds the wrong kind, or a constant has the wrong kind |
+| 2012 | `VM2012_InstructionArgumentIsOutOfRange` | An argument of an instruction is out of it's range! | Fatal | A jump leaves the chunk, or the value for `nop`, `crash` or a shift is too large (or negative, for `nop`) |
+| 2013 | `VM2013_UnknownInstructionOverloadSpecified` | An unknown instruction overload is specified in an instruction! | Fatal | Not raised |
+| 2014 | `VM2014_InvalidInputProvided` | The provided input could not be converted to the expected data type. | Recoverable | `read` gets invalid input. It sets the `Error` flag and the script continues. |
+| 2015 | `VM2015_DivisionByZero` | Division by zero attempted. | Fatal | `div`, `divf`, `divimm`, `mod` or `modimm` with a zero divisor |
+| 2016 | `VM2016_FloatOverflow` | The result is outside the range of a float. | Fatal | `addf`, `subf`, `mulf`, `divf`, `incf` or `decf` with a result outside the range of `decimal` |
+| 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | Fatal | `shl`, `shlmem`, `mul` or `mulimm` with a result that .NET cannot represent |
+| 2018 | `VM2018_UnexpectedInternalError` | An unexpected error occurred inside the VM. | Fatal | Any .NET exception that the VM did not expect. It stops the script and does not reach the host. |
+| 2019 | `VM2019_NegativeShiftAmount` | An integer cannot be shifted by a negative number of bits. | Fatal | `shl`, `shr`, `shlmem` or `shrmem` with a negative amount |
+| 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Fatal | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
+| 2021 | `VM2021_IncompatibleScriptVersion` | The script was made for a VM version that this VM cannot run. | Fatal | Running a script that was not validated. See [Versions](VM/Versions.md). |
+| 2022 | `VM2022_ScriptNotValidated` | The script has not passed validation, or was changed since. | Fatal | Running a script without a successful `ScriptValidator.Validate` |
+| 2023 | `VM2023_SlotOutsideRegion` | The slot is outside the region of the chunk. | Fatal | [Planned], #44: A chunk with a region uses a slot outside it |
+| 2024 | `VM2024_MemoryLimitExceeded` | The script needs more memory than the host allows. | Fatal | [Planned], #38: A value, array or call frame does not fit in the memory limit |
+| 2025 | `VM2025_InstructionBudgetExceeded` | The script ran more instructions than the host allows. | Fatal | [Planned], #39: The instruction budget is used up |
+| 2026 | `VM2026_ExecutionCancelled` | The host cancelled the script. | Fatal | [Planned], #39: The host cancels a run |
+| 2027 | `VM2027_CallDepthExceeded` | Chunks call each other more deeply than the host allows. | Fatal | [Planned], #43: `call` at the deepest allowed level |
+| 2028 | `VM2028_TooManyCallArguments` | A call has more arguments than are allowed. | Fatal | [Planned], #43: `arg` or `call` with too many arguments |
+| 2029 | `VM2029_ReturnWithoutCall` | A chunk that was not called cannot return. | Fatal | [Planned], #43: `ret` without a `call`, if the design makes that an error |
+| 2030 | `VM2030_ArrayIndexOutOfRange` | The index is outside the array. | Fatal | [Planned], #46: `arraccess` or `arrset` with a wrong index |
+| 2031 | `VM2031_StringPositionOutOfRange` | The position is outside the string. | Recoverable | [Planned], #47: `strchar` or `strsub` with a wrong position |
+| 2032 | `VM2032_TextIsNotANumber` | The text is not a number. | Recoverable | [Planned], #47: `strnum` with other text |
+| 2033 | `VM2033_UnknownHook` | The hook is not declared by the script or not offered by the host. | Fatal | [Planned], #45: `exec` with an unknown hook |
+| 2034 | `VM2034_HookSignatureMismatch` | The hook has other arguments or another result. | Fatal | [Planned], #45: `exec` with a wrong number or kind of arguments, or a hook that returns the wrong kind |
+| 2035 | `VM2035_HookFailed` | The hook threw an exception. | Fatal | [Planned], #45: An exception inside a hook |
 
-Two rules would keep codes stable [Suggested]:
+A **fatal** error stops the script. A **recoverable** one sets the `Error` flag, and the script can ask for it. `ErrorCodesExtensions.IsRecoverable` tells them apart. An instruction cannot report a fatal code through the flag. See [Errors](Specs/Errors.md).
+
+Rules:
 
 - A code never changes its meaning and is never reused, because scripts can compare the number that `geterror` stores.
-- Every code gets a message in `ErrorCodesExtensions.ToMessage`. Today `crash` treats a code without a message as unknown.
-
-### Codes the design still needs
-
-The [design](Specs/Design.md) asks for checks that have no code yet: slot outside the region, memory limit, integer size limit, instruction budget, cancellation, call depth, too many arguments, `ret` without `call`, array or string index, unknown hook, hook signature, and an exception inside a hook. Their names and numbers are an open question.
+- Each cause has its own code. New codes get the next free number.
+- Every code has a message in `ErrorCodesExtensions.ToMessage`. `crash` treats a number without one as unknown.
 
 ## Validation codes
 

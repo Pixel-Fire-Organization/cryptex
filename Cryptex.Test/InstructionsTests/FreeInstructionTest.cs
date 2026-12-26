@@ -26,7 +26,7 @@ public sealed class FreeInstructionTest
     }
 
     [Fact]
-    public void TestFree_OnNonExistingAddress()
+    public void TestFree_OnEmptySlot_DoesNothing()
     {
         ScriptChunk mainChunk = new ScriptChunk("main", [
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
@@ -37,7 +37,7 @@ public sealed class FreeInstructionTest
             [VMValue.FromInteger(5), VMValue.FromInteger(6)]);
 
         Executor executor = TestExecutor.Create(script);
-        Assert.False(executor.ExecuteScript());
+        Assert.True(executor.ExecuteScript());
 
         VMValue memoryValue1 = executor.GetValueInMemory(1);
         VMValue memoryValue2 = executor.GetValueInMemory(2);

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.15 (draft for review) |
+| Version | 0.16 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -411,7 +411,7 @@ A new instruction is complete only when it has tests for each failing check. Tod
 
 A runtime error stops execution and `ExecuteScript` returns `false`. `LastError` tells the host the code, the chunk and the instruction. Each run starts with everything reset. `crash` raises a chosen error code. An error flag, read and cleared by `geterror`, lets a script recover; today only `read` sets it.
 
-[Proposed]: decide for each error whether it is recoverable (sets the flag) or fatal (stops the script). Limit violations should be fatal.
+Each code is either recoverable (sets the flag) or fatal (stops the script). Recoverable are only invalid input, text that is not a number, and a position outside a string. Limits, division by zero and all hook errors are fatal. See [Error codes](../ErrorCodes.md).
 
 ### 9.4 Versioning [Built]
 
@@ -668,3 +668,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.13 | 2026-12-25 | `major.minor` versions replace compatibility mode. A VM always uses the latest behaviour of an instruction |
 | 0.14 | 2026-12-25 | Debug and release builds. ECDSA P-256 with several keys, debug files refused by default, chunks found by index |
 | 0.15 | 2026-12-25 | `false` means a runtime error, with details in `LastError`. Each run resets everything. The executor refuses scripts that are not validated |
+| 0.16 | 2026-12-25 | Each error is fatal or recoverable, and the planned checks have codes. `free` on an empty slot does nothing |
