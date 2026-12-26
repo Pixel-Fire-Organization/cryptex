@@ -110,7 +110,7 @@ Floats print in the form of Python, but with up to 16 digits. Python writes up t
 
 ## The parser
 
-The source is read by [tree-sitter](https://github.com/tree-sitter/tree-sitter) with its [grammar for Python](https://github.com/tree-sitter/tree-sitter-python). Both are C code, and are stored in `PythonTranspiler/Native`, together with the few functions that C# calls. So **building the solution needs a C compiler**: clang on Windows, `cc` elsewhere. The library lies next to the program that uses the front end. A program with Native AOT contains it, if it imports `PythonTranspiler/Native.targets`.
+The source is read by [tree-sitter](https://github.com/tree-sitter/tree-sitter) with its [grammar for Python](https://github.com/tree-sitter/tree-sitter-python). Both are C code, and are stored in `Transpilers/PythonTranspiler/Native`, together with the few functions that C# calls. So **building the solution needs a C compiler**: clang on Windows, `cc` elsewhere. The library lies next to the program that uses the front end. A program with Native AOT contains it, if it imports `Transpilers/PythonTranspiler/Native.targets`.
 
 tree-sitter is made for editors. It accepts code that is not Python, and it repairs wrong code. The front end adds what is missing:
 

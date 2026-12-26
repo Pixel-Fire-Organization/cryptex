@@ -41,24 +41,23 @@ Two rules follow from the design:
 
 ## Projects
 
-| Project | Kind | Contents |
-|---|---|---|
-| `Cryptex` | Library, `net10.0` | The VM: model, composer, loader, validator, executor, hooks |
-| `Cryptex.Native` | Library with Native AOT | C functions for [programs without .NET](NativeLibrary.md) |
-| `Cryptex.Compiler` | Library, `net10.0` | Kinds and code generation, shared by all front ends |
-| `CSharpTranspiler` | Library, `net10.0` | [C#](CSharp.md) front end |
-| `JavaScriptTranspiler` | Console app, `net10.0` | JavaScript front end. Also runs a `.js` file. |
-| `LuaTranspiler` | Library, `net10.0` | [Lua](Lua.md) front end |
-| `PythonTranspiler` | Library, `net10.0`, with C code | [Python](Python.md) front end |
-| `Cryptex.Cli` | Console app, `net10.0` | The [command line](CommandLine.md) tool `cryptex` |
-| `CryptexTester` | Console app | Runs one fixed sample script, for trying things by hand |
-| `Cryptex.Test` | xUnit | Unit and stress tests of the VM |
-| `Cryptex.Cli.Tests`, `Cryptex.Compiler.Tests`, `Cryptex.Native.Tests` | xUnit | Tests of the tool, the shared code generation and the native library |
-| `Cryptex.TranspilerTesting` | Library | [Tests](Testing.md#source-languages) that every source language passes |
-| `Cryptex.PackageTest` | Console app, not in the solution | Uses the finished [packages](Distribution.md) |
-| `CSharpTranspiler.Tests`, `JavaScriptTranspiler.Tests`, `LuaTranspiler.Tests`, `PythonTranspiler.Tests` | xUnit | Tests of the front ends |
-| `Cryptex.Benchmarks` | BenchmarkDotNet | Speed of each instruction |
-| `Cryptex.AotTest` | Console app | Built with Native AOT and run by CI |
+The solution is `Cryptex.slnx`. Its folders are the ones on the disk.
+
+| Folder | Project | Kind | Contents |
+|---|---|---|---|
+| `Cryptex` | `Cryptex` | Library, `net10.0` | The VM: model, composer, loader, validator, executor, hooks |
+| | `Cryptex.Compiler` | Library, `net10.0` | Kinds and code generation, shared by all front ends |
+| | `Cryptex.Native` | Library with Native AOT | C functions for [programs without .NET](NativeLibrary.md) |
+| `CLI` | `Cryptex.Cli` | Console app, `net10.0` | The [command line](CommandLine.md) tool `cryptex` |
+| `Transpilers` | `CSharpTranspiler` | Library, `net10.0` | [C#](CSharp.md) front end |
+| | `JavaScriptTranspiler` | Console app, `net10.0` | JavaScript front end. Also runs a `.js` file. |
+| | `LuaTranspiler` | Library, `net10.0` | [Lua](Lua.md) front end |
+| | `PythonTranspiler` | Library, `net10.0`, with C code | [Python](Python.md) front end |
+| `Sandbox` | `CryptexTester` | Console app | Runs one fixed sample script, for trying things by hand |
+| `Tests` | `UnitTests`, `IntegrationTests`, `StressTests`, `PerformanceTests` | xUnit, BenchmarkDotNet | One project for each [type of test](Testing.md) |
+| | `Cryptex.TranspilerTesting` | Library | [Tests](Testing.md#source-languages) that every source language passes |
+| | `Cryptex.AotTest` | Console app | Built with Native AOT and run by CI |
+| | `Cryptex.PackageTest` | Console app, not in the solution | Uses the finished [packages](Distribution.md) |
 
 Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`), Acornima 1.9.6 (`JavaScriptTranspiler`), Roslyn 5.0.0 (`CSharpTranspiler`) and Loretta 0.2.13 (`LuaTranspiler`). `PythonTranspiler` contains the source of tree-sitter 0.27.3 and of its Python grammar 0.25.0.
 

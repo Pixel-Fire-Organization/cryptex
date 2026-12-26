@@ -35,13 +35,13 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build
-        run: dotnet build PythonTranspiler -c Release
+        run: dotnet build Transpilers/PythonTranspiler -c Release
 
       - name: Upload the parser
         uses: actions/upload-artifact@v4
         with:
           name: windows-parser
-          path: PythonTranspiler/obj/native/win-x64/cryptex_python.dll
+          path: Transpilers/PythonTranspiler/obj/native/win-x64/cryptex_python.dll
           if-no-files-found: error
 
   pack:
@@ -71,7 +71,7 @@ jobs:
       # .NET 10 runs with glibc 2.27 and later, so the parser must not need a newer one.
       - name: Check the parser for Linux
         run: |
-          newest="$(objdump -T PythonTranspiler/obj/native/linux-x64/libcryptex_python.so | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1)"
+          newest="$(objdump -T Transpilers/PythonTranspiler/obj/native/linux-x64/libcryptex_python.so | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1)"
           echo "The parser needs $newest."
           [ "$(printf '%s\n' "$newest" GLIBC_2.27 | sort -V | tail -1)" = GLIBC_2.27 ]
 

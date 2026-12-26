@@ -19,26 +19,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # The Python front end contains C code.
-      - name: Install the C compiler
-        run: apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev
-
       - name: Cache dotnet packages
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-dotnet-${{ hashFiles('**/*.csproj', '**/*.sln') }}
+          key: ${{ runner.os }}-dotnet-${{ hashFiles('**/*.csproj', '**/*.slnx') }}
           restore-keys: |
             ${{ runner.os }}-dotnet-
 
       - name: Restore dependencies
-        run: dotnet restore
+        run: dotnet restore Tests/StressTests
 
       - name: Build
-        run: dotnet build --no-restore --configuration Release
+        run: dotnet build Tests/StressTests --no-restore --configuration Release
 
       - name: Run stress tests
-        run: dotnet test --no-build --configuration Release --filter "Category=Stress" --logger "console;verbosity=normal"
+        run: dotnet test Tests/StressTests --no-build --configuration Release --logger "console;verbosity=normal"
 
   # Compares with the commit in .github/benchmarks/baseline.json, on the same computer. See Docs/Specs/Testing.md.
   benchmarks:

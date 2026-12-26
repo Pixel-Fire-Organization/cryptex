@@ -4,25 +4,32 @@ Tests, benchmarks and automation. Design section 14.4. [Built]
 
 ## Tests
 
-| Project | Covers |
-|---|---|
-| `Cryptex.Test` | Every instruction, memory, executor, loader, binary format, validator, assembler, stress |
-| `Cryptex.Cli.Tests` | The [command line](CommandLine.md) tool, started as a process |
-| `Cryptex.Compiler.Tests` | Kinds and code generation, with a small language that only exists there |
-| `Cryptex.Native.Tests` | The functions of the [native library](NativeLibrary.md). CI also uses the finished library in a C program. |
-| `CSharpTranspiler.Tests` | The C# front end. The real compiler also has to accept every scenario. |
-| `JavaScriptTranspiler.Tests` | The JavaScript front end |
-| `LuaTranspiler.Tests` | The Lua front end. Every scenario also runs in the real Lua 5.4, from the package KeraLua. |
-| `Cryptex.PackageTest` | The finished packages, in CI on Windows and Linux. See [Distribution](Distribution.md). |
-| `PythonTranspiler.Tests` | The Python front end. Every scenario also runs in the real Python, so `python3` or `python` 3.10 or later must be installed. |
-| `Cryptex.TranspilerTesting` | No tests of its own, but the shared tests for every source language |
+Every type of test has its own project, so that each can run alone.
 
-`Cryptex.AotTest` is not a test project but a small program. CI builds it with Native AOT on each platform and runs it, because the tests above run only on the normal runtime. See [Distribution](Distribution.md).
+| Project | Type | What belongs there |
+|---|---|---|
+| `UnitTests` | Unit | One part, called directly: instructions, memory, executor, loader, validator, assembler, code generation, limits of the parsers, and the functions of the [native library](NativeLibrary.md) |
+| `IntegrationTests` | Integration | From a source file to the result of the run, in every [source language](#source-languages). The [command line](CommandLine.md) tool, started as a process. Comparisons with the real language. |
+| `StressTests` | Stress | Very large integers, loops with 10,000 rounds, extreme bit patterns and large sources |
+| `PerformanceTests` | Performance | [Benchmarks](#benchmarks). A program, not run by `dotnet test`. |
+
+Each has a folder for every part it tests, such as `Cryptex`, `Compiler` or `Python`.
 
 ```bash
-dotnet test --configuration Release
-dotnet test --configuration Release --filter "Category=Stress"
+dotnet test --configuration Release                       # unit, integration and stress
+dotnet test Tests/UnitTests --configuration Release       # one type
+dotnet test Tests/IntegrationTests --configuration Release --filter "FullyQualifiedName~PythonTranspiler"
 ```
+
+For C#, the real compiler also has to accept every scenario. For Lua and Python, every scenario also runs in the real language: Lua 5.4 from the package KeraLua, and `python3` or `python` 3.10 or later, which must be installed. JavaScript is only compared with the expected results.
+
+These are no test projects, but help with testing:
+
+| Project | Purpose |
+|---|---|
+| `Cryptex.TranspilerTesting` | The tests that all source languages share. `IntegrationTests` runs them. |
+| `Cryptex.AotTest` | A small program that CI builds with Native AOT on each platform and runs, because the tests run only on the normal runtime. See [Distribution](Distribution.md). |
+| `Cryptex.PackageTest` | Uses the finished packages, in CI on Windows and Linux. Not in the solution, because it needs them. |
 
 ### What an instruction needs
 
@@ -40,7 +47,7 @@ Build test scripts with the helpers in `Args` (`Mem`, `Const`, `Label`, `Build`)
 
 Every source language passes the same tests. They take a source file through the whole chain: compile, save, load, validate, run, and compare the output, the exit code and the variables of the first chunk.
 
-A test project needs three things for a language:
+A new language needs three things in `Tests/IntegrationTests`:
 
 1. A class that implements `IFrontEnd`: the name, the file extension and the compile function.
 2. An empty test class that derives from `FrontEndTest<TFrontEnd>`.
@@ -53,7 +60,7 @@ A test project needs three things for a language:
 | `Own/<name>.<extension>` and `.expected` | A scenario that only this language has. Optional. |
 | `rejected.txt` | Code that must not compile. Each case is a line `=== (line,column): message` with the source after it. |
 
-The common scenarios are the `.expected` files in `Cryptex.TranspilerTesting/Sources/Common`. A test fails if a language has neither a source file nor a reason for one of them, so a new scenario cannot be forgotten.
+The common scenarios are the `.expected` files in `Tests/Cryptex.TranspilerTesting/Sources/Common`. A test fails if a language has neither a source file nor a reason for one of them, so a new scenario cannot be forgotten.
 
 ```text
 # A comment. This one says what the source has to do.
@@ -66,18 +73,14 @@ variable total = 13
 
 Text assembly takes part as well. It has no variables or scopes, but it shows that each scenario works in the VM.
 
-`Cryptex.AotTest` runs the scenarios of each front end once more in a Native AOT build. A new front end adds its class and files to `Cryptex.AotTest.csproj` and one line to `Program.cs`.
-
-### Stress tests
-
-They are marked with the category `Stress`, which the filter above selects. They use very large integers, loops with 10,000 rounds and extreme bit patterns.
+`Cryptex.AotTest` runs the scenarios of each front end once more in a Native AOT build. It takes the classes and files from `IntegrationTests`. A new front end needs a reference in the project file and one line in `Program.cs`.
 
 ## Benchmarks
 
-`Cryptex.Benchmarks` uses BenchmarkDotNet and has a benchmark for every instruction. A new instruction needs one too.
+`PerformanceTests` uses BenchmarkDotNet and has a benchmark for every instruction. A new instruction needs one too.
 
 ```bash
-dotnet run --project Cryptex.Benchmarks --configuration Release -- --filter "*"
+dotnet run --project Tests/PerformanceTests --configuration Release -- --filter "*"
 ```
 
 A benchmark repeats a short script 1,000 times in one chunk, so its time in microseconds is about the time of one repetition in nanoseconds. That includes loading the operands. `exit`, `crash` and `term` end a script, so they run once.
@@ -112,9 +115,9 @@ python3 .github/scripts/compare_benchmarks.py results     # the same comparison,
 
 | Workflow | Starts | Does |
 |---|---|---|
-| `dotnet-build.yml` | Every push | Restore, build, all tests |
+| `dotnet-build.yml` | Every push | Restore, build, unit and integration tests |
 | `aot.yml` | Every push | Native AOT builds of `Cryptex.AotTest`, the command line tool and the native library, and their checks |
-| `inspect-code.yml` | Every push | ReSharper on the `Cryptex` project, results in GitHub's security tab |
+| `inspect-code.yml` | Every push | ReSharper on the projects in the folder `Cryptex`, results in GitHub's security tab |
 | `stress-and-benchmark.yml` | Every push, or by hand | Stress tests, and benchmarks compared with the baseline |
 | `packages.yml` | Every push | Builds the NuGet packages and uses them on Windows and Linux |
 | `publish-cryptex-lib.yml` | By hand | See [AOT and distribution](Distribution.md) |

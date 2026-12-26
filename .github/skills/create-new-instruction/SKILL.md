@@ -20,8 +20,8 @@ Use this skill when adding a brand-new opcode/instruction to the Cryptex VM.
 
 ## Checklist
 
-1. **Define the opcode** in `Cryptex/VM/Execution/OperationCodes/OpCodes.cs` — add a new enum member (`OpCodes : byte`) directly before `__LAST`, so that no existing number changes, following the existing naming pattern and inline comment style.
-2. **Create the instruction class** under the appropriate sub-folder of `Cryptex/VM/Execution/Instructions/`:
+1. **Define the opcode** in `Cryptex/Cryptex/VM/Execution/OperationCodes/OpCodes.cs` — add a new enum member (`OpCodes : byte`) directly before `__LAST`, so that no existing number changes, following the existing naming pattern and inline comment style.
+2. **Create the instruction class** under the appropriate sub-folder of `Cryptex/Cryptex/VM/Execution/Instructions/`:
    - `MathInstructions/` for arithmetic
    - `BitwiseInstructions/` for bitwise operations
    - `MemoryInstructions/` for memory management
@@ -42,10 +42,10 @@ Use this skill when adding a brand-new opcode/instruction to the Cryptex VM.
      - Validate and read all arguments at the top; throw `VMRuntimeException` immediately on any error.
      - Early exit: never continue execution after detecting an invalid state.
    - **AOT rules** — do not use `dynamic`, reflection, `Activator.CreateInstance`, or any API annotated `[RequiresDynamicCode]` / `[RequiresUnreferencedCode]`.
-4. **Register the instruction** in `OpCodeInfo.Create` in `Cryptex/VM/Execution/OperationCodes/OpCodeInfo.cs` — the version that introduces it, the smallest number of operands, the object and the allowed type of each operand. The types must match the checks in `Execute()`; `OpCodeTableTest` compares them. If the operand must be an integer constant, add the opcode to `ConstantRules`.
+4. **Register the instruction** in `OpCodeInfo.Create` in `Cryptex/Cryptex/VM/Execution/OperationCodes/OpCodeInfo.cs` — the version that introduces it, the smallest number of operands, the object and the allowed type of each operand. The types must match the checks in `Execute()`; `OpCodeTableTest` compares them. If the operand must be an integer constant, add the opcode to `ConstantRules`.
 5. **Add documentation** in `Docs/OpCodes/<Category>/<Name>.md` following the existing template (Signature, Description, Operands, Checks, Flags, Example).
 6. **Update the opcode table** in `Docs/OpCodes/OpCodes.md` — set the number, the status and the VM version.
-7. **Write unit tests** in `Cryptex.Test/InstructionsTests/<Name>InstructionTest.cs` covering:
+7. **Write unit tests** in `Tests/UnitTests/Cryptex/InstructionsTests/<Name>InstructionTest.cs` covering:
    - Correct input values (happy path)
    - Wrong argument types
    - Too few arguments
@@ -65,7 +65,7 @@ Use this skill when adding a brand-new opcode/instruction to the Cryptex VM.
 - Opcode enum member: `PascalCase` (e.g., `Mul`, `MulF`, `AddImm`, `Shl`)
 - Instruction class: `<Name>Instruction` (e.g., `MulInstruction`, `AddImmInstruction`)
 - Test class: `<Name>InstructionTest` (e.g., `MulInstructionTest`)
-- Test file: `Cryptex.Test/InstructionsTests/<Name>InstructionTest.cs`
+- Test file: `Tests/UnitTests/Cryptex/InstructionsTests/<Name>InstructionTest.cs`
 - Doc file: `Docs/OpCodes/<Category>/<Name>.md`
 
 ## Argument Types Reference

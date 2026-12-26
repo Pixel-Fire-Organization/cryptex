@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Tests of single parts, without other programs. See Docs/Specs/Testing.md for the types of tests. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="8.0.0" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Xunit" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Cryptex\Cryptex\Cryptex.csproj" />
+        <ProjectReference Include="..\..\Cryptex\Cryptex.Compiler\Cryptex.Compiler.csproj" />
+        <ProjectReference Include="..\..\Cryptex\Cryptex.Native\Cryptex.Native.csproj" />
+        <ProjectReference Include="..\..\Transpilers\CSharpTranspiler\CSharpTranspiler.csproj" />
+        <ProjectReference Include="..\..\Transpilers\LuaTranspiler\LuaTranspiler.csproj" />
+        <ProjectReference Include="..\..\Transpilers\PythonTranspiler\PythonTranspiler.csproj" />
+    </ItemGroup>
+
+</Project>

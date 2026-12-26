@@ -51,7 +51,7 @@ Follow these conventions precisely when writing or modifying C# code in this rep
 - One blank line between methods; no trailing blank lines at the end of a file.
 - Expression-bodied members are acceptable for simple single-expression properties and methods (e.g., `public string DumpMemory() => m_memory.DumpMemory();`).
 - Braces on their own lines (Allman style).
-- Unsafe code is permitted only in `Cryptex/Cryptex.csproj` where `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>` is set.
+- Unsafe code is permitted only in `Cryptex/Cryptex/Cryptex.csproj` where `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>` is set.
 
 ## Serialization (MessagePack)
 

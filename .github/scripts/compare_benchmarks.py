@@ -13,6 +13,7 @@ import tempfile
 from dataclasses import dataclass, field
 
 REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PROJECT = "Tests/PerformanceTests"
 BASELINE = os.path.join(REPOSITORY, ".github", "benchmarks", "baseline.json")
 
 # A benchmark is slower if it needs this much more time in every round.
@@ -136,7 +137,7 @@ def main():
         try:
             versions = {"baseline": checkout, "current": REPOSITORY}
             for folder in versions.values():
-                run("dotnet", "build", "Cryptex.Benchmarks", "-c", "Release", "-v", "quiet", folder=folder)
+                run("dotnet", "build", PROJECT, "-c", "Release", "-v", "quiet", folder=folder)
 
             counts = {"baseline": 0, "current": 0}
 
@@ -145,7 +146,7 @@ def main():
                 target = os.path.join(results, f"{version}-{counts[version]}")
                 filters = ["*"] if names is None else [f"*.{name}" for name in names]
                 with open(target + ".log", "w", encoding="utf-8") as log:
-                    run("dotnet", "run", "--project", "Cryptex.Benchmarks", "-c", "Release", "--no-build", "--",
+                    run("dotnet", "run", "--project", PROJECT, "-c", "Release", "--no-build", "--",
                         "--filter", *filters, "--exporters", "json", "--artifacts", target, folder=versions[version], output=log)
                 return read_results(target)
 

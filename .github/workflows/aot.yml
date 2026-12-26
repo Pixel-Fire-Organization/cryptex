@@ -37,22 +37,24 @@ jobs:
 
       # The project treats every warning as an error.
       - name: Publish with Native AOT
-        run: dotnet publish Cryptex.AotTest -c Release -r ${{ matrix.rid }} --output aot
+        run: dotnet publish Tests/Cryptex.AotTest -c Release -r ${{ matrix.rid }} --output aot
 
       - name: Run the checks
         shell: bash
         run: ./aot/Cryptex.AotTest
 
       - name: Publish the command line tool
-        run: dotnet publish Cryptex.Cli -c Release -r ${{ matrix.rid }} --output cli
+        run: dotnet publish CLI/Cryptex.Cli -c Release -r ${{ matrix.rid }} --output published-tool
 
       - name: Test the command line tool
         shell: bash
         run: |
-          program="$PWD/cli/cryptex"
+          program="$PWD/published-tool/cryptex"
           if [ "$RUNNER_OS" = Windows ]; then program="$(cygpath -m "$program.exe")"; fi
           echo "CRYPTEX_PROGRAM=$program" >> "$GITHUB_ENV"
-          CRYPTEX_PROGRAM="$program" dotnet test Cryptex.Cli.Tests -c Release
+          CRYPTEX_PROGRAM="$program" dotnet test Tests/IntegrationTests -c Release --filter "FullyQualifiedName~Cryptex.Cli.Tests" | tee tests.log
+          # A filter that finds no test is no failure for dotnet.
+          grep -q "Passed!" tests.log
 
       - name: Publish the native library
         shell: bash

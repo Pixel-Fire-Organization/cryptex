@@ -21,7 +21,7 @@ Perform a thorough code review of the changes in the current working branch or t
 - [ ] Are domain-specific exceptions from `Cryptex.Exceptions/` used instead of generic ones?
 
 ### Tests
-- [ ] Does every new instruction or changed instruction have a corresponding test class in `Cryptex.Test/InstructionsTests/`?
+- [ ] Does every new instruction or changed instruction have a corresponding test class in `Tests/UnitTests/Cryptex/InstructionsTests/`?
 - [ ] Are happy-path, wrong-type, too-few-args, too-many-args, and no-args scenarios covered?
 - [ ] Do tests compare `GetValueInMemory()` results with the expected `VMValue`?
 

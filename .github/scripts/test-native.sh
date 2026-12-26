@@ -11,16 +11,16 @@ trap 'rm -rf "$folder"' EXIT
 cd "$folder"
 
 scripts=()
-for source in "$repository"/Cryptex.PackageTest/Scripts/*; do
+for source in "$repository"/Tests/Cryptex.PackageTest/Scripts/*; do
   script="${source##*.}.crx"
   "$cryptex" compile "$source" -o "$script"
   scripts+=("$script")
 done
 openssl ecparam -name prime256v1 -genkey -noout -out private.pem
 openssl ec -in private.pem -pubout -outform DER -out public.der
-"$cryptex" compile "$repository/Cryptex.PackageTest/Scripts/test.js" -o signed.crx --release --key private.pem
+"$cryptex" compile "$repository/Tests/Cryptex.PackageTest/Scripts/test.js" -o signed.crx --release --key private.pem
 
-cp "$repository/Cryptex.Native.Tests/C/test.c" .
+cp "$repository/Tests/IntegrationTests/Native/test.c" .
 warnings=(-std=c99 -Wall -Wextra -Wpedantic -Werror)
 if [ -f "$library/cryptex_native.lib" ]; then
   cp "$library"/cryptex_native.* .

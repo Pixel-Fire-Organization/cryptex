@@ -10,13 +10,13 @@ mkdir -p "$folder"
 
 published="$(mktemp -d)"
 trap 'rm -rf "$published"' EXIT
-dotnet publish Cryptex.Native -c Release -r "$platform" -o "$published"
+dotnet publish Cryptex/Cryptex.Native -c Release -r "$platform" -o "$published"
 
 # The DLL keeps its name, because the import library contains it.
 case "$platform" in
   win-*)
     cp "$published/cryptex_native.dll" "$folder"
-    cp "Cryptex.Native/bin/Release/net10.0/$platform/native/cryptex_native.lib" "$folder"
+    cp "Cryptex/Cryptex.Native/bin/Release/net10.0/$platform/native/cryptex_native.lib" "$folder"
     ;;
   *)
     cp "$published/cryptex_native.so" "$folder/libcryptex_native.so"
@@ -29,11 +29,11 @@ case "$platform" in
     fi
     ;;
 esac
-cp Cryptex.Native/cryptex.h Cryptex.Native/THIRD-PARTY-NOTICES.txt LICENSE "$folder"
+cp Cryptex/Cryptex.Native/cryptex.h Cryptex/Cryptex.Native/THIRD-PARTY-NOTICES.txt LICENSE "$folder"
 
 # The library contains parts of .NET, which has notices of its own.
 packages="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
-version="$(grep -oE 'ILCompiler/[0-9][^"]*' -i -m 1 Cryptex.Native/obj/project.assets.json | cut -d / -f 2)"
+version="$(grep -oE 'ILCompiler/[0-9][^"]*' -i -m 1 Cryptex/Cryptex.Native/obj/project.assets.json | cut -d / -f 2)"
 cp "$packages/microsoft.dotnet.ilcompiler/$version/THIRD-PARTY-NOTICES.TXT" "$folder/DOTNET-NOTICES.txt"
 
 tar -czf "$folder.tar.gz" -C "$2" "cryptex-$platform"

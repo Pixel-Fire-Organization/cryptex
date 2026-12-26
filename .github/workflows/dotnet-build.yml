@@ -24,13 +24,19 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-dotnet-${{ hashFiles('**/*.csproj', '**/*.sln') }}
+          key: ${{ runner.os }}-dotnet-${{ hashFiles('**/*.csproj', '**/*.slnx') }}
           restore-keys: |
             ${{ runner.os }}-dotnet-
 
-      - name: Run Build and Test
+      - name: Build
         run: |
-          REPORTS_PATH=./test-reports/build_${{ github.run_number }}
           dotnet restore
           dotnet build --no-restore --configuration Release
-          dotnet test --no-build --configuration Release
+
+      # stress-and-benchmark.yml runs the other types of tests.
+      - name: Unit tests
+        run: dotnet test Tests/UnitTests --no-build --configuration Release
+
+      - name: Integration tests
+        if: ${{ !cancelled() }}
+        run: dotnet test Tests/IntegrationTests --no-build --configuration Release
