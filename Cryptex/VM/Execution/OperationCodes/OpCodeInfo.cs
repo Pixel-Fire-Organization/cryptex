@@ -147,6 +147,16 @@ internal readonly struct OpCodeInfo
         OpCodes.RandomF => new OpCodeInfo(s_version10, 1, new RandomFInstruction(), AllowedArgTypes.MemoryAddress),
         OpCodes.ShlMem => new OpCodeInfo(s_version10, 2, new ShlMemInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
         OpCodes.ShrMem => new OpCodeInfo(s_version10, 2, new ShrMemInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.IToF => new OpCodeInfo(s_version10, 1, new IToFInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.FToI => new OpCodeInfo(s_version10, 1, new FToIInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.Pow => new OpCodeInfo(s_version10, 2, new PowInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.Neg => new OpCodeInfo(s_version10, 1, new NegInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.Abs => new OpCodeInfo(s_version10, 1, new AbsInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.Min => new OpCodeInfo(s_version10, 2, new MinInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.Max => new OpCodeInfo(s_version10, 2, new MaxInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.Swap => new OpCodeInfo(s_version10, 2, new SwapInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.Type => new OpCodeInfo(s_version10, 2, new TypeInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.JErr => new OpCodeInfo(s_version10, 1, new JErrInstruction(), AllowedArgTypes.Label),
         _ => default,
     };
 }

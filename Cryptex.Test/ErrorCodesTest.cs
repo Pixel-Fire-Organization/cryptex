@@ -21,7 +21,7 @@ public sealed class ErrorCodesTest
             ErrorCodes.VM2014_InvalidInputProvided,
             ErrorCodes.VM2031_StringPositionOutOfRange,
             ErrorCodes.VM2032_TextIsNotANumber,
-            ErrorCodes.VM2037_NoInputAvailable
+            ErrorCodes.VM2037_NoInputAvailable, ErrorCodes.VM2040_IntegerOutsideFloatRange
         ],
         Enum.GetValues<ErrorCodes>().Where(code => code.IsRecoverable()));
 

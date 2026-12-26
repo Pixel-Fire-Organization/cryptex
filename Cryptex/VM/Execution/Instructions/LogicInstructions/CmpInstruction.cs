@@ -20,15 +20,7 @@ internal sealed class CmpInstruction : IInstruction
         var aVal = vm.GetMemory().GetSlot(c.Args[0].Value);
         var bVal = vm.GetMemory().GetSlot(c.Args[1].Value);
 
-        if (aVal.Kind != bVal.Kind || (!aVal.IsInteger && !aVal.IsFloat))
-            throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
-
-        int cmp;
-        if (aVal.IsInteger)
-            cmp = IntegerMath.Compare(aVal, bVal);
-        else
-            cmp = aVal.AsFloat().CompareTo(bVal.AsFloat());
-
+        var cmp = NumberMath.Compare(aVal, bVal);
         vm.SetCompareFlag(cmp == 0 ? CompareFlag.Equals
                         : cmp > 0  ? CompareFlag.Greater
                                    : CompareFlag.Less);

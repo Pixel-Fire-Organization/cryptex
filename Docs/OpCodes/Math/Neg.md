@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | Not assigned. The instruction is not in the code yet. |
+| Status | [Built], since VM version 1 |
+| Opcode | 71 (`0x47`) |
 | Category | [Math](../OpCodes.md) |
 
 ## Signature
@@ -19,7 +19,7 @@ Changes the sign of the number in `$A`.
 ### Remarks
 
 - `$A = -[$A]`
-- Works for integers and floats.
+- Works for integers and floats. A float keeps its scale.
 
 ## Operands
 
@@ -29,11 +29,15 @@ Changes the sign of the number in `$A`.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- Slots are in range
-- `[$A]` is a number
-- Result size
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 1 operand | `VM2002` | Built |
+| `$A` is MemoryAddress | `VM2003` | Built |
+| `$A` holds an integer or a float | `VM2011` | Built |
+| The result is within the size limit | `VM2017` | Built |
 
 ## Example
 

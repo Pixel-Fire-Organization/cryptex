@@ -15,7 +15,7 @@ public sealed class RandomInstructionTest
         Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
-        Assert.True(executor.GetValueInMemory(1).IsInteger);
+        Assert.InRange(executor.GetValueInMemory(1).AsInteger(), 0, long.MaxValue - 1);
     }
 
     [Fact]

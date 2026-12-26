@@ -68,7 +68,7 @@ Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with emp
 
 `ExecutorLimits.MaxIntegerSize` limits one integer, by default to 8 KiB, about 19,700 digits. A larger result stops the script with `VM2017`.
 
-- `mul`, `mulimm`, `shl` and `shlmem` check the size before they calculate. Other instructions can add only one bit.
+- `mul`, `mulimm`, `shl`, `shlmem` and `pow` check the size before they calculate. Other instructions can add only one bit.
 - The limit also bounds the time of one instruction. At the default limit a multiplication takes about 0.2 ms and `print` about 3 ms.
 - The validator refuses larger constants. The loader refuses the text of a much larger one without parsing it.
 

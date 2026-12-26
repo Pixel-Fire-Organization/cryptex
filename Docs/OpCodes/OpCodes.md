@@ -60,13 +60,13 @@ The number is the byte stored in a [binary script](../Specs/BinaryFormat.md). It
 | [`mulimm $A, X`](Math/MulImm.md) | Multiplies the integer in `$A` by the constant `X`. | 20 | ✔ | 1 |
 | [`divimm $A, X`](Math/DivImm.md) | Divides the integer in `$A` by the constant `X`. | 21 | ✔ | 1 |
 | [`modimm $A, X`](Math/ModImm.md) | Stores the remainder of dividing the integer in `$A` by the constant `X`. | 22 | ✔ | 1 |
-| [`itof $A`](Math/IToF.md) | Converts the integer in `$A` to a float. | - | ✕ | - |
-| [`ftoi $A`](Math/FToI.md) | Converts the float in `$A` to an integer. | - | ✕ | - |
-| [`pow $A, $B`](Math/Pow.md) | Raises the integer in `$A` to the power in `$B`. | - | ✕ | - |
-| [`neg $A`](Math/Neg.md) | Changes the sign of the number in `$A`. | - | ✕ | - |
-| [`abs $A`](Math/Abs.md) | Replaces the number in `$A` with its absolute value. | - | ✕ | - |
-| [`min $A, $B`](Math/Min.md) | Keeps the smaller of the two numbers in `$A`. | - | ✕ | - |
-| [`max $A, $B`](Math/Max.md) | Keeps the larger of the two numbers in `$A`. | - | ✕ | - |
+| [`itof $A`](Math/IToF.md) | Converts the integer in `$A` to a float. | 68 | ✔ | 1 |
+| [`ftoi $A`](Math/FToI.md) | Converts the float in `$A` to an integer. | 69 | ✔ | 1 |
+| [`pow $A, $B`](Math/Pow.md) | Raises the integer in `$A` to the power in `$B`. | 70 | ✔ | 1 |
+| [`neg $A`](Math/Neg.md) | Changes the sign of the number in `$A`. | 71 | ✔ | 1 |
+| [`abs $A`](Math/Abs.md) | Replaces the number in `$A` with its absolute value. | 72 | ✔ | 1 |
+| [`min $A, $B`](Math/Min.md) | Keeps the smaller of the two numbers in `$A`. | 73 | ✔ | 1 |
+| [`max $A, $B`](Math/Max.md) | Keeps the larger of the two numbers in `$A`. | 74 | ✔ | 1 |
 
 ## Functions
 
@@ -92,7 +92,7 @@ See also the [jump overview](Logic/JumpInstructions.md).
 | [`jgr L`](Logic/Jump/Jgr.md) | Continues at label `L` if the left value was greater than the right. | 33 | ✔ | 1 |
 | [`jge L`](Logic/Jump/Jge.md) | Continues at label `L` if the left value was greater than or equal to the right. | 34 | ✔ | 1 |
 | [`jle L`](Logic/Jump/Jle.md) | Continues at label `L` if the left value was less than or equal to the right. | 35 | ✔ | 1 |
-| [`jerr L`](Logic/Jump/JErr.md) | Continues at label `L` if the `Error` flag is set. | - | ✕ | - |
+| [`jerr L`](Logic/Jump/JErr.md) | Continues at label `L` if the `Error` flag is set. | 77 | ✔ | 1 |
 
 ## Bitwise
 
@@ -113,8 +113,8 @@ See also the [jump overview](Logic/JumpInstructions.md).
 |---|---|---:|:---:|:---:|
 | [`load $A, $B`](Memory/Load.md) | Sets `$A` to the value of the second operand. | 42 | ✔ | 1 |
 | [`free $A`](Memory/Free.md) | Empties slot `$A`. | 43 | ✔ | 1 |
-| [`swap $A, $B`](Memory/Swap.md) | Exchanges the values of two slots. | - | ✕ | - |
-| [`type $A, $B`](Memory/Type.md) | Stores the kind of the value in `$B` in `$A`, so a script can check before it acts. | - | ✕ | - |
+| [`swap $A, $B`](Memory/Swap.md) | Exchanges the values of two slots. | 75 | ✔ | 1 |
+| [`type $A, $B`](Memory/Type.md) | Stores the kind of the value in `$B` in `$A`, so a script can check before it acts. | 76 | ✔ | 1 |
 
 ## Arrays
 

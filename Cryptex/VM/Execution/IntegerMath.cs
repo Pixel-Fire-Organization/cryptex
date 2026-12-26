@@ -66,6 +66,31 @@ internal static class IntegerMath
         return VMValue.FromInteger(left.AsInteger() % CheckDivisor(right));
     }
 
+    /// <summary>Refuses a result that is certainly above the given size before it is calculated.</summary>
+    internal static VMValue Power(in VMValue number, in VMValue exponent, int maxBytes)
+    {
+        var value = number.AsInteger();
+        var times = exponent.AsInteger();
+        if (times.Sign < 0)
+            throw new VMRuntimeException(ErrorCodes.VM2012_InstructionArgumentIsOutOfRange);
+
+        // These stay small for every exponent.
+        if (value.IsZero || value.IsOne || value == BigInteger.MinusOne)
+            return VMValue.FromInteger(times.IsZero ? 1 : times.IsEven ? value * value : value);
+
+        // The result has more bits than this, but at most twice as many.
+        var bits = (Bits(value) - 1) * times;
+        CheckBits(bits > long.MaxValue ? long.MaxValue : (long)bits, maxBytes);
+        try
+        {
+            return VMValue.FromInteger(BigInteger.Pow(value, (int)times));
+        }
+        catch (OverflowException ex)
+        {
+            throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge, ex);
+        }
+    }
+
     internal static VMValue ShiftLeft(in VMValue value, in VMValue amount, int maxBytes)
     {
         var bits = ShiftAmount(amount);

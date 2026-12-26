@@ -91,6 +91,16 @@ public enum OpCodes : byte
     StrLen = 65,
     StrCmp = 66,
     StrFind = 67,
+    IToF = 68,
+    FToI = 69,
+    Pow = 70,
+    Neg = 71,
+    Abs = 72,
+    Min = 73,
+    Max = 74,
+    Swap = 75,
+    Type = 76,
+    JErr = 77,
 
     /// <summary>
     /// This is the last member of this enum. Used to count it.

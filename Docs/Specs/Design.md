@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.25 (draft for review) |
+| Version | 0.26 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -278,13 +278,13 @@ The length and the index may come from a slot, so that loops can walk an array. 
 | `strnum $A, $B` | Parses `$B` as a number | String holds a number |
 | `strfree $A` | Empties `$A` | `$A` is a string |
 
-### 6.10 Additional instructions [Planned]
+### 6.10 Additional instructions [Built]
 
-`numstr`, `strlen`, `strcmp` and `strfind` are [Built]. The others do not exist in the code yet. They are needed by compilers for higher-level languages. All check that slots are in range.
+They are needed by compilers for higher-level languages. All check that slots are in range.
 
 | Instruction | Effect | Extra checks |
 |---|---|---|
-| `itof $A`, `ftoi $A` | Convert between integer and float | Value kind, result size |
+| `itof $A`, `ftoi $A` | Convert between integer and float. `ftoi` cuts the fraction off. | Value kind, range of a float |
 | `numstr $A, $B` | Number to string, the reverse of `strnum` | Number, length limit |
 | `type $A, $B` | Store the kind of `[$B]`, so a script can check before acting | none |
 | `jerr L` | Jump if the error flag is set | `L` inside the chunk |
@@ -678,3 +678,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.23 | 2026-12-25 | Hooks: classes that inherit from `Hook`, attached to an executor. No objects, no asynchronous hooks and no re-entry in version 1 |
 | 0.24 | 2026-12-25 | Arrays: shared by `load`, one kind for each array, arrays of arrays |
 | 0.25 | 2026-12-25 | String instructions: UTF-16 units, comparison by character code, positions from slots |
+| 0.26 | 2026-12-25 | Conversions, `pow`, `neg`, `abs`, `min`, `max`, `swap`, `type` and `jerr`. All planned instructions are built. |

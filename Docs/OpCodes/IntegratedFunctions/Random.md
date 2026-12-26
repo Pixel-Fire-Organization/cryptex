@@ -18,6 +18,8 @@ Stores a random integer in `$A`.
 
 ### Remarks
 
+- The value is from 0 to 2^63 - 2. A script can rely on this range.
+- There is no seed, so a run cannot be repeated exactly.
 - Not suitable for passwords, keys or anything else that must be hard to guess.
 - For a smaller range, follow it with [`modimm`](../Math/ModImm.md).
 
@@ -37,13 +39,6 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `$A` is MemoryAddress | `VM2003` | Built |
 | Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
 
-## Current implementation
-
-As of `d52e7f4`:
-
-- The value is from 0 to 2^63 - 2 (`Random.Shared.NextInt64()`). The design does not fix a range.
-- There is no seed, so runs cannot be repeated exactly.
-
 ## Example
 
 ```asm
@@ -51,10 +46,6 @@ random $1
 modimm $1, 6
 inc $1           ; a die roll, 1 to 6
 ```
-
-## Open questions
-
-- Should the range be part of the contract?
 
 ## Related
 

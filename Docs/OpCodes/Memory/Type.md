@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | Not assigned. The instruction is not in the code yet. |
+| Status | [Built], since VM version 1 |
+| Opcode | 76 (`0x4C`) |
 | Category | [Memory](../OpCodes.md) |
 
 ## Signature
@@ -20,6 +20,16 @@ Stores the kind of the value in `$B` in `$A`, so a script can check before it ac
 
 - `$B` may be empty. That is one of the kinds.
 
+| Number | Kind |
+|---:|---|
+| 0 | Empty |
+| 1 | Integer |
+| 2 | Float |
+| 3 | String |
+| 4 | Array |
+
+These are the numbers of the [kinds](../../Specs/Values.md), which do not change.
+
 ## Operands
 
 | Operand | Type | Meaning |
@@ -29,9 +39,13 @@ Stores the kind of the value in `$B` in `$A`, so a script can check before it ac
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- Slots are in range
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 2 operands | `VM2002` | Built |
+| Both operands are MemoryAddress | `VM2003` | Built |
 
 ## Example
 
@@ -39,10 +53,6 @@ Required by the design. No error codes are assigned yet. The [common checks](../
 readline $1
 type $0, $1
 ```
-
-## Open questions
-
-- Which value stands for which kind? The code numbers the kinds Undefined 0, Integer 1, Float 2, String 3.
 
 ## Related
 

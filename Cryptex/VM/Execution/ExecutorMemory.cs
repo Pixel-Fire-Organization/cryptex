@@ -115,6 +115,10 @@ public sealed class ExecutorMemory
     // The check also keeps a chunk away from the slots of its caller, which are the ones before slot 0.
     public VMValue GetSlot(int slot) => IsUsed(slot) ? At(m_firstSlot + slot) : VMValue.Undefined;
 
+    /// <summary>Exchanges two values. Both slots must be filled.</summary>
+    internal void SwapSlots(int first, int second)
+        => (At(m_firstSlot + first), At(m_firstSlot + second)) = (At(m_firstSlot + second), At(m_firstSlot + first));
+
     public VMValue RemoveSlot(int slot)
     {
         if (!IsUsed(slot))

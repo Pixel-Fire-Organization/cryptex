@@ -1,8 +1,5 @@
 ﻿# ArrCreate
 
-> [!IMPORTANT]
-> This API is still in the planning phase and may change in the future.
-
 | | |
 |---|---|
 | Status | [Built], since VM version 1 |

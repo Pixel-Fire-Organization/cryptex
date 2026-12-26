@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | Not assigned. The instruction is not in the code yet. |
+| Status | [Built], since VM version 1 |
+| Opcode | 77 (`0x4D`) |
 | Category | [Jumps](../../OpCodes.md) |
 
 ## Signature
@@ -19,7 +19,8 @@ Continues at label `L` if the `Error` flag is set.
 ### Remarks
 
 - `L` must be in the current chunk.
-- It saves reading the code with [`geterror`](../../VM/GetError.md) and comparing it with 0.
+- It does not clear the flag, so the code at `L` can ask for the error with [`geterror`](../../VM/GetError.md). Until then the next `jerr` jumps too.
+- Unlike the other conditional jumps it needs no `cmp` before it.
 
 ## Operands
 
@@ -29,10 +30,13 @@ Continues at label `L` if the `Error` flag is set.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script. See [Execution](../../../Specs/Execution.md) and [error codes](../../../ErrorCodes.md).
 
-- Slots are in range
-- `L` is inside the current chunk
+| Check | Error | State |
+|---|---|---|
+| Exactly 1 operand | `VM2002` | Built |
+| `L` is Label | `VM2003` | Built |
+| `L` is inside the current chunk | `VM2012` | Built (validator and run time) |
 
 ## Flags
 
@@ -48,10 +52,6 @@ invalid:
     geterror $1
     exit 1
 ```
-
-## Open questions
-
-- Does `jerr` clear the flag? The design says that `geterror` clears it, which suggests that `jerr` does not.
 
 ## Related
 
