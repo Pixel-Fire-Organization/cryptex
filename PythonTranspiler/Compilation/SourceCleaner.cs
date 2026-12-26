@@ -25,7 +25,7 @@ internal sealed class SourceCleaner
     /// <param name="Start">Where it starts.</param>
     /// <param name="End">What ends a text: one or three quotes.</param>
     /// <param name="HasValues">Whether it is an f-string.</param>
-    /// <param name="IsRaw">Whether a backslash has no meaning in a text.</param>
+    /// <param name="IsRaw">Whether a backslash has no meaning in an f-string.</param>
     private readonly record struct Area(Place Place, int Start, string End = "", bool HasValues = false, bool IsRaw = false);
 
     private readonly string m_source;
@@ -113,11 +113,11 @@ internal sealed class SourceCleaner
         var first = m_position;
         while (first > 0 && (char.IsLetterOrDigit(m_source[first - 1]) || m_source[first - 1] == '_') && m_position - first < 3)
             first--;
-        var prefix = m_source.AsSpan(first, m_position - first);
-        var isText = prefix.Length < 3;
+        // Not "if" or "or", which can also stand directly in front of the quotes.
+        var prefix = m_source[first..m_position].ToLowerInvariant();
         var quote = m_source[m_position];
         var end = m_source.AsSpan(m_position).StartsWith([quote, quote, quote]) ? new string(quote, 3) : quote.ToString();
-        m_areas.Push(new Area(Place.Text, m_position, end, isText && prefix.ContainsAny('f', 'F'), isText && prefix.ContainsAny('r', 'R')));
+        m_areas.Push(new Area(Place.Text, m_position, end, prefix is "f" or "fr" or "rf", prefix is "fr" or "rf"));
         m_position += end.Length;
     }
 

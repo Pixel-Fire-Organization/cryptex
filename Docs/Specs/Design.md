@@ -528,15 +528,15 @@ flowchart TD
     subgraph JSF["JavaScript front end (pilot)"]
         A["Acornima parser"] --> C["Code generator"]
     end
-    subgraph OTH["Later front ends"]
+    subgraph OTH["Other front ends"]
         D["C#"]
         E["Lua"]
         F["Python"]
     end
     C --> G["Composer API"]
-    D -. planned .-> G
-    E -. planned .-> G
-    F -. planned .-> G
+    D --> G
+    E --> G
+    F --> G
     G --> V["Validator"]
     V --> S["Script"]
 ```

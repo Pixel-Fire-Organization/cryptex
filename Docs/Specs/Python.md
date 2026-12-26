@@ -69,7 +69,7 @@ total = total + 1       # fine
 
 | Hint | Meaning |
 |---|---|
-| `int`, `float`, `bool`, `str`, `list`, `list[int]`, `None` | As in Python. A `float` does not take an integer: write `x: float = 0.0`. |
+| `int`, `float`, `bool`, `str`, `list`, `list[int]`, `None` | As in Python. A `float` or `list[float]` does not take an integer: write `x: float = 0.0`. |
 | `int \| None` | Can be `None`. Without it, `None` that is written directly is refused. |
 
 ## None
@@ -87,6 +87,8 @@ total = total + 1       # fine
 | Largest float | About 1.8e308 | About 7.9e28. More stops the script. |
 | Smallest float above 0 | About 5e-324 | 1e-28 |
 | `-0.0` | Exists | Is `0.0` |
+| Digits | About 16 | Up to 28. So sums and `%` of numbers with more than 16 digits differ. |
+| `5 ** n` with a negative `n` | Gives a float | Stops the script with `VM2012` |
 
 Floats print in the form of Python, but with up to 16 digits. Python writes up to 17, so `10 / 3` ends with one digit less.
 
@@ -100,6 +102,7 @@ Floats print in the form of Python, but with up to 16 digits. Python writes up t
 ## Other differences from Python
 
 - **A string has UTF-16 characters**, so `len("😀")` is 2 and not 1. All characters up to U+FFFF count as 1.
+- An integer of any size can become text. Python stops at 4300 digits.
 - A whole number for `exit` has to be written in the source.
 - Characters with a name, such as `"\N{BULLET}"`, are refused.
 - An error ends the script. There is no `try`.

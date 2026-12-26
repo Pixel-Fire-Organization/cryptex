@@ -94,6 +94,12 @@ public sealed class RuntimeTests
     [InlineData("""print(rf"\{1}\\", f"\\{2}")""", @"\1\\ \2")]
     public void StringInAString_CanHaveTheSameQuotes(string source, string expected) => Assert.Equal([expected], Run(source + "\nx = 1\n").Output);
 
+    [Theory]
+    [InlineData("if\"{\" == \"{\": print(1)")]
+    [InlineData("print(1 if\"{\"else 2)")]
+    [InlineData("print(1 if 0 or\"\\{\" else 2)")]
+    public void KeywordInFrontOfAString_IsNoPrefix(string source) => Assert.Equal(["1"], Run(source + "  # it's\n").Output);
+
     [Fact]
     public void ByteOrderMark_IsNotCode()
     {
