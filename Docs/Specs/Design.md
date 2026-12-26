@@ -82,11 +82,11 @@ flowchart TD
 |---|---|---|
 | Composer (`ScriptComposer`, `ScriptChunkComposer`) | Build and edit scripts in code | [Built] |
 | `ScriptLoader` and binary serializer | Save and load scripts | [Built] |
-| `ScriptValidator` | Reject bad scripts before execution | [Built], partial |
+| `ScriptValidator` | Reject bad scripts before execution | [Built] |
 | `Executor` | Run chunks, hold flags and exit code | [Built] |
-| Memory (`ExecutorMemory`) | Typed slots in pages | [Built], no limit |
+| Memory (`ExecutorMemory`) | Typed slots in pages | [Built] |
 | Hooks | App functions callable from scripts | [Built] |
-| Transpiler front ends | Source languages to Cryptex | JavaScript subset [Built], others [Planned] |
+| Transpiler front ends | Source languages to Cryptex | JavaScript, C#, Lua and Python subsets [Built] |
 | Assembler | Text assembly to Cryptex, and back | [Built] |
 | CLI | Compile, check, run, inspect | [Built] |
 
@@ -389,7 +389,7 @@ Chunks are found by their index in both builds. Only debug files contain a table
 
 The validator collects all problems: VM version, entry point, chunk names, unknown or unimplemented opcodes, `term`, argument count and type, slot numbers, constants, jump targets, and that each conditional jump has its comparison. Every `exec` must name a declared hook.
 
-### 9.2 Checks in every instruction [Planned]
+### 9.2 Checks in every instruction [Built]
 
 Validation sees only the script's text. It cannot know what a slot will hold after branches, input or hook results. So **every instruction checks its own inputs when it runs**, even in a validated script:
 
@@ -501,7 +501,7 @@ flowchart TD
 |---|---|
 | No raw memory access | [Built]: scripts only name slots |
 | Byte limit on memory | [Built] |
-| Input checks in every instruction | [Planned], partly built |
+| Input checks in every instruction | [Built] |
 | Release files cannot be altered unnoticed | [Built]: signatures |
 | Instruction budget and cancellation | [Built] |
 | Cap on `nop` sleep | [Built] |
@@ -561,7 +561,7 @@ A variable keeps the type it was declared with. Unsupported code is rejected wit
 
 All front ends produce a shared form, and `Cryptex.Compiler` turns it into a script. So code generation is written once. The kind of every value is decided when compiling, in every language. Code where that is not possible is refused. See [Transpiler](Transpiler.md).
 
-### 13.2 Next [Proposed]
+### 13.2 Other languages [Built]
 
 - [C#](CSharp.md), [Lua](Lua.md) and [Python](Python.md) are built. A call of an unknown function is looked up in the hook table of the script, in every language.
 - Front ends are not in the runtime package, so it stays small. The tool `Cryptex.Cli` contains them.
@@ -623,7 +623,7 @@ CI publishes `Cryptex.AotTest` for `win-x64` and `linux-x64` and runs it. macOS 
 
 ## 15. Roadmap
 
-### Version 1 [Proposed order]
+### Version 1 [Built]
 
 ```mermaid
 flowchart TD

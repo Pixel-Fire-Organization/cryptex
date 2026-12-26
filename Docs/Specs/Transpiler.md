@@ -2,7 +2,7 @@
 
 Front ends turn source languages into Cryptex scripts. Design section 13.
 
-JavaScript, [C#](CSharp.md), [Lua](Lua.md) and [Python](Python.md) support a subset today. Others are [Planned]. Each language gets its own front end, and all of them produce scripts through the [composer](Composer.md).
+JavaScript, [C#](CSharp.md), [Lua](Lua.md) and [Python](Python.md) support a subset today. Each language gets its own front end, and all of them produce scripts through the [composer](Composer.md).
 
 ## Using the JavaScript front end [Built]
 
@@ -156,9 +156,9 @@ label9:
 - Equal constants share one entry.
 - The final `ret` also gives jumps past the last statement a target.
 
-## Next steps [Proposed]
+## Packages [Built]
 
-- **No front end in the runtime package**, so that it stays small. The tool `Cryptex.Cli` contains them.
+No front end is in the runtime package, so it stays small. The tool `Cryptex.Cli` contains them.
 
 ## Requirements for a front end
 

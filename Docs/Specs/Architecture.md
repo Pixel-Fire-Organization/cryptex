@@ -9,11 +9,11 @@ The parts of Cryptex, how they depend on each other, and what happens to a scrip
 | Composer | Build and edit scripts in code | [Built] | [Composer](Composer.md) |
 | Script model | The script as data | [Built] | [Script model](ScriptModel.md) |
 | Loader and serializer | Save and load scripts | [Built] | [Loading](Loading.md), [Binary format](BinaryFormat.md) |
-| Validator | Reject bad scripts before they run | [Built], partial | [Validation](Validation.md) |
+| Validator | Reject bad scripts before they run | [Built] | [Validation](Validation.md) |
 | Executor | Run chunks, hold the flags and the exit code | [Built] | [Execution](Execution.md) |
-| Memory | Slots in pages | [Built], no limits | [Memory](Memory.md) |
+| Memory | Slots in pages | [Built] | [Memory](Memory.md) |
 | Hooks | Application functions that scripts can call | [Built] | [Hooks](Hooks.md) |
-| Transpiler front ends | Source languages to Cryptex | JavaScript subset [Built] | [Transpiler](Transpiler.md) |
+| Transpiler front ends | Source languages to Cryptex | JavaScript, C#, Lua and Python subsets [Built] | [Transpiler](Transpiler.md) |
 | Assembler | Text assembly to Cryptex, and back | [Built] | [Text assembly](Assembly.md) |
 | Command line | Compile, check, run, inspect | [Built] | [Command line](CommandLine.md) |
 
