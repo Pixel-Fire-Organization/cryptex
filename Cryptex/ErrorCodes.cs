@@ -1,6 +1,4 @@
-﻿// The number is part of the name, so that it can be found in a log.
-// ReSharper disable InconsistentNaming
-namespace Cryptex;
+﻿namespace Cryptex;
 
 /// <summary>
 ///     Scripts can compare and raise these numbers, so a code never changes its meaning and is never reused.
