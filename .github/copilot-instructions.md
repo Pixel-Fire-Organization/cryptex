@@ -14,6 +14,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 - **PythonTranspiler** and **PythonTranspiler.Tests** — compiles a subset of Python 3 into scripts, and its tests. Differences are listed in `Docs/Specs/Python.md`. `Native/` has C code that the build compiles, so a C compiler is needed.
 - **Cryptex.Cli** and **Cryptex.Cli.Tests** — the command line tool `cryptex`, and tests that start it as a process. `CRYPTEX_PROGRAM` names another program to test, such as the native one.
 - **Cryptex.TranspilerTesting** — shared tests that every source language passes, see `Docs/Specs/Testing.md`.
+- **Cryptex.Native** — native library with C functions (`cryptex.h`), built with Native AOT. `Cryptex.Native.Tests` tests it, also with a C program.
 - **Cryptex.PackageTest** — small program that CI builds against the finished packages `Cryptex` and `Cryptex.Cli`. Not in the solution.
 - **Cryptex.AotTest** — small program that CI builds with Native AOT and runs.
 - **Cryptex.Benchmarks** — BenchmarkDotNet benchmarks for every instruction.
@@ -86,7 +87,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 | Serialization  | MessagePack v3.1.9, reader and writer only (binary script format) |
 | Code Quality   | JetBrains ReSharper InspectCode, `.editorconfig`                    |
 | CI/CD          | GitHub Actions                                                      |
-| Compilation    | Native AOT (cross-platform: win-x64, linux-x64, osx-arm64, osx-x64) |
+| Compilation    | Native AOT (win-x64, linux-x64; macOS is off until there is a self-hosted runner) |
 
 ## Coding Conventions
 
@@ -117,7 +118,7 @@ All C# code in `Cryptex` must follow SOLID principles:
 
 ### AOT Compatibility
 
-The `Cryptex` library is published with Native AOT (`dotnet publish -p:PublishAOT=true`). The following are **strictly forbidden**:
+The `Cryptex` library is part of programs with Native AOT, and of the native library `Cryptex.Native`. The following are **strictly forbidden**:
 
 - `System.Reflection` APIs (`Type.GetMethod`, `MethodInfo.Invoke`, `Activator.CreateInstance`, etc.)
 - `dynamic` keyword
@@ -154,7 +155,7 @@ Instructions execute on every VM tick and lie in the hot path. Follow these rule
 |---------------------------------------------|---------------------|------------------------------------------------------|
 | `.github/workflows/dotnet-build.yml`        | Push                | Restore, build (`Release`), and test                 |
 | `.github/workflows/inspect-code.yml`        | Push                | Run ReSharper InspectCode; upload SARIF              |
-| `.github/workflows/aot.yml`                 | Push                | Publish `Cryptex.AotTest` and `Cryptex.Cli` with Native AOT, run the first and test the second |
+| `.github/workflows/aot.yml`                 | Push                | Publish `Cryptex.AotTest`, `Cryptex.Cli` and `Cryptex.Native` with Native AOT, and test them |
 | `.github/workflows/stress-and-benchmark.yml` | Push               | Stress tests and benchmarks                          |
 | `.github/workflows/publish-cryptex-lib.yml` | `workflow_dispatch` | AOT-publish for all platforms; create GitHub Release |
 
@@ -188,7 +189,7 @@ dotnet test --configuration Release
 dotnet build Cryptex --configuration Release -p:TreatWarningsAsErrors=true
 
 # AOT publish for a specific platform (example: linux-x64)
-dotnet publish Cryptex/Cryptex.csproj -c Release -r linux-x64 -p:PublishAOT=true -p:TreatWarningsAsErrors=true
+bash .github/scripts/pack-native.sh linux-x64 native
 ```
 
 > **Important:** Always run the `TreatWarningsAsErrors` build as the final step before considering any C# change complete. AOT-incompatible APIs,

@@ -134,10 +134,8 @@ jobs:
         include:
           - os: windows-latest
             rid: win-x64
-            ext: .dll
           - os: ubuntu-latest
             rid: linux-x64
-            ext: .so
           # macOS (osx-arm64 and osx-x64) is left out until there is a self-hosted runner.
     steps:
       - name: Checkout repository
@@ -152,15 +150,16 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
 
-      - name: Publish Cryptex
-        run: |
-          dotnet publish Cryptex/Cryptex.csproj -c Release -r ${{ matrix.rid }} -p:PublishAOT=true -p:TreatWarningsAsErrors=true --output ./publish-folder/${{ matrix.rid }}
+      - name: Publish the native library
+        shell: bash
+        run: bash .github/scripts/pack-native.sh ${{ matrix.rid }} native
 
-      - name: Rename library for release
+      # The test needs the tool to compile its scripts.
+      - name: Test it with a C program
         shell: bash
         run: |
-          mkdir -p ./publish-folder/out
-          mv "./publish-folder/${{ matrix.rid }}/Cryptex${{ matrix.ext }}" "./publish-folder/out/MyLibrary-${{ matrix.rid }}${{ matrix.ext }}"
+          dotnet publish Cryptex.Cli -c Release -r ${{ matrix.rid }} --output cli
+          bash .github/scripts/test-native.sh native/cryptex-${{ matrix.rid }} "$(ls cli/cryptex cli/cryptex.exe 2> /dev/null | tail -1)"
 
       - name: Upload to GitHub Release
         env:
@@ -168,7 +167,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
-          gh release upload ${{ inputs.release-tag-name }} "./publish-folder/out/MyLibrary-${{ matrix.rid }}${{ matrix.ext }}" --clobber
+          gh release upload ${{ inputs.release-tag-name }} native/cryptex-${{ matrix.rid }}.tar.gz --clobber
 
   # Last, because a feed keeps a version for good. When it fails, run the failed job again.
   publish-packages:

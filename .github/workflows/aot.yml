@@ -13,8 +13,8 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      # publish-cryptex-lib.yml also builds for osx-arm64 and osx-x64. They are left out here because the hosted macOS
-      # runners are expensive. Add them again with a self-hosted runner.
+      # macOS (osx-arm64 and osx-x64) is left out because its hosted runners are expensive. Add it again here and in
+      # publish-cryptex-lib.yml with a self-hosted runner.
       matrix:
         include:
           - os: windows-latest
@@ -48,6 +48,15 @@ jobs:
       - name: Test the command line tool
         shell: bash
         run: |
-          export CRYPTEX_PROGRAM="$PWD/cli/cryptex"
-          if [ "$RUNNER_OS" = Windows ]; then export CRYPTEX_PROGRAM="$(cygpath -w "$CRYPTEX_PROGRAM.exe")"; fi
-          dotnet test Cryptex.Cli.Tests -c Release
+          program="$PWD/cli/cryptex"
+          if [ "$RUNNER_OS" = Windows ]; then program="$(cygpath -m "$program.exe")"; fi
+          echo "CRYPTEX_PROGRAM=$program" >> "$GITHUB_ENV"
+          CRYPTEX_PROGRAM="$program" dotnet test Cryptex.Cli.Tests -c Release
+
+      - name: Publish the native library
+        shell: bash
+        run: bash .github/scripts/pack-native.sh ${{ matrix.rid }} native
+
+      - name: Test the native library with a C program
+        shell: bash
+        run: bash .github/scripts/test-native.sh native/cryptex-${{ matrix.rid }} "$CRYPTEX_PROGRAM"

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- The library for programs that are not written in .NET. See Docs/Specs/NativeLibrary.md. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <!-- The name of the native library. Not "cryptex", which Windows cannot tell from Cryptex.dll. -->
+        <AssemblyName>cryptex_native</AssemblyName>
+        <RootNamespace>Cryptex.Native</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <NativeLib>Shared</NativeLib>
+        <PublishAot>true</PublishAot>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <!-- Otherwise .NET ends the process if ICU is not installed on Linux. Scripts do not depend on a language. -->
+        <InvariantGlobalization>true</InvariantGlobalization>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
+    </ItemGroup>
+
+    <!-- What programs look for when they start. The file gets the prefix "lib" when it is packed. -->
+    <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+        <LinkerArg Include="-Wl,-soname,libcryptex_native.so" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="cryptex.h" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+    </ItemGroup>
+
+</Project>

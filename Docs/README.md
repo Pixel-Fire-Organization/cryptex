@@ -55,7 +55,8 @@ A page may explain a consequence of the design in more detail than the design do
 | [C#](Specs/CSharp.md) | The C# front end | C# subset built |
 | [Lua](Specs/Lua.md) | The Lua front end | Lua 5.4 subset built |
 | [Python](Specs/Python.md) | The Python front end | Python 3 subset built |
-| [AOT and distribution](Specs/Distribution.md) | Native AOT, NuGet, C bindings | Partial |
+| [AOT and distribution](Specs/Distribution.md) | Native AOT, NuGet, releases | Built |
+| [Native library](Specs/NativeLibrary.md) | Cryptex in C, C++, Rust and others | Built |
 | [Command line](Specs/CommandLine.md) | `compile`, `check`, `run`, `inspect` | Built |
 | [Testing](Specs/Testing.md) | Tests, benchmarks and CI | Built |
 | [Version 2](Specs/Version2.md) | Threading and networking | Planned for v2 |

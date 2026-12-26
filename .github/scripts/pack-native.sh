@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Publishes the native library and makes the archive for a release.
+# pack-native.sh <win-x64 or linux-x64> <output folder>
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+platform="$1"
+folder="$2/cryptex-$platform"
+mkdir -p "$folder"
+
+published="$(mktemp -d)"
+trap 'rm -rf "$published"' EXIT
+dotnet publish Cryptex.Native -c Release -r "$platform" -o "$published"
+
+# The DLL keeps its name, because the import library contains it.
+case "$platform" in
+  win-*)
+    cp "$published/cryptex_native.dll" "$folder"
+    cp "Cryptex.Native/bin/Release/net10.0/$platform/native/cryptex_native.lib" "$folder"
+    ;;
+  *)
+    cp "$published/cryptex_native.so" "$folder/libcryptex_native.so"
+    ;;
+esac
+cp Cryptex.Native/cryptex.h Cryptex.Native/THIRD-PARTY-NOTICES.txt LICENSE "$folder"
+
+# The library contains parts of .NET, which has notices of its own.
+packages="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
+version="$(grep -oE 'ILCompiler/[0-9][^"]*' -i -m 1 Cryptex.Native/obj/project.assets.json | cut -d / -f 2)"
+cp "$packages/microsoft.dotnet.ilcompiler/$version/THIRD-PARTY-NOTICES.TXT" "$folder/DOTNET-NOTICES.txt"
+
+tar -czf "$folder.tar.gz" -C "$2" "cryptex-$platform"

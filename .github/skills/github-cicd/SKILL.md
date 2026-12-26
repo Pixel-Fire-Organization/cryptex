@@ -16,7 +16,7 @@ Follow this guide when creating or modifying GitHub Actions workflows and compos
 |------|---------|---------|
 | `dotnet-build.yml` | `push` | Build (`Release`) and run xUnit tests |
 | `inspect-code.yml` | `push` | ReSharper InspectCode → SARIF → GitHub Security tab |
-| `aot.yml` | `push` | Publish `Cryptex.AotTest` with Native AOT on four platforms and run it |
+| `aot.yml` | `push` | Publish `Cryptex.AotTest`, `Cryptex.Cli` and `Cryptex.Native` with Native AOT on Windows and Linux, and test them |
 | `stress-and-benchmark.yml` | `push` | Stress tests and benchmarks |
 | `publish-cryptex-lib.yml` | `workflow_dispatch` | AOT-publish cross-platform binaries; create GitHub Release |
 
@@ -79,14 +79,9 @@ Always cache NuGet packages to reduce build times:
   if: runner.os == 'Linux'
   run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
 
-- name: Publish Cryptex
-  run: |
-    dotnet publish Cryptex/Cryptex.csproj \
-      -c Release \
-      -r ${{ matrix.rid }} \
-      -p:PublishAOT=true \
-      -p:TreatWarningsAsErrors=true \
-      --output ./publish-folder/${{ matrix.rid }}
+- name: Publish the native library
+  shell: bash
+  run: bash .github/scripts/pack-native.sh ${{ matrix.rid }} native
 ```
 
 ## Release Management
