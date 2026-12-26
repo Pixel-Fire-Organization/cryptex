@@ -19,9 +19,9 @@ public class ArrayBenchmarks
     public void Setup()
     {
         var create = new ScriptInstruction(OpCodes.ArrCreate, [Mem(0), Const(1)]);
-        m_create = Build("arrcreate", Constants, create);
-        m_createAndFree = Build("arrfree", Constants, create, new ScriptInstruction(OpCodes.ArrFree, [Mem(0)]));
-        m_length = Build("arrlen", Constants, create, new ScriptInstruction(OpCodes.ArrLen, [Mem(1), Mem(0)]));
+        m_create = BuildRepeated("arrcreate", Constants, create);
+        m_createAndFree = BuildRepeated("arrfree", Constants, create, new ScriptInstruction(OpCodes.ArrFree, [Mem(0)]));
+        m_length = BuildRepeated("arrlen", Constants, create, new ScriptInstruction(OpCodes.ArrLen, [Mem(1), Mem(0)]));
 
         ScriptInstruction[] fill =
         [

@@ -27,40 +27,40 @@ public class BitwiseBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        m_andScript = Build("and", Constants,
+        m_andScript = BuildRepeated("and", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.And,  [Mem(1), Mem(2)]));
 
-        m_orScript = Build("or", Constants,
+        m_orScript = BuildRepeated("or", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.Or,   [Mem(1), Mem(2)]));
 
-        m_xorScript = Build("xor", Constants,
+        m_xorScript = BuildRepeated("xor", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.Xor,  [Mem(1), Mem(2)]));
 
-        m_notScript = Build("not", Constants,
+        m_notScript = BuildRepeated("not", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Not,  [Mem(1)]));
 
         // Shl/Shr: shift amount must be a Constant arg.
-        m_shlScript = Build("shl", Constants,
+        m_shlScript = BuildRepeated("shl", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Shl,  [Mem(1), Const(2)]));  // shift by const[2]=1
 
-        m_shrScript = Build("shr", Constants,
+        m_shrScript = BuildRepeated("shr", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Shr,  [Mem(1), Const(2)]));  // shift by const[2]=1
 
-        m_shlMemScript = Build("shlmem", Constants,
+        m_shlMemScript = BuildRepeated("shlmem", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(2)]),
             new ScriptInstruction(OpCodes.ShlMem, [Mem(1), Mem(2)]));
 
-        m_shrMemScript = Build("shrmem", Constants,
+        m_shrMemScript = BuildRepeated("shrmem", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(2)]),
             new ScriptInstruction(OpCodes.ShrMem, [Mem(1), Mem(2)]));

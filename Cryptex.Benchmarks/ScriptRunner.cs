@@ -9,13 +9,26 @@ namespace Cryptex.Benchmarks;
 /// </summary>
 internal static class ScriptRunner
 {
-    internal static bool Run(Script script)
+    // Often enough that the instructions take most of the time, and not the creation of the executor.
+    private const int REPETITIONS = 1_000;
+
+    internal static bool Run(Script script, ScriptConsole? console = null)
     {
-        var executor = new Executor(script);
+        var executor = new Executor(script) { Console = console };
         return executor.ExecuteScript()
             ? true
             : throw new InvalidOperationException($"The benchmark failed: {executor.LastError}");
     }
+
+    /// <summary>Repeats the instructions. A label behind the last one leads to the next repetition.</summary>
+    internal static Script BuildRepeated(string name, VMValue[] constants, params ScriptInstruction[] instructions)
+        => Build(name, constants,
+        [
+            .. Enumerable.Range(0, REPETITIONS).SelectMany(round => instructions.Select(instruction => new ScriptInstruction(instruction.Code,
+                [.. instruction.Args.Select(argument => argument.Type is InstructionArgumentType.Label
+                    ? Label(argument.Value + round * instructions.Length)
+                    : argument)])))
+        ]);
 
     internal static Script Build(string name, VMValue[] constants, params ScriptInstruction[] instructions)
     {
