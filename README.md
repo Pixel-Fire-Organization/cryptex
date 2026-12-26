@@ -107,7 +107,7 @@ Programs that are not written in .NET use the [native library](Docs/Specs/Native
 | Workflow                                                                | Trigger | What it does                                                             |
 |-------------------------------------------------------------------------|---------|--------------------------------------------------------------------------|
 | [.NET Core Build](.github/workflows/dotnet-build.yml)                   | Push    | Restore → Build → Unit tests                                             |
-| [Stress Tests & Benchmarks](.github/workflows/stress-and-benchmark.yml) | Push    | Stress tests + BenchmarkDotNet benchmarks; results uploaded as artifacts |
+| [Stress Tests & Benchmarks](.github/workflows/stress-and-benchmark.yml) | Push    | Stress tests, and benchmarks compared with an older commit                |
 | [Native AOT](.github/workflows/aot.yml)                                 | Push    | AOT build of the library and front ends on four platforms, then runs it  |
 | [Packages](.github/workflows/packages.yml)                              | Push    | Builds the NuGet packages, installs and uses them on Windows and Linux   |
 | [Publish](.github/workflows/publish-cryptex-lib.yml)                    | Manual  | AOT publish for Windows and Linux, and the NuGet packages                |
@@ -130,9 +130,7 @@ dotnet test --configuration Release --filter "Category=Stress"
 ## Benchmarks
 
 Benchmarks are in `Cryptex.Benchmarks/` and use [BenchmarkDotNet](https://benchmarkdotnet.org/).  
-Each instruction has a dedicated `[Benchmark]` method. Results are exported as JSON and Markdown, uploaded as GitHub Actions artifacts, and written to the workflow job summary.
-
-The benchmark runner enforces a **10 % maximum relative error** threshold — if measurements for any instruction are too noisy the CI step fails.
+Each instruction has a dedicated `[Benchmark]` method. On every push, CI compares them with an older commit on the same computer, and fails if one got slower or allocates more. See [Testing](Docs/Specs/Testing.md#comparison-in-ci).
 
 Run locally (full precision):
 

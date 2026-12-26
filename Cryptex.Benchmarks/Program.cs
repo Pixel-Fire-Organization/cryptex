@@ -1,16 +1,12 @@
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Running;
+using Perfolizer.Horology;
 
-// Use a shorter job in CI environments to avoid multi-minute runs.
-// BenchmarkDotNet applies MaxRelativeError(0.10) so that each benchmark
-// retries until its measurement standard error is ≤ 10 % of the mean —
-// the same 5–10 % tolerance the project requires.
-var ciMode  = Environment.GetEnvironmentVariable("CI") == "true";
-var baseJob = ciMode ? Job.Dry : Job.Default;
+// CI measures everything twice, for two versions, so each benchmark gets less time there. It measures again whatever
+// looks slower. See .github/scripts/compare-benchmarks.py.
+var job = Environment.GetEnvironmentVariable("CI") == "true"
+    ? Job.Default.WithIterationTime(TimeInterval.FromMilliseconds(100)).WithWarmupCount(3).WithIterationCount(10)
+    : Job.Default.WithMaxRelativeError(0.10);
 
-var config = ManualConfig
-    .Create(DefaultConfig.Instance)
-    .AddJob(baseJob.WithMaxRelativeError(0.10));
-
-BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, config);
+BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, ManualConfig.Create(DefaultConfig.Instance).AddJob(job));

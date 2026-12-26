@@ -6,7 +6,7 @@ namespace Cryptex.Benchmarks.Benchmarks;
 
 /// <summary>
 ///     Runs at least 30,000 instructions in one script, so that the cost of the run loop itself is visible.
-///     The other benchmarks run a few instructions and mostly measure the creation of the executor.
+///     The other benchmarks are for single instructions.
 /// </summary>
 [MemoryDiagnoser]
 public class LoopBenchmarks

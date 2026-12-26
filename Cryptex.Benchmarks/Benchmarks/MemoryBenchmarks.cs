@@ -21,14 +21,14 @@ public class MemoryBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        m_loadScript = Build("load", Constants,
+        m_loadScript = BuildRepeated("load", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]));
 
-        m_freeScript = Build("free", Constants,
+        m_freeScript = BuildRepeated("free", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Free, [Mem(1)]));
 
-        m_loadFreeScript = Build("load_free_reload", Constants,
+        m_loadFreeScript = BuildRepeated("load_free_reload", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Free, [Mem(1)]),
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(1)]));

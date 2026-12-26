@@ -17,7 +17,7 @@ Follow this guide when creating or modifying GitHub Actions workflows and compos
 | `dotnet-build.yml` | `push` | Build (`Release`) and run xUnit tests |
 | `inspect-code.yml` | `push` | ReSharper InspectCode → SARIF → GitHub Security tab |
 | `aot.yml` | `push` | Publish `Cryptex.AotTest`, `Cryptex.Cli` and `Cryptex.Native` with Native AOT on Windows and Linux, and test them |
-| `stress-and-benchmark.yml` | `push` | Stress tests and benchmarks |
+| `stress-and-benchmark.yml` | `push` | Stress tests, and benchmarks compared with the commit in `.github/benchmarks/baseline.json` |
 | `publish-cryptex-lib.yml` | `workflow_dispatch` | AOT-publish cross-platform binaries; create GitHub Release |
 
 ## Shared Composite Action

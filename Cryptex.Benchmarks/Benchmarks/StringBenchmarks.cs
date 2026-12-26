@@ -3,7 +3,7 @@ using Cryptex.VM.Execution.OperationCodes;
 namespace Cryptex.Benchmarks.Benchmarks;
 
 /// <summary>
-///     Benchmarks for the string instructions. Each script loads its texts, mostly of 1,000 characters, and runs one instruction.
+///     Benchmarks for the string instructions. Each script loads its texts, mostly of 1,000 characters, and runs one instruction, again and again.
 /// </summary>
 [MemoryDiagnoser]
 public class StringBenchmarks
@@ -41,14 +41,17 @@ public class StringBenchmarks
         Add(OpCodes.StrLen, [TEXT], Mem(1), Mem(0));
         Add(OpCodes.StrCmp, [TEXT, TEXT], Mem(0), Mem(1));
         Add(OpCodes.StrFind, [TEXT, PART], Mem(2), Mem(0), Mem(1));
-        m_worstFind = Create(OpCodes.StrFind, [LONG_TEXT, LONG_PART], Mem(2), Mem(0), Mem(1));
+        m_worstFind = Build("strfind", Constants,
+            new ScriptInstruction(OpCodes.Load, [Mem(0), Const(LONG_TEXT)]),
+            new ScriptInstruction(OpCodes.Load, [Mem(1), Const(LONG_PART)]),
+            new ScriptInstruction(OpCodes.StrFind, [Mem(2), Mem(0), Mem(1)]));
     }
 
     private void Add(OpCodes code, int[] constants, params ScriptInstructionArgument[] operands)
         => m_scripts[code] = Create(code, constants, operands);
 
     private static Script Create(OpCodes code, int[] constants, params ScriptInstructionArgument[] operands)
-        => Build("strings", Constants,
+        => BuildRepeated("strings", Constants,
         [
             .. constants.Select((constant, slot) => new ScriptInstruction(OpCodes.Load, [Mem(slot), Const(constant)])),
             new ScriptInstruction(code, operands)

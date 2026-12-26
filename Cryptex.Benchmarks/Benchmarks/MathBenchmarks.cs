@@ -44,88 +44,88 @@ public class MathBenchmarks
     public void Setup()
     {
         // Integer operations — const[0]=5, const[1]=6
-        m_addScript = Build("add", Constants,
+        m_addScript = BuildRepeated("add", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.Add,    [Mem(1), Mem(2)]));
 
-        m_addImmScript = Build("addimm", Constants,
+        m_addImmScript = BuildRepeated("addimm", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.AddImm, [Mem(1), Const(1)]));
 
-        m_subScript = Build("sub", Constants,
+        m_subScript = BuildRepeated("sub", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(0)]),
             new ScriptInstruction(OpCodes.Sub,    [Mem(1), Mem(2)]));
 
-        m_subImmScript = Build("subimm", Constants,
+        m_subImmScript = BuildRepeated("subimm", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.SubImm, [Mem(1), Const(0)]));
 
-        m_mulScript = Build("mul", Constants,
+        m_mulScript = BuildRepeated("mul", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.Mul,    [Mem(1), Mem(2)]));
 
-        m_mulImmScript = Build("mulimm", Constants,
+        m_mulImmScript = BuildRepeated("mulimm", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.MulImm, [Mem(1), Const(1)]));
 
         // const[1]=6 / const[2]=3 = 2
-        m_divScript = Build("div", Constants,
+        m_divScript = BuildRepeated("div", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(2)]),
             new ScriptInstruction(OpCodes.Div,    [Mem(1), Mem(2)]));
 
-        m_divImmScript = Build("divimm", Constants,
+        m_divImmScript = BuildRepeated("divimm", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.DivImm, [Mem(1), Const(2)]));
 
-        m_incScript = Build("inc", Constants,
+        m_incScript = BuildRepeated("inc", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Inc,  [Mem(1)]));
 
-        m_decScript = Build("dec", Constants,
+        m_decScript = BuildRepeated("dec", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.Dec,  [Mem(1)]));
 
         // const[1]=6, const[2]=3
-        m_modScript = Build("mod", Constants,
+        m_modScript = BuildRepeated("mod", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(2)]),
             new ScriptInstruction(OpCodes.Mod,  [Mem(1), Mem(2)]));
 
-        m_modImmScript = Build("modimm", Constants,
+        m_modImmScript = BuildRepeated("modimm", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.ModImm, [Mem(1), Const(2)]));
 
         // Float operations — const[4]=5.5m, const[5]=6.5m
-        m_addFScript = Build("addf", Constants,
+        m_addFScript = BuildRepeated("addf", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(4)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(5)]),
             new ScriptInstruction(OpCodes.AddF,   [Mem(1), Mem(2)]));
 
-        m_subFScript = Build("subf", Constants,
+        m_subFScript = BuildRepeated("subf", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(5)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(4)]),
             new ScriptInstruction(OpCodes.SubF,   [Mem(1), Mem(2)]));
 
-        m_mulFScript = Build("mulf", Constants,
+        m_mulFScript = BuildRepeated("mulf", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(4)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(5)]),
             new ScriptInstruction(OpCodes.MulF,   [Mem(1), Mem(2)]));
 
         // const[5]=6.5 / const[4]=5.5
-        m_divFScript = Build("divf", Constants,
+        m_divFScript = BuildRepeated("divf", Constants,
             new ScriptInstruction(OpCodes.Load,   [Mem(1), Const(5)]),
             new ScriptInstruction(OpCodes.Load,   [Mem(2), Const(4)]),
             new ScriptInstruction(OpCodes.DivF,   [Mem(1), Mem(2)]));
 
-        m_incFScript = Build("incf", Constants,
+        m_incFScript = BuildRepeated("incf", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(4)]),
             new ScriptInstruction(OpCodes.IncF, [Mem(1)]));
 
-        m_decFScript = Build("decf", Constants,
+        m_decFScript = BuildRepeated("decf", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(5)]),
             new ScriptInstruction(OpCodes.DecF, [Mem(1)]));
     }

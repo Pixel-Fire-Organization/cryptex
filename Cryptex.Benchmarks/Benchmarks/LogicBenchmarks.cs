@@ -4,7 +4,7 @@ namespace Cryptex.Benchmarks.Benchmarks;
 
 /// <summary>
 ///     Benchmarks for logic instructions: Cmp, Jmp, Jeq, Jnq, Jls, Jgr, Jge, Jle.
-///     Each benchmark executes a minimal script that exercises the target instruction once.
+///     Each benchmark executes a minimal script that exercises the target instruction.
 /// </summary>
 [MemoryDiagnoser]
 public class LogicBenchmarks
@@ -12,8 +12,7 @@ public class LogicBenchmarks
     private static readonly VMValue[] Constants =
     [
         VMValue.FromInteger(5),  // const[0]
-        VMValue.FromInteger(10), // const[1]
-        VMValue.FromInteger(0)   // const[2] — Nop sleep ms (0)
+        VMValue.FromInteger(10)  // const[1]
     ];
 
     private Script m_cmpScript = null!;
@@ -29,71 +28,64 @@ public class LogicBenchmarks
     public void Setup()
     {
         // cmp: compare two values (sets flag, no jump)
-        m_cmpScript = Build("cmp", Constants,
+        m_cmpScript = BuildRepeated("cmp", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.Cmp,  [Mem(1), Mem(2)]));
 
-        // jmp: unconditional jump over a Load instruction, then a Nop (sleep 0ms) to end.
-        m_jmpScript = Build("jmp", Constants,
+        // jmp: unconditional jump over a Load instruction.
+        m_jmpScript = BuildRepeated("jmp", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Jmp,  [Label(3)]),              // 1 → skip 2
-            new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]),      // 2 (skipped)
-            new ScriptInstruction(OpCodes.Nop,  [Const(2)]));             // 3 (sleep 0ms)
+            new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]));      // 2 (skipped)
 
-        // jeq: cmp two equal values → flag=Equals → Jeq taken → Nop
-        m_jeqScript = Build("jeq", Constants,
+        // jeq: cmp two equal values → flag=Equals → Jeq taken
+        m_jeqScript = BuildRepeated("jeq", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(0)]),
             new ScriptInstruction(OpCodes.Cmp,  [Mem(1), Mem(2)]),
             new ScriptInstruction(OpCodes.Jeq,  [Label(5)]),              // 3 → skip 4
-            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(1)]),      // 4 (skipped)
-            new ScriptInstruction(OpCodes.Nop,  [Const(2)]));             // 5
+            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(1)]));      // 4 (skipped)
 
-        // jnq: cmp two different values → flag=Less → Jnq taken → Nop
-        m_jnqScript = Build("jnq", Constants,
+        // jnq: cmp two different values → flag=Less → Jnq taken
+        m_jnqScript = BuildRepeated("jnq", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.Cmp,  [Mem(1), Mem(2)]),
             new ScriptInstruction(OpCodes.Jnq,  [Label(5)]),
-            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]),      // skipped
-            new ScriptInstruction(OpCodes.Nop,  [Const(2)]));
+            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]));      // skipped
 
         // jls: 5 < 10 → Less → Jls taken
-        m_jlsScript = Build("jls", Constants,
+        m_jlsScript = BuildRepeated("jls", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.Cmp,  [Mem(1), Mem(2)]),
             new ScriptInstruction(OpCodes.Jls,  [Label(5)]),
-            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]),      // skipped
-            new ScriptInstruction(OpCodes.Nop,  [Const(2)]));
+            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]));      // skipped
 
         // jgr: 10 > 5 → Greater → Jgr taken
-        m_jgrScript = Build("jgr", Constants,
+        m_jgrScript = BuildRepeated("jgr", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(0)]),
             new ScriptInstruction(OpCodes.Cmp,  [Mem(1), Mem(2)]),
             new ScriptInstruction(OpCodes.Jgr,  [Label(5)]),
-            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]),      // skipped
-            new ScriptInstruction(OpCodes.Nop,  [Const(2)]));
+            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]));      // skipped
 
         // jge: 10 >= 5 → Greater → Jge taken
-        m_jgeScript = Build("jge", Constants,
+        m_jgeScript = BuildRepeated("jge", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(1)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(0)]),
             new ScriptInstruction(OpCodes.Cmp,  [Mem(1), Mem(2)]),
             new ScriptInstruction(OpCodes.Jge,  [Label(5)]),
-            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]),      // skipped
-            new ScriptInstruction(OpCodes.Nop,  [Const(2)]));
+            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]));      // skipped
 
         // jle: 5 <= 10 → Less → Jle taken
-        m_jleScript = Build("jle", Constants,
+        m_jleScript = BuildRepeated("jle", Constants,
             new ScriptInstruction(OpCodes.Load, [Mem(1), Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Mem(2), Const(1)]),
             new ScriptInstruction(OpCodes.Cmp,  [Mem(1), Mem(2)]),
             new ScriptInstruction(OpCodes.Jle,  [Label(5)]),
-            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]),      // skipped
-            new ScriptInstruction(OpCodes.Nop,  [Const(2)]));
+            new ScriptInstruction(OpCodes.Load, [Mem(3), Const(0)]));      // skipped
     }
 
     [Benchmark] public bool Cmp() => Run(m_cmpScript);

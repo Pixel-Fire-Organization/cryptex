@@ -2,7 +2,7 @@ using Cryptex.VM.Execution.OperationCodes;
 
 namespace Cryptex.Benchmarks.Benchmarks;
 
-/// <summary>Benchmarks for conversions, additional math and helpers. Each script loads its operands and runs one instruction.</summary>
+/// <summary>Benchmarks for conversions, additional math and helpers. Each script loads its operands and runs one instruction, again and again.</summary>
 [MemoryDiagnoser]
 public class HelperBenchmarks
 {
@@ -34,7 +34,7 @@ public class HelperBenchmarks
         => m_scripts[code] = Create(code, constants, operands);
 
     private static Script Create(OpCodes code, int[] constants, params ScriptInstructionArgument[] operands)
-        => Build("helpers", Constants,
+        => BuildRepeated("helpers", Constants,
         [
             .. constants.Select((constant, slot) => new ScriptInstruction(OpCodes.Load, [Mem(slot), Const(constant)])),
             new ScriptInstruction(code, operands)
