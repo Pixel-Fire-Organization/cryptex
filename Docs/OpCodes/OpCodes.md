@@ -2,7 +2,7 @@
 
 Every Cryptex instruction, with its number and status. The rules shared by all instructions are in [Execution](../Specs/Execution.md). The reasons behind the set are in [Design](../Specs/Design.md), section 6.
 
-**Status:** ✔ is built, ✕ is planned. 44 of the 62 opcodes in the code are built. 14 more instructions are planned and have no number yet. `shl` and `shr` are built but cannot be used in a validated script yet (A3 in [Design](../Specs/Design.md)).
+**Status:** ✔ is built, ✕ is planned. 46 of the 64 opcodes in the code are built. 14 more instructions are planned and have no number yet.
 
 ## Notation
 
@@ -100,6 +100,8 @@ See also the [jump overview](Logic/JumpInstructions.md).
 |---|---|---:|:---:|:---:|
 | [`shl $A, X`](Bitwise/Shl.md) | Shifts the integer in `$A` to the left by `X` bits. | 36 | ✔ | 1 |
 | [`shr $A, X`](Bitwise/Shr.md) | Shifts the integer in `$A` to the right by `X` bits. | 37 | ✔ | 1 |
+| [`shlmem $A, $B`](Bitwise/ShlMem.md) | Shifts the integer in `$A` to the left by the number of bits in `$B`. | 62 | ✔ | 1 |
+| [`shrmem $A, $B`](Bitwise/ShrMem.md) | Shifts the integer in `$A` to the right by the number of bits in `$B`. | 63 | ✔ | 1 |
 | [`and $A, $B`](Bitwise/And.md) | Combines two integers with bitwise AND. | 38 | ✔ | 1 |
 | [`or $A, $B`](Bitwise/Or.md) | Combines two integers with bitwise OR. | 39 | ✔ | 1 |
 | [`xor $A, $B`](Bitwise/Xor.md) | Combines two integers with bitwise XOR. | 40 | ✔ | 1 |

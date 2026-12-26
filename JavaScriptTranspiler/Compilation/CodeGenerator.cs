@@ -324,13 +324,15 @@ internal sealed class CodeGenerator
             ("&", Kind.Integer, Kind.Integer) => OpCodes.And,
             ("|", Kind.Integer, Kind.Integer) => OpCodes.Or,
             ("^", Kind.Integer, Kind.Integer) => OpCodes.Xor,
+            ("<<", Kind.Integer, Kind.Integer) => OpCodes.ShlMem,
+            (">>", Kind.Integer, Kind.Integer) => OpCodes.ShrMem,
             ("+", Kind.Float, Kind.Float) => OpCodes.AddF,
             ("-", Kind.Float, Kind.Float) => OpCodes.SubF,
             ("*", Kind.Float, Kind.Float) => OpCodes.MulF,
             ("/", Kind.Float, Kind.Float) => OpCodes.DivF,
             ("/", Kind.Integer, Kind.Integer) => throw Error(node,
                 "Integer division is not supported because it would drop the remainder; write a float such as 10.0."),
-            ("<<" or ">>" or ">>>", _, _) => throw Error(node, "Shifts are not supported until shl/shr work in the VM."),
+            (">>>", _, _) => throw Error(node, "'>>>' is not supported because integers are unbounded and have no highest bit."),
             _ => throw Error(node, $"'{op}' is not supported between {left.Kind} and {right.Kind}.")
         };
 
