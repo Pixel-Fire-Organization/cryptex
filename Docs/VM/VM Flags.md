@@ -39,11 +39,11 @@ An instruction sets the flag when it meets an error that the script can deal wit
 
 | Instruction | Code | Status |
 |---|---:|---|
-| [`read`](../OpCodes/IntegratedFunctions/Read.md) with invalid input | 2014 | [Built] |
-| [`strnum`](../OpCodes/String/StrNum.md) with text that is not a number | not assigned | [Planned] |
-| [`strchar`](../OpCodes/String/StrChar.md) outside the string | not assigned | [Planned] |
+| [`read`](../OpCodes/IntegratedFunctions/Read.md) and [`readline`](../OpCodes/IntegratedFunctions/ReadLine.md) without input | 2037 | [Built] |
+| [`strnum`](../OpCodes/String/StrNum.md) with text that is not a number | 2032 | [Planned] |
+| [`strchar`](../OpCodes/String/StrChar.md) outside the string | 2031 | [Planned] |
 
-All other errors stop the script and never reach the flag. Which errors should be recoverable is still being decided; see [Errors](../Specs/Errors.md).
+All other errors stop the script and never reach the flag. See [Errors](../Specs/Errors.md).
 
 ### Clear condition
 
@@ -51,7 +51,7 @@ All other errors stop the script and never reach the flag. Which errors should b
 
 If a second error happens before `geterror`, its code replaces the first.
 
-A script that ends with the flag set still counts as successful. The host cannot see the flag today.
+A script that ends with the flag set still counts as successful. The host sees the code in `Executor.PendingError`.
 
 ### Values
 

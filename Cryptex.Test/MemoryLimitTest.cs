@@ -6,7 +6,6 @@ using Cryptex.Test.LoadersTest;
 
 namespace Cryptex.Test;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class MemoryLimitTest
 {
     private const int PAGE = 1024 * 48;
@@ -146,7 +145,6 @@ public sealed class MemoryLimitTest
     [InlineData("abc\ndef", "abc")]
     [InlineData("abc\r\ndef", "abc")]
     [InlineData("abc", "abc")]
-    [InlineData("", "")]
     [InlineData("\r\n", "")]
     [InlineData("0123456789\r\n", "0123456789")]
     [InlineData("0123456789a\r\n", null)]
@@ -156,39 +154,20 @@ public sealed class MemoryLimitTest
         var limits = new ExecutorLimits { MaxMemory = PAGE + OVERHEAD + 20 };
         // Fills the page first, so that the rest of the limit is left for the text.
         var executor = TestExecutor.Create(Args.Build("line", [VMValue.FromInteger(1)],
-            Load(1, 0), new ScriptInstruction(OpCodes.ReadLine, [Args.Mem(0)])), limits);
+            Load(1, 0), new ScriptInstruction(OpCodes.ReadLine, [Args.Mem(0)])), limits, TestExecutor.Input(input));
 
-        WithInput(input, () =>
-        {
-            if (expected is null)
-                AssertFails(executor, ErrorCodes.VM2024_MemoryLimitExceeded);
-            else
-                Assert.True(executor.ExecuteScript());
-        });
+        if (expected is null)
+            AssertFails(executor, ErrorCodes.VM2024_MemoryLimitExceeded);
+        else
+            Assert.True(executor.ExecuteScript());
         Assert.Equal(expected is null ? VMValue.Undefined : VMValue.FromString(expected), executor.GetValueInMemory(0));
     }
 
     [Fact]
-    public void EndlessInput_StopsTheScript()
-    {
-        foreach (var (code, error) in ((OpCodes, ErrorCodes)[])
-                 [(OpCodes.ReadLine, ErrorCodes.VM2024_MemoryLimitExceeded), (OpCodes.Read, ErrorCodes.VM2017_IntegerTooLarge)])
-        {
-            var executor = TestExecutor.Create(
-                Args.Build("endless", [], new ScriptInstruction(code, [Args.Mem(0)])), new ExecutorLimits { MaxMemory = 1_000_000 });
-
-            var original = Console.In;
-            Console.SetIn(new EndlessReader());
-            try
-            {
-                AssertFails(executor, error);
-            }
-            finally
-            {
-                Console.SetIn(original);
-            }
-        }
-    }
+    public void EndlessInput_StopsTheScript() => AssertFails(
+        TestExecutor.Create(Args.Build("endless", [], new ScriptInstruction(OpCodes.ReadLine, [Args.Mem(0)])),
+            new ExecutorLimits { MaxMemory = 1_000_000 }, new ScriptConsole { Input = new EndlessReader() }),
+        ErrorCodes.VM2024_MemoryLimitExceeded);
 
     [Fact]
     public void IntegerConstantAboveTheLimit_IsRefused()
@@ -229,20 +208,6 @@ public sealed class MemoryLimitTest
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new ExecutorLimits { MaxMemory = -1 });
         Assert.Throws<ArgumentOutOfRangeException>(() => new ExecutorLimits { MaxIntegerSize = 7 });
-    }
-
-    private static void WithInput(string input, Action action)
-    {
-        var original = Console.In;
-        Console.SetIn(new StringReader(input));
-        try
-        {
-            action();
-        }
-        finally
-        {
-            Console.SetIn(original);
-        }
     }
 
     private sealed class EndlessReader : TextReader

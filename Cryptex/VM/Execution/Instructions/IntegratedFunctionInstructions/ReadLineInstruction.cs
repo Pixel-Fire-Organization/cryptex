@@ -16,10 +16,17 @@ internal sealed class ReadLineInstruction : IInstruction
         if (c.Args[0].Type != InstructionArgumentType.MemoryAddress)
             throw new VMRuntimeException(ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
+        var input = vm.Console?.Input;
+        var first = input?.Read() ?? -1;
+        if (input is null || first < 0)
+        {
+            vm.SetError(ErrorCodes.VM2037_NoInputAvailable);
+            return;
+        }
+
         var memory = vm.GetMemory();
-        var input = InputReader.ReadLine((memory.Limits.MaxMemory - memory.UsedBytes) / sizeof(char))
-                    ?? throw new VMRuntimeException(ErrorCodes.VM2024_MemoryLimitExceeded);
-        memory.SetSlot(c.Args[0].Value, VMValue.FromString(input));
+        var line = InputReader.ReadLine(input, first, (memory.Limits.MaxMemory - memory.UsedBytes) / sizeof(char))
+                   ?? throw new VMRuntimeException(ErrorCodes.VM2024_MemoryLimitExceeded);
+        memory.SetSlot(c.Args[0].Value, VMValue.FromString(line));
     }
 }
-

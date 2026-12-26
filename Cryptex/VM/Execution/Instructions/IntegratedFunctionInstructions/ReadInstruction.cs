@@ -1,5 +1,4 @@
-﻿using System.Numerics;
-using Cryptex.Exceptions;
+﻿using Cryptex.Exceptions;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 
@@ -17,15 +16,13 @@ internal sealed class ReadInstruction : IInstruction
         if (c.Args[0].Type != InstructionArgumentType.MemoryAddress)
             throw new VMRuntimeException(ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
-        var input = InputReader.ReadLine(vm.GetMemory().Limits.MaxIntegerTextLength)
-                    ?? throw new VMRuntimeException(ErrorCodes.VM2017_IntegerTooLarge);
-        if (!BigInteger.TryParse(input, out var value))
+        var character = vm.Console?.Input?.Read() ?? -1;
+        if (character < 0)
         {
-            vm.SetError(ErrorCodes.VM2014_InvalidInputProvided);
+            vm.SetError(ErrorCodes.VM2037_NoInputAvailable);
             return;
         }
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(value));
+        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(character));
     }
 }
-

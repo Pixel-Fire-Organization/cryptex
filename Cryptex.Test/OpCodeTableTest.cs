@@ -7,7 +7,6 @@ namespace Cryptex.Test;
 ///     The opcode table tells the validator which operands are allowed, and each instruction checks them again.
 ///     A script is only usable if both agree.
 /// </summary>
-[Collection(ErrorOutput.NAME)]
 public sealed class OpCodeTableTest
 {
     private const int MAX_OPERANDS = 3;
@@ -30,32 +29,24 @@ public sealed class OpCodeTableTest
     [MemberData(nameof(BuiltOpCodes))]
     public void ValidatorAndInstruction_AcceptTheSameOperands(OpCodes code)
     {
-        var input = Console.In;
-        Console.SetIn(TextReader.Null);
-        try
+        var accepted = 0;
+        foreach (var types in OperandLists())
         {
-            var accepted = 0;
-            foreach (var types in OperandLists())
-            {
-                var operands = types.Select(Operand).ToArray();
-                var valid = !Errors(code, operands).Any(e => e is ScriptValidationErrorCode.ArgumentCountMismatch
-                    or ScriptValidationErrorCode.InvalidArgumentType);
+            var operands = types.Select(Operand).ToArray();
+            var valid = !Errors(code, operands).Any(e => e is ScriptValidationErrorCode.ArgumentCountMismatch
+                or ScriptValidationErrorCode.InvalidArgumentType);
 
-                var executor = TestExecutor.Create(BuildScript(code, operands));
-                var output = ErrorOutput.Capture(() => executor.ExecuteScript());
-                var ran = !output.Contains(" 2002 ") && !output.Contains(" 2003 ");
+            var executor = TestExecutor.Create(BuildScript(code, operands));
+            executor.ExecuteScript();
+            var ran = executor.LastError?.Code is not (ErrorCodes.VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction
+                or ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
-                Assert.True(valid == ran,
-                    $"{code}({string.Join(", ", types)}): validator accepts: {valid}, instruction accepts: {ran}");
-                accepted += valid ? 1 : 0;
-            }
-
-            Assert.True(accepted > 0, $"No operands are accepted for {code}.");
+            Assert.True(valid == ran,
+                $"{code}({string.Join(", ", types)}): validator accepts: {valid}, instruction accepts: {ran}");
+            accepted += valid ? 1 : 0;
         }
-        finally
-        {
-            Console.SetIn(input);
-        }
+
+        Assert.True(accepted > 0, $"No operands are accepted for {code}.");
     }
 
     internal static IEnumerable<ScriptInstructionArgument[]> ValidOperandLists(OpCodes code)

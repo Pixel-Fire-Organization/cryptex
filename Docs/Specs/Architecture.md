@@ -98,4 +98,4 @@ Namespaces used: `Cryptex.VM.Composition`, `Cryptex.VM.Execution`, `Cryptex.VM.E
 
 ## Isolation
 
-Each executor has its own memory, flags and exit code. A `Script` is only read while it runs. An application may therefore run several executors, each with its own memory, which is the design's answer to threading until [version 2](Version2.md). `PrintingDelegates` is shared by all of them.
+Each executor has its own memory, flags, console and exit code. A `Script` is only read while it runs. An application may therefore run several executors, each with its own memory, which is the design's answer to threading until [version 2](Version2.md).

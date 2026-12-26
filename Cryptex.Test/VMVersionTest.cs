@@ -4,7 +4,6 @@ using Cryptex.VM.Execution.Scripts.Validation;
 
 namespace Cryptex.Test;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class VMVersionTest
 {
     private static VMVersion Parse(string version)
@@ -46,9 +45,9 @@ public sealed class VMVersionTest
         AssertIncompatible(result);
 
         var executor = new Executor(script);
-        var text = ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript()));
-        Assert.Contains(ErrorCodes.VM2021_IncompatibleScriptVersion.ToMessage(), text);
-        ErrorOutput.Capture(() => Assert.False(executor.ExecuteChunk()));
+        Assert.False(executor.ExecuteScript());
+        Assert.Equal(ErrorCodes.VM2021_IncompatibleScriptVersion, executor.LastError!.Code);
+        Assert.False(executor.ExecuteChunk());
         Assert.Equal(VMValue.Undefined, executor.GetValueInMemory(0));
     }
 

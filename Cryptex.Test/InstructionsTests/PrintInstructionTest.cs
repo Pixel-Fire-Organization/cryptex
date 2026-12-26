@@ -2,14 +2,13 @@
 
 namespace Cryptex.Test.InstructionsTests;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class PrintInstructionTest
 {
     [Fact]
     public void TestPrint_InvokesDelegate()
     {
         var printed = new List<string>();
-        PrintingDelegates.WriteMessage = s => printed.Add(s);
+        var console = new ScriptConsole { Output = printed.Add };
 
         ScriptChunk chunk = new ScriptChunk("main", [
             new ScriptInstruction(OpCodes.Load,  [Args.Mem(1), Args.Const(0)]),
@@ -17,7 +16,7 @@ public sealed class PrintInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(42)]);
 
-        Executor executor = TestExecutor.Create(script);
+        Executor executor = TestExecutor.Create(script, console: console);
         Assert.True(executor.ExecuteScript());
 
         Assert.Single(printed);
@@ -28,7 +27,7 @@ public sealed class PrintInstructionTest
     public void TestPrint_FloatValue()
     {
         var printed = new List<string>();
-        PrintingDelegates.WriteMessage = s => printed.Add(s);
+        var console = new ScriptConsole { Output = printed.Add };
 
         ScriptChunk chunk = new ScriptChunk("main", [
             new ScriptInstruction(OpCodes.Load,  [Args.Mem(1), Args.Const(0)]),
@@ -36,7 +35,7 @@ public sealed class PrintInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromFloat(3.14m)]);
 
-        Executor executor = TestExecutor.Create(script);
+        Executor executor = TestExecutor.Create(script, console: console);
         Assert.True(executor.ExecuteScript());
 
         Assert.Single(printed);

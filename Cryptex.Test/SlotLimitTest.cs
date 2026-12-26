@@ -4,7 +4,6 @@ using Cryptex.VM.Execution.Scripts.Validation;
 
 namespace Cryptex.Test;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class SlotLimitTest
 {
     private const int HIGHEST = ExecutorLimits.DEFAULT_HIGHEST_SLOT;
@@ -30,10 +29,10 @@ public sealed class SlotLimitTest
         var executor = TestExecutor.Create(LoadInto(slot));
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        var error = ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript()));
+        Assert.False(executor.ExecuteScript());
 
         Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < 1_000_000);
-        Assert.Contains(" 2020 ", error);
+        Assert.Equal(ErrorCodes.VM2020_SlotAboveMaximum, executor.LastError!.Code);
     }
 
     [Theory]

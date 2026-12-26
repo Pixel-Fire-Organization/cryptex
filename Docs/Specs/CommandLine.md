@@ -41,7 +41,7 @@ dotnet run --project JavaScriptTranspiler -- script.js
 | 4 | Runtime error |
 | 5 | The value of `return` does not fit in 32 bits |
 
-Each failure writes one line to the error output, for compile errors in the form `file.js(line,column): message`. A script that returns 1 to 5 has the same exit code as a failure, but writes nothing there. Linux and macOS keep only the lowest 8 bits of an exit code.
+Each failure writes one line to the error output, for errors in the script in the form `file.js(line,column): message`. A script that returns 1 to 5 has the same exit code as a failure, but writes nothing there. Linux and macOS keep only the lowest 8 bits of an exit code.
 
 ## Open questions
 

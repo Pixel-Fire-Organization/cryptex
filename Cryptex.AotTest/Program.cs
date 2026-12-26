@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
-using Cryptex;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
@@ -11,7 +10,6 @@ using JavaScriptTranspiler.Compilation;
 
 var allowDebug = new ScriptLoadOptions { AllowDebugScripts = true };
 List<string> output = [];
-PrintingDelegates.WriteMessage = output.Add;
 
 var failures = 0;
 
@@ -55,13 +53,12 @@ void Check(string name, bool passed)
         return (-1, []);
     }
 
-    var executor = new Executor(loaded);
+    var executor = new Executor(loaded) { Console = new ScriptConsole { Output = output.Add } };
     return executor.ExecuteScript() ? ((int)executor.GetExitCode(), output) : (-1, output);
 }
 
 bool RefusesDamagedFile()
 {
-    PrintingDelegates.WriteException = _ => { };
     var data = ScriptLoader.Save(BuildScript());
     return ScriptLoader.Load(data, allowDebug) is not null
            && ScriptLoader.LoadAndValidate(data[..^1], out var result, allowDebug) is null && !result.IsValid;

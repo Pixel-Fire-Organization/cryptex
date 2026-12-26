@@ -1,4 +1,3 @@
-using Cryptex;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.Scripts;
 using JavaScriptTranspiler.Compilation;
@@ -42,11 +41,13 @@ public class Program
             return Fail(COMPILE_ERROR, path + ex.Message);
         }
 
-        PrintingDelegates.WriteError = message => Console.Error.WriteLine($"{path}: {message}");
-
-        var executor = new Executor(script);
+        var executor = new Executor(script) { Console = ScriptConsole.SystemConsole };
         if (!executor.ExecuteScript())
-            return RUNTIME_ERROR;
+        {
+            var error = executor.LastError!;
+            var position = error.Source is { } place ? $"({place.Line},{place.Column})" : "";
+            return Fail(RUNTIME_ERROR, $"{path}{position}: {error.Message}");
+        }
 
         var result = executor.GetExitCode();
         return result >= int.MinValue && result <= int.MaxValue

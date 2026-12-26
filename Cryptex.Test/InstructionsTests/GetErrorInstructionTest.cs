@@ -2,14 +2,11 @@
 
 namespace Cryptex.Test.InstructionsTests;
 
-[Collection(ErrorOutput.NAME)]
 public sealed class GetErrorInstructionTest
 {
     [Fact]
     public void TestGetError_WithActiveError_StoresCode()
     {
-        Console.SetIn(new StringReader("bad"));
-
         ScriptChunk chunk = new ScriptChunk("main", [
             new ScriptInstruction(OpCodes.Read,     [Args.Mem(1)]),
             new ScriptInstruction(OpCodes.GetError, [Args.Mem(2)])
@@ -20,7 +17,7 @@ public sealed class GetErrorInstructionTest
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(
-            VMValue.FromInteger((int)ErrorCodes.VM2014_InvalidInputProvided),
+            VMValue.FromInteger((int)ErrorCodes.VM2037_NoInputAvailable),
             executor.GetValueInMemory(2));
     }
 
@@ -42,8 +39,6 @@ public sealed class GetErrorInstructionTest
     [Fact]
     public void TestGetError_ClearsFlag()
     {
-        Console.SetIn(new StringReader("bad\nbad"));
-
         ScriptChunk chunk = new ScriptChunk("main", [
             new ScriptInstruction(OpCodes.Read,     [Args.Mem(1)]),
             new ScriptInstruction(OpCodes.GetError, [Args.Mem(2)]),
@@ -56,10 +51,10 @@ public sealed class GetErrorInstructionTest
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(
-            VMValue.FromInteger((int)ErrorCodes.VM2014_InvalidInputProvided),
+            VMValue.FromInteger((int)ErrorCodes.VM2037_NoInputAvailable),
             executor.GetValueInMemory(2));
         Assert.Equal(
-            VMValue.FromInteger((int)ErrorCodes.VM2014_InvalidInputProvided),
+            VMValue.FromInteger((int)ErrorCodes.VM2037_NoInputAvailable),
             executor.GetValueInMemory(4));
     }
 
