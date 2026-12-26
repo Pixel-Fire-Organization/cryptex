@@ -1,0 +1,622 @@
+=== (1,4): The code is not complete.
+x =
+=== (1,5): This '(' is not closed.
+x = (1 + 2
+=== (1,5): This '[' is not closed.
+x = [1, 2
+=== (1,5): This text has no end.
+x = "abc
+=== (1,5): This text has no end.
+x = 'abc
+print(x)
+=== (1,5): This text has no end.
+x = """abc
+=== (1,6): This text has no end.
+x = f"{1
+=== (1,8): '}' is not expected here.
+x = f"{}"
+=== (1,7): '}' is not expected here.
+x = f"}"
+=== (1,5): ')' is not expected here.
+x = )
+=== (1,7): ']' is not expected here.
+x = (1]
+=== (1,9): A ':' is missing.
+if 1 > 2
+    print(1)
+=== (1,11): A ':' is missing.
+while True
+    pass
+=== (1,8): A ':' is missing.
+def f()
+    pass
+=== (1,9): An indented block has to follow after this ':'.
+if 1 > 2:
+print(1)
+=== (1,9): An indented block has to follow after this ':'.
+if 1 > 2:
+    # nothing
+=== (2,3): The indentation of this line does not match the lines above it.
+x = 1
+  y = 2
+=== (3,3): The indentation of this line does not match the lines above it.
+if 1 > 2:
+    x = 1
+  y = 2
+=== (3,7): The indentation of this line does not match the lines above it.
+if 1 > 2:
+    x = 1
+      y = 2
+=== (3,2): The indentation mixes tabulators and spaces.
+if 1 > 2:
+        x = 1
+	y = 2
+=== (1,1): 'else' is not expected here.
+else:
+    pass
+=== (2,3): 'else' needs its own line with the same indentation as its 'if'.
+if 1 > 2: pass
+  else: pass
+=== (1,17): 'else' is not expected here.
+if 1 > 2: x = 1 else: x = 2
+=== (1,15): ':' is not expected here.
+x = 1 if 2 > 1: pass
+=== (1,7): 'y' is not expected here.
+x = 1 y = 2
+=== (1,7): ';' is not expected here.
+x = 1;; y = 2
+=== (2,3): '=' is not expected here.
+x = 1 +
+y = 2
+=== (1,9): Only the end of the line can follow after '\'.
+x = 1 + \ 2
+=== (1,9): Only the end of the line can follow after '\'.
+x = 1 + \
+=== (1,7): '$' is not expected here.
+x = 5 $ 2
+=== (1,7): '?' is not expected here.
+x = 5 ? 2 : 1
+=== (1,1): 'print' without brackets is not supported.
+print 5
+=== (1,1): 'exec' is not supported.
+exec "x"
+=== (1,5): '`' is not expected here.
+x = `5`
+=== (1,7): Python 3 has no operator '<>'. Write '!='.
+x = 1 <> 2
+=== (1,4): The code is not complete.
+x++
+=== (2,4): The code is not complete.
+x = 5
+x--
+=== (1,5): '!' is not expected here.
+x = !True
+=== (1,11): '&' is not expected here.
+x = True && False
+=== (1,5): '07' is not a number.
+x = 07
+=== (1,7): '_0' is not expected here.
+x = 1__0
+=== (1,6): 'x' is not expected here.
+x = 5x
+=== (1,8): '2' is not expected here.
+x = 0b12
+=== (1,5): The number 1e99 is outside the range of a decimal.
+x = 1e99
+=== (1,5): Complex numbers are not supported.
+x = 5j
+=== (1,6): This is not the code of a character.
+x = "\x4"
+=== (1,6): Characters with a name are not supported; use \u and the number.
+x = "\N{BULLET}"
+=== (1,5): Bytes are not supported.
+x = b"abc"
+=== (1,14): A string cannot start with 'ur'.
+x = u"abc" + ur"x"
+=== (2,6): Bytes are not supported.
+x = ("abc"
+     b"d")
+=== (1,9): A format in a value of a string is not supported.
+x = f"{5:>3}"
+=== (1,9): '!r' in a value of a string is not supported.
+x = f"{5!r}"
+=== (2,11): '=' in a value of a string is not supported.
+x = 5
+print(f"{x=}")
+=== (1,10): A tuple is not supported.
+print(f"{1, 2}")
+=== (1,1): 'class' is not supported.
+class A:
+    pass
+=== (1,1): 'try' is not supported.
+try:
+    pass
+except:
+    pass
+=== (1,1): 'with' is not supported.
+with open("a") as f:
+    pass
+=== (1,1): 'raise' is not supported.
+raise 5
+=== (1,1): 'assert' is not supported.
+assert True
+=== (1,1): 'del' is not supported.
+del x
+=== (2,1): 'del' is not supported.
+x = [1]
+del x[0]
+=== (1,1): 'global' is not supported.
+global x
+=== (2,5): 'global' is not supported.
+def f():
+    global x
+=== (2,5): 'nonlocal' is not supported.
+def f():
+    nonlocal x
+=== (1,1): 'match' is not supported.
+match 5:
+    case 5: pass
+=== (1,1): 'type' is not supported.
+type A = int
+=== (1,1): 'async' is not supported.
+async def f():
+    pass
+=== (1,1): 'await' is not supported.
+await f()
+=== (2,5): 'yield' is not supported.
+def f():
+    yield 5
+=== (1,1): A decorator is not supported.
+@f
+def g():
+    pass
+=== (1,5): 'lambda' is not supported.
+x = lambda a: a
+=== (1,5): A dict is not supported.
+x = {1: 2}
+=== (1,5): A set is not supported.
+x = {1, 2}
+=== (1,5): A dict is not supported.
+x = {}
+=== (1,5): A tuple is not supported.
+x = (1, 2)
+=== (1,5): A tuple is not supported.
+x = 1,
+=== (1,5): A tuple is not supported.
+x = ()
+=== (1,10): A tuple is not supported.
+for i in 1, 2: pass
+=== (1,1): 'return' is only possible in a function; use exit(n) for an exit code.
+return 1, 2
+=== (2,12): A tuple is not supported.
+def f():
+    return 1, 2
+=== (1,5): '...' is not supported.
+x = ...
+=== (1,5): ':=' is not supported.
+if (x := 5) > 3: pass
+=== (1,5): A dict is not supported.
+x = {i: i for i in [1]}
+=== (1,5): A generator is not supported.
+x = (i for i in [1])
+=== (1,7): 'in' is not supported.
+x = 2 in [1, 2]
+=== (1,7): 'not in' is not supported.
+x = 2 not in [1, 2]
+=== (1,7): 'is' is only supported with None; write '=='.
+x = 1 is 1
+=== (1,7): 'is not' is only supported with None; write '!='.
+x = 1 is not 2
+=== (1,5): '@' is not supported.
+x = [1] @ [2]
+=== (1,8): 'os' cannot be imported, only 'sys' for sys.exit. Functions of the application are hooks.
+import os
+=== (1,8): 'math' cannot be imported, only 'sys' for sys.exit. Functions of the application are hooks.
+import math
+=== (1,8): 'sys as s' cannot be imported, only 'sys' for sys.exit. Functions of the application are hooks.
+import sys as s
+=== (1,1): 'from ... import' is not supported.
+from sys import exit
+=== (1,13): 'os' cannot be imported, only 'sys' for sys.exit. Functions of the application are hooks.
+import sys, os
+=== (2,5): 'import' is only supported outside of functions.
+def f():
+    import sys
+=== (1,1): 'import sys' is missing.
+sys.exit(1)
+=== (2,7): 'sys.argv' is not supported here.
+import sys
+print(sys.argv)
+=== (3,1): There is no variable or hook 'sys.stop'. Hooks are declared with a comment: # hook sys::stop(int) -> int
+import sys
+import sys
+sys.stop()
+=== (3,1): 'else' of a loop is not supported.
+for i in range(3):
+    pass
+else:
+    pass
+=== (3,1): 'else' of a loop is not supported.
+while 1 > 2:
+    pass
+else:
+    pass
+=== (1,1): There is no loop here.
+break
+=== (1,1): There is no loop here.
+continue
+=== (2,5): There is no loop here.
+def f():
+    break
+=== (1,1): 'return' is only possible in a function; use exit(n) for an exit code.
+return
+=== (1,1): 'return' is only possible in a function; use exit(n) for an exit code.
+return 5
+=== (1,22): The step of a loop cannot be 0.
+for i in range(5, 0, 0): pass
+=== (1,10): range takes the end, or the start, the end and the step.
+for i in range(): pass
+=== (1,10): range takes the end, or the start, the end and the step.
+for i in range(1, 2, 3, 4): pass
+=== (1,16): An Integer variable cannot take a Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+for i in range(1.5): pass
+=== (1,16): An Integer variable cannot take a String.
+for i in range("a"): pass
+=== (1,10): An Integer has no length.
+for i in 5: pass
+=== (1,5): Taking a value apart is not supported.
+for i, j in [1]: pass
+=== (2,5): The variable of a loop must be a name.
+x = [1]
+for x[0] in [1]: pass
+=== (1,5): range is only supported as 'for i in range(n)'.
+x = range(5)
+=== (2,7): A list has no text; use its elements.
+x = [1, 2]
+print(x)
+=== (2,7): Only one position is supported.
+x = [1, 2]
+print(x[0, 1])
+=== (2,11): The step of a slice is not supported.
+x = [1, 2]
+print(x[::2])
+=== (2,1): A slice cannot be changed.
+x = [1, 2]
+x[0:1] = [5]
+=== (1,6): An Integer cannot be in a List of String.
+x = [1, "a"]
+=== (2,1): A String cannot be in a List of Integer.
+x = [1, 2]
+x.append("a")
+=== (2,1): The method 'sort' is not supported.
+x = [1, 2]
+x.sort()
+=== (2,1): append takes one value.
+x = [1, 2]
+x.append()
+=== (2,1): append takes one value.
+x = [1, 2]
+x.append(1, 2)
+=== (2,1): Objects are not supported.
+x = [1, 2]
+x.name = 5
+=== (1,5): '+' is not supported between List of Integer and List of Integer.
+x = [1, 2] + [3]
+=== (1,5): '==' is not supported between List of Integer and List of Integer.
+x = [1, 2] == [1, 2]
+=== (2,1): The characters of a string cannot be changed.
+x = "abc"
+x[0] = "d"
+=== (1,5): The method 'upper' is not supported.
+x = "abc".upper()
+=== (1,5): '*' is not supported between String and Integer.
+x = "abc" * 2
+=== (1,5): '+' is not supported between String and Integer.
+x = "a" + 1
+=== (1,5): '+' is not supported between Integer and String.
+x = 1 + "a"
+=== (1,5): '%' is not supported between String and Integer.
+x = "a" % 5
+=== (1,5): '<' is not supported between String and Integer.
+x = "a" < 1
+=== (1,5): '-' is not supported for String.
+x = -"a"
+=== (1,5): '~' is not supported for Float.
+x = ~1.5
+=== (1,5): '&' is not supported between Float and Float.
+x = 1.5 & 1
+=== (1,5): '+' is not supported between Boolean and Integer.
+x = True + 1
+=== (1,5): '<' is not supported between Integer and Boolean.
+x = 1 < True
+=== (1,10): A negative exponent is not supported; write 1 / x ** n.
+x = 2 ** -1
+=== (2,10): '**' is not supported between Float and Float.
+x = 1
+y = 2 ** x ** 0.5
+=== (2,5): '**' is not supported between Float and Float.
+x = 1.5
+y = x ** x
+=== (2,1): An Integer variable cannot take a String.
+x = 5
+x = "a"
+=== (2,1): An Integer variable cannot take a Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+x = 5
+x = 1.5
+=== (2,1): An Integer variable cannot take a Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+x = 5
+x /= 2
+=== (1,1): A Float variable cannot take an Integer. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+x: float = 0
+=== (1,1): An Integer variable cannot take a String.
+x: int = "a"
+=== (1,1): 'x' is declared as int, so it cannot be None. Write 'int | None' to allow it.
+x: int = None
+=== (1,1): 'x' is declared as None, so it cannot have a value.
+x: None = 5
+=== (2,4): 'x' is already declared as int.
+x: int = 5
+x: str = "a"
+=== (1,1): A List of Integer variable cannot take a List of String.
+x: list[int] = ["a"]
+=== (1,4): A value can only have one type, or None. Supported are int, float, bool, str, list, None and '|' with None.
+x: int | str = 5
+=== (1,4): The type 'dict[str, int]' is not supported. Supported are int, float, bool, str, list, None and '|' with None.
+x: dict[str, int] = 5
+=== (1,4): The type 'Whatever' is not supported. Supported are int, float, bool, str, list, None and '|' with None.
+x: Whatever = 5
+=== (1,4): A type hint is only supported for a single variable.
+a: int = b = 5
+=== (1,7): A type hint is only supported for a single variable.
+a, b: int = 1, 2
+=== (1,8): Only as many values as there are variables can be taken apart, such as a, b = b, a.
+a, b = 1
+=== (1,1): The number of variables (2) and of values (3) differs.
+a, b = 1, 2, 3
+=== (1,8): Only as many values as there are variables can be taken apart, such as a, b = b, a.
+a, b = [1, 2]
+=== (1,4): '*' in front of a name is not supported.
+a, *b = 1, 2
+=== (1,3): '=' is not expected here.
+5 = x
+=== (1,5): '=' is not expected here.
+f() = 5
+=== (1,7): '=' is not expected here.
+x + 1 = 5
+=== (1,1): This cannot be changed.
+(x) += 1, 2
+=== (1,6): '=' is not expected here.
+None = 5
+=== (1,6): '=' is not expected here.
+True = 5
+=== (1,7): There is no variable 'x'.
+print(x)
+=== (1,1): The kind of 'x' is not known, because it never gets a value of a known kind.
+x += 1
+=== (1,1): There is no function 'f'.
+f()
+=== (1,1): The function 'f' is declared further down, so it does not exist yet.
+f(1)
+def f(a): pass
+=== (2,1): 'f' takes 1 argument, not 0.
+def f(a): pass
+f()
+=== (2,1): 'f' takes 1 argument, not 2.
+def f(a): pass
+f(1, 2)
+=== (2,3): An argument with its name is not supported.
+def f(a): pass
+f(a=1)
+=== (2,3): '*' in front of a value is not supported.
+def f(a): pass
+f(*[1])
+=== (2,3): '**' in front of a value is not supported.
+def f(a): pass
+f(**5)
+=== (2,3): The parameter 'a' of 'f' is an Integer elsewhere, but a String here.
+def f(a: int): pass
+f("a")
+=== (2,5): 'f' is a function, which can only be called.
+def f(a): pass
+x = f
+=== (1,1): The name 'f' is already used for a variable.
+def f(a): pass
+f = 5
+=== (2,1): The function 'f' is declared twice.
+def f(): pass
+def f(): pass
+=== (1,10): There are two parameters 'a'.
+def f(a, a): pass
+=== (1,12): 'b' needs a default value, because a parameter in front of it has one.
+def f(a=1, b): pass
+=== (1,9): The default value of a parameter must be written directly, such as 5 or None.
+def f(a=1+1): pass
+=== (2,1): The parameter 'a' of 'f' is an Integer elsewhere, but a String here.
+def f(a: int = "x"): pass
+f()
+=== (1,7): '*' in front of a name is not supported.
+def f(*a): pass
+=== (1,7): '**' in front of a name is not supported.
+def f(**a): pass
+=== (1,10): '*' between parameters is not supported.
+def f(a, *, b): pass
+=== (1,10): '/' between parameters is not supported.
+def f(a, /): pass
+=== (1,6): Type parameters are not supported.
+def f[T](a): pass
+=== (2,5): A function can only be declared outside of all blocks and other functions.
+def f():
+    def g(): pass
+=== (2,5): A function can only be declared outside of all blocks and other functions.
+if 2 > 1:
+    def f(): pass
+=== (2,5): 'f' returns an Integer elsewhere, but a String here.
+def f() -> int:
+    return "a"
+=== (2,5): 'f' has to return an int.
+def f() -> int:
+    return
+=== (1,1): 'f' does not return a value on every path.
+def f() -> int:
+    pass
+f()
+=== (2,5): 'f' is declared without a result.
+def f() -> None:
+    return 5
+=== (3,5): 'f' returns an Integer elsewhere, but a String here.
+def f():
+    if 2 > 1: return 5
+    return "a"
+f()
+=== (2,11): 'total' is declared outside of the function. It can only be used there if it gets a value once, and that value is written directly, such as 5; pass others as an argument.
+def f():
+    print(total)
+total = 0
+total = 5
+f()
+=== (2,11): 'total' is declared outside of the function. It can only be used there if it gets a value once, and that value is written directly, such as 5; pass others as an argument.
+def f():
+    print(total)
+total = 2 + 3
+f()
+=== (3,1): 'f' needs the variable 'late', which gets its value further down.
+def f():
+    print(late)
+f()
+late = 5
+=== (2,9): The kind of 'x' is not known, because it never gets a value of a known kind.
+def f():
+    x = x + 1
+    return x
+f()
+=== (1,1): Only functions with a name and hooks can be called.
+print(5)()
+=== (2,1): 'x' is not a function.
+x = 5
+x()
+=== (2,1): The method 'y' is not supported.
+x = 5
+x.y()
+=== (1,1): There is no variable or hook 'Player.Heal'. Hooks are declared with a comment: # hook Player::Heal(int) -> int
+Player.Heal(5)
+=== (2,13): The hook Player::Heal(int) -> int takes an Integer here, not a String.
+# hook Player::Heal(int) -> int
+Player.Heal("a")
+=== (2,1): 'Player::Heal' takes 1 argument, not 0.
+# hook Player::Heal(int) -> int
+Player.Heal()
+=== (2,1): There is no variable or hook 'Player.Hurt'. Hooks are declared with a comment: # hook Player::Hurt(int) -> int
+# hook Player::Heal(int) -> int
+Player.Hurt(5)
+=== (1,1): 'Player::Heal(thing) -> int' is not the signature of a hook, such as Player::Heal(int) -> int.
+# hook Player::Heal(thing) -> int
+=== (1,1): 'Player::Heal' is not the signature of a hook, such as Player::Heal(int) -> int.
+# hook Player::Heal
+=== (1,10): An argument with its name is not supported.
+print(1, end="")
+=== (1,10): 'sep' must be a text that is written directly.
+print(1, sep=5)
+=== (1,18): An argument without a name cannot follow after one with a name.
+print(1, sep="", 2)
+=== (1,13): An argument with its name is not supported.
+print(1, 2, file=5)
+=== (2,10): 'sep' must be a text that is written directly.
+x = 1
+print(1, sep=str(x))
+=== (1,5): There is no function 'input'.
+x = input()
+=== (1,5): There is no function 'open'.
+x = open("a")
+=== (1,5): There is no function 'sorted'.
+x = sorted([1])
+=== (1,5): There is no function 'sum'.
+x = sum([1])
+=== (1,5): min is only supported with two or more values.
+x = min(1)
+=== (1,5): min is only supported with two or more values.
+x = min([1, 2])
+=== (1,5): 'max' is not supported between String and Integer.
+x = max(1, "a")
+=== (1,5): 'abs' is not supported between String and Integer.
+x = abs("a")
+=== (1,5): abs takes one value.
+x = abs()
+=== (1,5): An Integer has no length.
+x = len(5)
+=== (1,5): len takes one value.
+x = len("a", "b")
+=== (1,5): A String cannot be converted to an Integer.
+x = int("5")
+=== (1,5): int takes one value.
+x = int("5", 16)
+=== (1,5): A String cannot be converted to a Float.
+x = float("5")
+=== (1,5): str takes one value.
+x = str()
+=== (1,5): There is no function 'round'.
+x = round(1.5)
+=== (1,1): exit takes one whole number that is written directly.
+exit("text")
+=== (2,1): exit takes one whole number that is written directly.
+x = 5
+exit(x)
+=== (1,1): exit takes one whole number that is written directly.
+exit(1, 2)
+=== (1,5): Both values need the same kind, but one is an Integer and the other a String.
+x = 1 if 2 > 1 else "a"
+=== (1,5): The result needs one kind, but it can be an Integer or a String.
+x = 1 or "a"
+=== (1,17): An Integer has no length.
+x = [i for i in 5]
+=== (1,11): 'for' is not expected here.
+x = [i, j for i in [1]]
+=== (1,12): Taking a value apart is not supported.
+x = [i for i, j in [1]]
+=== (2,7): There is no variable 'i'.
+x = [i for i in [1] if i]
+print(i)
+=== (1,6): '*' in front of a value is not supported.
+x = [*[1], 2]
+=== (1,4): '=' is not expected here.
+if = 5
+=== (1,5): 'class' is not expected here.
+x = class
+=== (1,7): 'if' is not expected here.
+def f(if): pass
+=== (1,5): There is no variable 'é'.
+x = é + 1
+=== (1,5): '“' is not expected here.
+x = “a”
+=== (1,6): '⁢' is not expected here.
+x = 1⁢
+=== (3,9): The indentation mixes tabulators and spaces.
+if 2 > 1:
+	x = 1
+        x = 2
+=== (1,1): A line cannot start with '\'.
+\
+x = 5
+=== (1,7): ',' is not expected here.
+print(,)
+=== (1,6): ',' is not expected here.
+x = [,]
+=== (1,8): 'if' is not expected here.
+x = 5; if x: pass
+=== (1,11): 'if' is not expected here.
+if 2 > 1: if 1 > 2: pass
+=== (1,27): 'def' is not expected here.
+def f(): x = 1; return x; def g(): pass
+=== (1,6): 'pass' is not expected here.
+pass pass
+=== (2,7): There is no variable 'y'.
+x: int
+print(y)
+=== (1,19): An Integer variable cannot take a Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+for i in range(0, 2.5): pass
+=== (1,22): An Integer variable cannot take a Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+for i in range(1, 2, 0.5): pass
+=== (1,23): An Integer variable cannot take a Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+x = [i for i in range(2.5)]
+=== (2,7): The kind of the elements is not known, because the list never gets one of a known kind.
+x = []
+print(x[0])

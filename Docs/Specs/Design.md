@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.32 (draft for review) |
+| Version | 0.33 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -528,15 +528,15 @@ flowchart TD
     subgraph JSF["JavaScript front end (pilot)"]
         A["Acornima parser"] --> C["Code generator"]
     end
-    subgraph OTH["Later front ends"]
+    subgraph OTH["Other front ends"]
         D["C#"]
         E["Lua"]
         F["Python"]
     end
     C --> G["Composer API"]
-    D -. planned .-> G
-    E -. planned .-> G
-    F -. planned .-> G
+    D --> G
+    E --> G
+    F --> G
     G --> V["Validator"]
     V --> S["Script"]
 ```
@@ -563,7 +563,7 @@ All front ends produce a shared form, and `Cryptex.Compiler` turns it into a scr
 
 ### 13.2 Next [Proposed]
 
-- Add Python. [C#](CSharp.md) and [Lua](Lua.md) are built. A call of an unknown function is looked up in the hook table of the script, in every language.
+- [C#](CSharp.md), [Lua](Lua.md) and [Python](Python.md) are built. A call of an unknown function is looked up in the hook table of the script, in every language.
 - Keep front ends as separate packages, so the runtime stays small.
 
 ## 14. Tooling and distribution
@@ -689,3 +689,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.30 | 2026-12-26 | JavaScript: functions, growing arrays, strings and hooks |
 | 0.31 | 2026-12-26 | C# front end, error codes 2041 and 2042 |
 | 0.32 | 2026-12-26 | Lua front end, error code 2043 |
+| 0.33 | 2026-12-26 | Python front end |

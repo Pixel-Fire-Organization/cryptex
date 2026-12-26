@@ -30,6 +30,8 @@ internal sealed class CodeGenerator
     private readonly Stack<LoopLabels> m_loops = new();
     private readonly List<Label> m_labels = [];
     private CodeLocation m_location;
+    // The temporary slots before this one belong to an expression that contains the statement.
+    private int m_firstTemporary;
     private ValueKind? m_resultKind;
 
     private CodeGenerator(string name, ScriptParts parts, int highestSlot)
@@ -68,7 +70,7 @@ internal sealed class CodeGenerator
         {
             case Evaluate evaluate:
                 Load(evaluate.Expression);
-                m_slots.ReleaseTemporary();
+                ReleaseTemporary();
                 break;
             case Block block:
                 foreach (var child in block.Statements)
@@ -86,7 +88,7 @@ internal sealed class CodeGenerator
             case Return result:
                 if (result.Value is not null)
                     Emit(OpCodes.Res, Slot(Load(result.Value, m_resultKind!)));
-                m_slots.ReleaseTemporary();
+                ReleaseTemporary();
                 Emit(OpCodes.Ret);
                 break;
             case Break:
@@ -97,7 +99,7 @@ internal sealed class CodeGenerator
                 break;
             case Print print:
                 Emit(OpCodes.Print, Slot(Load(print.Value)));
-                m_slots.ReleaseTemporary();
+                ReleaseTemporary();
                 break;
             case Fail fail:
                 Emit(OpCodes.Crash, Constant((int)fail.Error));
@@ -174,7 +176,7 @@ internal sealed class CodeGenerator
         var index = TakeForVariable();
         Emit(OpCodes.Load, Slot(list), Slot(Load(loop.List)));
         Emit(OpCodes.Load, Slot(index), Constant(0));
-        m_slots.ReleaseTemporary();
+        ReleaseTemporary();
 
         Mark(top);
         Emit(OpCodes.Cmp, Slot(index), Slot(LoadListLength(list)));
@@ -182,7 +184,7 @@ internal sealed class CodeGenerator
         var elements = TakeTemporary();
         Emit(OpCodes.ArrAccess, Slot(elements), Slot(list), Constant(0));
         Emit(OpCodes.ArrAccess, Slot(SlotOf(loop.Item)), Slot(elements), Slot(index));
-        m_slots.ReleaseTemporary();
+        ReleaseTemporary();
 
         m_loops.Push(new LoopLabels(end, next));
         Write(loop.Body);
@@ -262,6 +264,10 @@ internal sealed class CodeGenerator
                 foreach (var effect in sequence.Effects)
                     LoadAndForget(effect);
                 return Load(sequence.Value);
+            case Compound compound:
+                return LoadCompound(compound);
+            case Slice slice:
+                return LoadSlice(slice);
             case Call call:
                 return LoadCall(call);
             case HookCall call:
@@ -383,14 +389,68 @@ internal sealed class CodeGenerator
         Jump(OpCodes.Jeq, target);
     }
 
-    private void JumpIfFalsy(int slot, Expression expression, Label target)
+    private void JumpIfFalsy(int slot, Expression expression, bool isEmptyFalse, Label target)
     {
         JumpIfNil(slot, expression, target);
-        if (expression.Kind != ValueKind.Boolean)
+        var kind = expression.Kind!;
+        if (kind == ValueKind.Nil || (kind != ValueKind.Boolean && !isEmptyFalse))
             return;
 
-        Emit(OpCodes.Cmp, Slot(slot), Slot(Load(VMValue.FromInteger(0))));
+        var tested = slot;
+        if (kind is ListKind)
+        {
+            tested = LoadListLength(slot);
+        }
+        else if (kind == ValueKind.String)
+        {
+            tested = TakeTemporary();
+            Emit(OpCodes.StrLen, Slot(tested), Slot(slot));
+        }
+
+        Emit(OpCodes.Cmp, Slot(tested), Slot(Load(kind == ValueKind.Float ? VMValue.FromFloat(0m) : VMValue.FromInteger(0))));
         Jump(OpCodes.Jeq, target);
+    }
+
+    private int LoadCompound(Compound compound)
+    {
+        var (first, location) = (m_firstTemporary, m_location);
+        m_firstTemporary = m_slots.MarkTemporary();
+        foreach (var statement in compound.Statements)
+            Write(statement);
+        m_firstTemporary = first;
+        Locate(location);
+        return Load(compound.Value);
+    }
+
+    private int LoadSlice(Slice slice)
+    {
+        var value = Load(slice.Value);
+        var first = Load(slice.First);
+        var last = Load(slice.Last);
+        var isList = slice.Value.Kind is ListKind;
+        int length;
+        if (isList)
+        {
+            length = LoadListLength(value);
+        }
+        else
+        {
+            length = TakeTemporary();
+            Emit(OpCodes.StrLen, Slot(length), Slot(value));
+        }
+
+        first = EmitCall(m_parts.Library.Use(RuntimeLibrary.SLICE_BOUND), first, length, Load(VMValue.FromInteger(0)));
+        last = EmitCall(m_parts.Library.Use(RuntimeLibrary.SLICE_BOUND), last, length, length);
+        var isInOrder = NewLabel();
+        Emit(OpCodes.Cmp, Slot(first), Slot(last));
+        Jump(OpCodes.Jle, isInOrder);
+        Emit(OpCodes.Load, Slot(last), Slot(first));
+        Mark(isInOrder);
+        if (isList)
+            return EmitCall(m_parts.Library.Use(RuntimeLibrary.PART), value, first, last);
+
+        Emit(OpCodes.StrSub, Slot(value), Slot(value), Slot(first), Slot(last));
+        return value;
     }
 
     private int LoadChoice(Choice choice)
@@ -400,12 +460,12 @@ internal sealed class CodeGenerator
         if (choice.IsAnd)
         {
             Emit(OpCodes.Load, Slot(result), Slot(Load(choice.Left)));
-            JumpIfFalsy(result, choice.Left, end);
+            JumpIfFalsy(result, choice.Left, choice.IsEmptyFalse, end);
         }
         else
         {
             var otherwise = NewLabel();
-            LoadTruthy(choice.Left, result, otherwise);
+            LoadTruthy(choice.Left, choice.IsEmptyFalse, result, otherwise);
             Jump(OpCodes.Jmp, end);
             Mark(otherwise);
         }
@@ -415,19 +475,19 @@ internal sealed class CodeGenerator
         return result;
     }
 
-    /// <summary>Loads a value into a slot, or jumps if it is nil or false.</summary>
-    private void LoadTruthy(Expression value, int result, Label otherwise)
+    /// <summary>Loads a value into a slot, or jumps if it counts as false.</summary>
+    private void LoadTruthy(Expression value, bool isEmptyFalse, int result, Label otherwise)
     {
         Operators.EnsureStack(value);
         if (value is Choice { IsAnd: true } choice)
         {
-            JumpIfFalsy(Load(choice.Left), choice.Left, otherwise);
-            LoadTruthy(choice.Right, result, otherwise);
+            JumpIfFalsy(Load(choice.Left), choice.Left, isEmptyFalse, otherwise);
+            LoadTruthy(choice.Right, isEmptyFalse, result, otherwise);
             return;
         }
 
         Emit(OpCodes.Load, Slot(result), Slot(Load(value)));
-        JumpIfFalsy(result, value, otherwise);
+        JumpIfFalsy(result, value, isEmptyFalse, otherwise);
     }
 
     private int LoadText(Text text, int value)
@@ -927,7 +987,7 @@ internal sealed class CodeGenerator
     private void Test(Expression condition, bool jumpWhen, Label target)
     {
         JumpIf(condition, jumpWhen, target);
-        m_slots.ReleaseTemporary();
+        ReleaseTemporary();
     }
 
     /// <summary>Jumps to <paramref name="target" /> when the condition is <paramref name="jumpWhen" />.</summary>
@@ -969,7 +1029,7 @@ internal sealed class CodeGenerator
             {
                 var value = Load(test.Value);
                 var isFalsy = NewLabel();
-                JumpIfFalsy(value, test.Value, jumpWhen ? isFalsy : target);
+                JumpIfFalsy(value, test.Value, test.IsEmptyFalse, jumpWhen ? isFalsy : target);
                 if (jumpWhen)
                     Jump(OpCodes.Jmp, target);
                 Mark(isFalsy);
@@ -1056,6 +1116,8 @@ internal sealed class CodeGenerator
         return slot;
     }
 
+    private void ReleaseTemporary() => m_slots.ReleaseTemporary(m_firstTemporary);
+
     private int TakeForVariable() => CheckSlot(m_slots.TakeForVariable());
 
     private int TakeTemporary() => CheckSlot(m_slots.TakeTemporary());
@@ -1070,9 +1132,11 @@ internal sealed class CodeGenerator
 
     private static ScriptInstructionArgument Slot(int slot) => new(slot, InstructionArgumentType.MemoryAddress);
 
-    private void Locate(Node node)
+    private void Locate(Node node) => Locate(node.Location);
+
+    private void Locate(CodeLocation location)
     {
-        m_location = node.Location;
+        m_location = location;
         m_code.MarkSource(m_location.Line, m_location.Column);
     }
 

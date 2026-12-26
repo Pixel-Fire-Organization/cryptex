@@ -103,6 +103,8 @@ internal sealed class KindResolver
 
     private void WalkForEach(ForEach loop)
     {
+        if (loop.List.Kind is ListKind { MayHoldNil: true } && !loop.Item.MayBeNil)
+            m_hasChanged = loop.Item.MayBeNil = true;
         if (ResolveList(loop, loop.List)?.Element is { } element)
         {
             if (loop.Item.Kind is null)
@@ -163,17 +165,23 @@ internal sealed class KindResolver
     private static bool MayBeNil(Expression expression) => expression switch
     {
         Nil or Element { IsTable: true } or RemoveAt { IsTable: true } => true,
+        Element element => MayHoldNil(element.List),
+        RemoveAt remove => MayHoldNil(remove.List),
+        RemoveLast remove => MayHoldNil(remove.List),
         VariableValue value => value.Variable.MayBeNil,
         Assignment assignment => assignment.Value.MayBeNil,
         SetElement change => change.Value.MayBeNil,
         InsertAt insert => insert.Value.MayBeNil,
         Call call => call.Function.MayReturnNil,
         Sequence sequence => sequence.Value.MayBeNil,
+        Compound compound => compound.Value.MayBeNil,
         Conditional conditional => conditional.WhenTrue.MayBeNil || conditional.WhenFalse.MayBeNil,
         // "Or" only gives its left side if that is not nil.
         Choice choice => (choice.IsAnd && choice.Left.MayBeNil) || choice.Right.MayBeNil,
         _ => false
     };
+
+    private static bool MayHoldNil(Expression list) => list.Kind is ListKind { MayHoldNil: true };
 
     private ValueKind? ResolveKind(Expression expression)
     {
@@ -187,6 +195,8 @@ internal sealed class KindResolver
             Assignment assignment => ResolveAssignment(assignment),
             Step step => ResolveStep(step),
             Sequence sequence => ResolveSequence(sequence),
+            Compound compound => ResolveCompound(compound),
+            Slice slice => ResolveSlice(slice),
             Call call => ResolveCall(call),
             HookCall call => ResolveCall(call),
             NewList list => ResolveNewList(list),
@@ -270,6 +280,21 @@ internal sealed class KindResolver
         return ValueKind.String;
     }
 
+    private ValueKind? ResolveCompound(Compound compound)
+    {
+        Walk(compound.Statements);
+        return Resolve(compound.Value);
+    }
+
+    private ValueKind? ResolveSlice(Slice slice)
+    {
+        var kind = Resolve(slice.Value);
+        foreach (var bound in new[] { slice.First, slice.Last })
+            if (Resolve(bound) is { } found && found != ValueKind.Integer && found != ValueKind.Nil)
+                Report(bound, $"A position must be an Integer, not {Article(found)}.");
+        return kind is null or ListKind || kind == ValueKind.String ? kind : Report(slice, $"{Capital(kind)} has no elements.");
+    }
+
     private ValueKind? ResolveInsertAt(InsertAt insert)
     {
         var list = ResolveList(insert, insert.List);
@@ -282,7 +307,7 @@ internal sealed class KindResolver
         var left = choice.IsAnd ? Resolve(choice.Left) : ResolveTruthyValue(choice.Left);
         var right = Resolve(choice.Right);
         // The left side of "and" is only the value if it is nil or false, so its kind only counts if it is a boolean.
-        if (choice.IsAnd && left is not null && left != ValueKind.Boolean)
+        if (choice is { IsAnd: true, IsEmptyFalse: false } && left is not null && left != ValueKind.Boolean)
             return right;
         if (left is null || right is null)
             return null;
@@ -324,6 +349,8 @@ internal sealed class KindResolver
             return null;
         if (binary.Operator is BinaryOperator.AddOrJoin && (left == ValueKind.String || right == ValueKind.String)
                                                         && HasText(left) && HasText(right))
+            return ValueKind.String;
+        if (binary.Operator is BinaryOperator.AddOrConcatenate && left == ValueKind.String && right == ValueKind.String)
             return ValueKind.String;
         if (binary.Operator is BinaryOperator.DivideToFloat && left.IsNumber && right.IsNumber)
             return ValueKind.Float;
@@ -462,8 +489,10 @@ internal sealed class KindResolver
         ResolveCondition(conditional.Condition, false);
         if (!TryResolveSides(conditional, conditional.WhenTrue, conditional.WhenFalse, out var whenTrue, out var whenFalse))
             return null;
+        if (whenTrue == ValueKind.Nil)
+            return whenFalse;
 
-        return Join(whenTrue, whenFalse)
+        return whenFalse == ValueKind.Nil || Join(whenTrue, whenFalse)
             ? whenTrue
             : Report(conditional, $"Both values need the same kind, but one is {Article(whenTrue)} and the other {Article(whenFalse)}.");
     }
@@ -547,6 +576,8 @@ internal sealed class KindResolver
     private ValueKind? FitElement(Node node, ListKind list, Expression value)
     {
         var found = Resolve(value);
+        if (value.MayBeNil)
+            list.AddNil(ref m_hasChanged);
         if (list.Element is not null)
             return Fit(node, value, found, list.Element, (expected, kind) => $"{Capital(kind)} cannot be in a List of {expected}.");
 

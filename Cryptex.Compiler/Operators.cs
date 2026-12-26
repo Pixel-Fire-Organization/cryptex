@@ -13,11 +13,12 @@ internal static class Operators
         if (kind == ValueKind.Integer)
             return op switch
             {
-                BinaryOperator.Add or BinaryOperator.AddOrJoin => OpCodes.Add,
+                BinaryOperator.Add or BinaryOperator.AddOrJoin or BinaryOperator.AddOrConcatenate => OpCodes.Add,
                 BinaryOperator.Subtract => OpCodes.Sub,
                 BinaryOperator.Multiply => OpCodes.Mul,
                 BinaryOperator.DivideToWhole => OpCodes.Div,
                 BinaryOperator.Remainder => OpCodes.Mod,
+                BinaryOperator.Power => OpCodes.Pow,
                 BinaryOperator.And => OpCodes.And,
                 BinaryOperator.Or => OpCodes.Or,
                 BinaryOperator.Xor => OpCodes.Xor,
@@ -29,7 +30,7 @@ internal static class Operators
         if (kind == ValueKind.Float)
             return op switch
             {
-                BinaryOperator.Add or BinaryOperator.AddOrJoin => OpCodes.AddF,
+                BinaryOperator.Add or BinaryOperator.AddOrJoin or BinaryOperator.AddOrConcatenate => OpCodes.AddF,
                 BinaryOperator.Subtract => OpCodes.SubF,
                 BinaryOperator.Multiply => OpCodes.MulF,
                 BinaryOperator.Divide => OpCodes.DivF,

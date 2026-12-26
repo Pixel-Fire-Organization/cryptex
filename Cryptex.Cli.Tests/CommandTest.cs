@@ -63,6 +63,15 @@ public sealed class CommandTest : Tool
     }
 
     [Fact]
+    public void Python_IsCompiled()
+    {
+        Write("a.py", "import sys\nfor i in range(1, 3):\n    print(f\"{i / 2}\")\nsys.exit(3)");
+        Prints("0.5\n1.0\n", 3, "run", "a.py");
+        Write("b.py", "x = 1\nx = \"a\"");
+        AssertFails(ExitCodes.REFUSED, "b.py(2,1): An Integer variable cannot take a String.", "check", "b.py");
+    }
+
+    [Fact]
     public void Release_NeedsTheKeyOfItsPublisher()
     {
         Write("a.casm", SOURCE.Replace("main", "secret_name").Insert(0, ".entry secret_name\n"));
@@ -311,7 +320,7 @@ public sealed class CommandTest : Tool
 
     [Fact]
     public void Compile_NeedsASourceFile()
-        => AssertFails(ExitCodes.WRONG_ARGUMENTS, "a.txt: This is not a source file. The extension must be .casm or .cs or .js or .lua.", "compile", "a.txt");
+        => AssertFails(ExitCodes.WRONG_ARGUMENTS, "a.txt: This is not a source file. The extension must be .casm or .cs or .js or .lua or .py.", "compile", "a.txt");
 
     [Fact]
     public void Help_IsPrinted()

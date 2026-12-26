@@ -1,0 +1,14 @@
+> abc
+> it's "quoted" tab	end back\slash raw\n AéA
+> unknown \q stays one line
+> 9 2
+> hello world, 4 {braces} 1.5NoneTrue
+> worldnested 3 \3 3
+> a 1 2.5 None False
+> a-b
+> 12
+> a
+> b
+> c
+> True True True 52.0Truex
+> xy 2
