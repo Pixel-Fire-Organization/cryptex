@@ -93,12 +93,6 @@ end:
 - Equal constants share one entry.
 - The final `exit 0` gives jumps past the last statement a target.
 
-## Current implementation
-
-As of `d52e7f4`:
-
-- The console app does not catch compile errors, so the user sees a .NET stack trace ([G15](ImplementationGaps.md)).
-
 ## Next steps [Proposed]
 
 - **Functions, arrays, strings and hooks**, as the VM gains them. A call on a declared application object, `Player.heal(25)`, becomes a [hook](Hooks.md) call.

@@ -16,7 +16,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G9 | Public methods throw an internal exception type | Hosts cannot catch it by type |
 | G11 | Each executed instruction creates new objects | Slower than needed |
 | G14 | The hook types do not fit the design | To be replaced |
-| G15 | Rough edges in the JavaScript tool | Confusing messages |
 | G16 | Release files cannot be used | Wrong name, no exports |
 | G17 | Leftovers of removed features | Misleading for contributors |
 
@@ -49,11 +48,6 @@ The code of a runtime error or `crash` appears only in the text given to `Printi
 `ExternalExecutor` drops results, ignores unknown names, and continues after an empty name. `ExternalRegister` is an empty static class, and the design rules out static registration. See [Hooks](Hooks.md).
 
 ## Tools
-
-### G15: JavaScript tool
-
-- `Program.Main` does not catch compile errors or a missing file, so the user sees a stack trace.
-- `Program.Main` converts the exit code to a 32-bit number. A `return` with a larger number throws.
 
 ### G16: release files
 
