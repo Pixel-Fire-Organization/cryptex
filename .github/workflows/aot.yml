@@ -44,12 +44,12 @@ jobs:
         run: ./aot/Cryptex.AotTest
 
       - name: Publish the command line tool
-        run: dotnet publish CLI/Cryptex.Cli -c Release -r ${{ matrix.rid }} --output cli
+        run: dotnet publish CLI/Cryptex.Cli -c Release -r ${{ matrix.rid }} --output published-tool
 
       - name: Test the command line tool
         shell: bash
         run: |
-          program="$PWD/cli/cryptex"
+          program="$PWD/published-tool/cryptex"
           if [ "$RUNNER_OS" = Windows ]; then program="$(cygpath -m "$program.exe")"; fi
           echo "CRYPTEX_PROGRAM=$program" >> "$GITHUB_ENV"
           CRYPTEX_PROGRAM="$program" dotnet test Tests/IntegrationTests -c Release --filter "FullyQualifiedName~Cryptex.Cli.Tests" | tee tests.log
