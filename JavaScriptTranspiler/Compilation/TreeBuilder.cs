@@ -18,20 +18,63 @@ namespace JavaScriptTranspiler.Compilation;
 /// </summary>
 internal sealed class TreeBuilder
 {
-    private sealed class Binding(string name)
+    private sealed class Binding(string name, Tree.Variable? variable = null)
     {
-        public readonly Tree.Variable Variable = new(name);
+        public readonly Tree.Variable Variable = variable ?? new Tree.Variable(name);
         public bool IsDeclared;
         public bool IsConstant;
+
+        /// <summary>The value of a <c>const</c> with a literal, which functions can use.</summary>
+        public Literal? Literal;
+
+        public bool IsNegated;
     }
 
-    private readonly List<Dictionary<string, Binding>> m_scopes = [];
+    private readonly Dictionary<string, (Tree.Function Function, FunctionDeclaration Node)> m_functions = [];
+    private readonly HookTable m_hooks;
+    private List<Dictionary<string, Binding>> m_scopes = [];
+    private Dictionary<string, Binding>? m_outerScope;
     private int m_loopDepth;
 
-    internal static Tree.Program Build(Acornima.Ast.Program program, string name)
+    private TreeBuilder(HookTable hooks) => m_hooks = hooks;
+
+    internal static Tree.Program Build(Acornima.Ast.Program program, HookTable hooks, string name)
     {
-        var builder = new TreeBuilder();
-        return new Tree.Program(name, [new Tree.Function("main", builder.Scope(program.Body))]);
+        var builder = new TreeBuilder(hooks);
+        // Before everything else, because a function can be called further up than it is declared.
+        foreach (var node in program.Body.OfType<FunctionDeclaration>())
+            builder.DeclareFunction(node);
+
+        var main = new Tree.Function("main") { Body = builder.Scope(program.Body) };
+        return new Tree.Program(name, [main, .. builder.m_functions.Values.Select(f => f.Function)]) { Hooks = hooks.Signatures };
+    }
+
+    private void DeclareFunction(FunctionDeclaration node)
+    {
+        var name = node.Id!.Name;
+        if (node.Async || node.Generator)
+            throw Error(node, "Only plain functions are supported, without 'async' and '*'.");
+
+        var parameters = node.Params.Select(parameter => parameter is Identifier id
+            ? new Tree.Variable(id.Name)
+            : throw Error(parameter, "A parameter can only be a name, without a default value, '...' or a pattern."));
+        if (!m_functions.TryAdd(name, (new Tree.Function(name, At(node)) { Parameters = [.. parameters] }, node)))
+            throw Error(node, $"The function '{name}' is declared twice.");
+    }
+
+    private void BuildFunction(FunctionDeclaration node)
+    {
+        var function = m_functions[node.Id!.Name].Function;
+
+        // A function has its own variables and does not see those around it.
+        var outer = m_scopes;
+        m_outerScope = outer[0];
+        m_scopes = [[]];
+        foreach (var parameter in function.Parameters)
+            m_scopes[0][parameter.Name!] = new Binding(parameter.Name!, parameter) { IsDeclared = true };
+        function.Body = Scope(node.Body.Body);
+        m_scopes = outer;
+        m_outerScope = null;
     }
 
     private Tree.Statement[] Scope(in NodeList<Statement> statements)
@@ -53,7 +96,12 @@ internal sealed class TreeBuilder
             case Directive:
             case EmptyStatement:
                 return new Tree.Block(location, []);
-            case ExpressionStatement { Expression: CallExpression call }:
+            case FunctionDeclaration function when m_outerScope is null && m_scopes.Count == 1:
+                BuildFunction(function);
+                return new Tree.Block(location, []);
+            case FunctionDeclaration:
+                throw Error(node, "A function can only be declared at the top level.");
+            case ExpressionStatement { Expression: CallExpression call } when IsConsoleLog(call):
                 return Print(location, call);
             case ExpressionStatement statement:
                 return new Tree.Evaluate(location, Expression(statement.Expression));
@@ -71,6 +119,8 @@ internal sealed class TreeBuilder
             }
             case ForStatement loop:
                 return For(loop);
+            case ForOfStatement loop:
+                return ForOf(loop);
             case BreakStatement { Label: null } when m_loopDepth > 0:
                 return new Tree.Break(location);
             case ContinueStatement { Label: null } when m_loopDepth > 0:
@@ -107,16 +157,15 @@ internal sealed class TreeBuilder
         return new Tree.Block(location, assignments);
     }
 
+    private bool IsConsoleLog(CallExpression call) => call.Callee is MemberExpression
+    {
+        Computed: false,
+        Object: Identifier { Name: "console" },
+        Property: Identifier { Name: "log" }
+    } && Find("console") is null;
+
     private Tree.Print Print(CodeLocation location, CallExpression call)
     {
-        if (call.Callee is not MemberExpression
-            {
-                Computed: false,
-                Object: Identifier { Name: "console" },
-                Property: Identifier { Name: "log" }
-            } || Find("console") is not null)
-            throw Error(call, "Only console.log can be called; functions and hooks are not supported yet.");
-
         if (call.Arguments.Count != 1)
             throw Error(call, "console.log takes exactly one argument.");
 
@@ -143,6 +192,26 @@ internal sealed class TreeBuilder
         return new Tree.Block(location, statements);
     }
 
+    private Tree.ForEach ForOf(ForOfStatement loop)
+    {
+        if (loop.Await)
+            throw Error(loop, "'await' is not supported.");
+        if (loop.Left is not VariableDeclaration { Kind: VariableDeclarationKind.Let or VariableDeclarationKind.Const } declaration
+            || declaration.Declarations[0].Id is not Identifier id)
+            throw Error(loop.Left, "'for of' needs a new variable, declared with 'let' or 'const'.");
+
+        // The name is known on the right side already, but cannot be used there.
+        EnterScope([declaration]);
+        var list = Expression(loop.Right);
+        var binding = m_scopes[^1][id.Name];
+        binding.IsDeclared = true;
+        binding.IsConstant = declaration.Kind == VariableDeclarationKind.Const;
+        var body = Body(loop.Body);
+        LeaveScope();
+
+        return new Tree.ForEach(At(loop), binding.Variable, list, body);
+    }
+
     private Tree.Statement Body(Statement body)
     {
         m_loopDepth++;
@@ -151,13 +220,16 @@ internal sealed class TreeBuilder
         return result;
     }
 
-    private static Tree.Exit Return(ReturnStatement result)
+    private Tree.Statement Return(ReturnStatement result)
     {
+        if (m_outerScope is not null)
+            return new Tree.Return(At(result), result.Argument is null ? null : Expression(result.Argument));
+
         if (result.Argument is null)
             return new Tree.Exit(At(result), 0);
 
         if (result.Argument is not Literal literal || Constant(literal) is not { IsInteger: true } code)
-            throw Error(result, "'return' only takes an integer literal, which becomes the exit code.");
+            throw Error(result, "Outside of a function 'return' only takes an integer literal, which becomes the exit code.");
 
         return new Tree.Exit(At(result), code.AsInteger());
     }
@@ -171,13 +243,25 @@ internal sealed class TreeBuilder
             case Literal literal:
                 return Constant(location, Constant(literal), literal is BooleanLiteral);
             case Identifier id:
-                return new Tree.VariableValue(location, Lookup(id).Variable);
+                return Variable(id);
+            case TemplateLiteral template:
+                return Join(template);
+            case ArrayExpression array:
+                return new Tree.NewList(location, [.. array.Elements.Select(element => element is null or SpreadElement
+                    ? throw Error(array, "An array can only list its elements, without gaps and '...'.")
+                    : Expression(element))]);
+            case MemberExpression member:
+                return Member(member);
+            case CallExpression call:
+                return Call(call);
             case LogicalExpression { Operator: Operator.LogicalAnd or Operator.LogicalOr } logical:
                 return new Tree.Logical(location, logical.Operator == Operator.LogicalAnd, Expression(logical.Left), Expression(logical.Right));
             case LogicalExpression logical:
                 throw Unsupported(logical, LogicalExpression.OperatorToString(logical.Operator));
             case BinaryExpression binary:
                 return Binary(binary);
+            case UpdateExpression { Argument: MemberExpression member } update:
+                return UpdateElement(update, member);
             case UpdateExpression update:
                 return new Tree.Step(location, Writable(update.Argument), update.Operator == Operator.Increment, update.Prefix,
                     UpdateExpression.OperatorToString(update.Operator)!);
@@ -188,6 +272,133 @@ internal sealed class TreeBuilder
             default:
                 throw Error(expression, $"{expression.TypeText} is not supported.");
         }
+    }
+
+    private Tree.Expression Variable(Identifier id)
+    {
+        var location = At(id);
+        if (Find(id.Name) is null && m_outerScope?.GetValueOrDefault(id.Name) is { } outer)
+        {
+            if (outer.Literal is null)
+                throw Error(id, $"'{id.Name}' is declared outside of the function. Only a 'const' with a literal can be used there; pass others as an argument.");
+
+            var value = Constant(outer.Literal);
+            return Constant(location, outer.IsNegated ? Negate(value) : value, outer.Literal is BooleanLiteral && !outer.IsNegated);
+        }
+
+        return new Tree.VariableValue(location, Lookup(id).Variable);
+    }
+
+    private Tree.Expression Join(TemplateLiteral template)
+    {
+        Tree.Expression result = Constant(At(template), VMValue.FromString(template.Quasis[0].Value.Cooked!), false);
+        for (var i = 0; i < template.Expressions.Count; i++)
+        {
+            var value = template.Expressions[i];
+            result = new Tree.Binary(At(value), BinaryOperator.AddOrJoin, "${}", result, Expression(value));
+            if (template.Quasis[i + 1].Value.Cooked is { Length: > 0 } text)
+                result = new Tree.Binary(At(value), BinaryOperator.AddOrJoin, "${}", result, Constant(At(value), VMValue.FromString(text), false));
+        }
+
+        return result;
+    }
+
+    private Tree.Expression Member(MemberExpression member)
+    {
+        if (member.Computed)
+            return new Tree.Element(At(member), Expression(member.Object), Expression(member.Property));
+
+        return member.Property is Identifier { Name: "length" }
+            ? new Tree.Length(At(member), Expression(member.Object))
+            : throw Error(member, $"The property '{((Identifier)member.Property).Name}' is not supported.");
+    }
+
+    private Tree.Expression Call(CallExpression call)
+    {
+        if (call.Arguments.FirstOrDefault(argument => argument is SpreadElement) is { } spread)
+            throw Error(spread, "'...' is not supported.");
+
+        switch (call.Callee)
+        {
+            case Identifier id when Find(id.Name) is null && m_outerScope?.ContainsKey(id.Name) is not true:
+                return m_functions.TryGetValue(id.Name, out var target)
+                    ? new Tree.Call(At(call), target.Function, Arguments(call))
+                    : throw Error(call, $"There is no function or hook '{id.Name}'.");
+            case MemberExpression { Computed: false, Property: Identifier method } member:
+                return member.Object is Identifier group && Find(group.Name) is null && m_outerScope?.ContainsKey(group.Name) is not true
+                    ? CallHook(call, group.Name, method.Name)
+                    : CallMethod(call, member.Object, method.Name);
+            default:
+                throw Error(call, "Only functions, hooks and the methods of arrays and strings can be called.");
+        }
+    }
+
+    private Tree.HookCall CallHook(CallExpression call, string group, string name)
+    {
+        if (IsConsoleLog(call))
+            throw Error(call, "console.log has no result.");
+
+        return m_hooks.Find($"{group}::{name}") is { } hook
+            ? new Tree.HookCall(At(call), hook, Arguments(call))
+            : throw Error(call, $"There is no function or hook '{group}.{name}'. Hooks are declared with a comment: // hook {group}::{name}(int) -> int");
+    }
+
+    private Tree.Expression CallMethod(CallExpression call, Expression target, string name)
+    {
+        var location = At(call);
+        var self = Expression(target);
+        return (name, Arguments(call)) switch
+        {
+            ("push", [var value]) => new Tree.Append(location, self, value),
+            ("pop", []) => new Tree.RemoveLast(location, self),
+            ("charCodeAt", [var index]) => new Tree.CharacterCode(location, self, index),
+            ("push" or "charCodeAt", _) => throw Error(call, $"'{name}' takes exactly one argument."),
+            ("pop", _) => throw Error(call, "'pop' takes no arguments."),
+            _ => throw Error(call, $"The method '{name}' is not supported.")
+        };
+    }
+
+    private Tree.Expression[] Arguments(CallExpression call) => [.. call.Arguments.Select(Expression)];
+
+    // The list and the index are evaluated only once, so they go to variables that are not in the source.
+    private Tree.Sequence ChangeElement(CodeLocation location, MemberExpression member, bool returnsOldValue,
+        Func<Tree.Expression, Tree.Expression> change)
+    {
+        CheckElement(member);
+        var list = new Tree.Variable(null);
+        var index = new Tree.Variable(null);
+        var old = new Tree.Variable(null);
+        var changed = new Tree.SetElement(location, Value(list), Value(index), change(Value(old)));
+
+        List<Tree.Expression> effects =
+        [
+            new Tree.Assignment(location, list, Expression(member.Object)),
+            new Tree.Assignment(location, index, Expression(member.Property)),
+            new Tree.Assignment(location, old, new Tree.Element(location, Value(list), Value(index)))
+        ];
+        if (!returnsOldValue)
+            return new Tree.Sequence(location, effects, changed);
+
+        effects.Add(changed);
+        return new Tree.Sequence(location, effects, Value(old));
+
+        Tree.VariableValue Value(Tree.Variable variable) => new(location, variable);
+    }
+
+    private Tree.Sequence UpdateElement(UpdateExpression update, MemberExpression member)
+    {
+        var location = At(update);
+        var symbol = UpdateExpression.OperatorToString(update.Operator)!;
+        // The sign makes sure that a string is refused.
+        return ChangeElement(location, member, !update.Prefix, old => new Tree.Binary(location,
+            update.Operator == Operator.Increment ? BinaryOperator.Add : BinaryOperator.Subtract, symbol,
+            new Tree.Unary(location, UnaryOperator.Plus, symbol, old), Constant(location, VMValue.FromInteger(1), false)));
+    }
+
+    private static void CheckElement(MemberExpression member)
+    {
+        if (!member.Computed)
+            throw Error(member, "Only variables and elements can be assigned.");
     }
 
     private Tree.Expression Binary(BinaryExpression binary)
@@ -228,17 +439,21 @@ internal sealed class TreeBuilder
             || (op is UnaryOperator.Negate && unary.Argument is BooleanLiteral))
         {
             var value = Constant((Literal)unary.Argument);
-            if (op is UnaryOperator.Negate)
-                value = value.IsInteger ? VMValue.FromInteger(-value.AsInteger()) : VMValue.FromFloat(-value.AsFloat());
-            return Constant(At(unary), value, false);
+            return Constant(At(unary), op is UnaryOperator.Negate ? Negate(value) : value, false);
         }
 
         return new Tree.Unary(At(unary), op, symbol, Expression(unary.Argument));
     }
 
-    private Tree.Assignment Assign(AssignmentExpression assignment)
+    private static VMValue Negate(VMValue value)
+        => value.IsInteger ? VMValue.FromInteger(-value.AsInteger()) : VMValue.FromFloat(-value.AsFloat());
+
+    private Tree.Expression Assign(AssignmentExpression assignment)
     {
         var location = At(assignment);
+        if (assignment.Left is MemberExpression member)
+            return AssignElement(assignment, member);
+
         var variable = Writable(assignment.Left);
         if (assignment.Operator == Operator.Assignment)
             return new Tree.Assignment(location, variable, Expression(assignment.Right));
@@ -249,6 +464,17 @@ internal sealed class TreeBuilder
             new Tree.Binary(location, op, symbol, new Tree.VariableValue(location, variable), Expression(assignment.Right)));
     }
 
+    private Tree.Expression AssignElement(AssignmentExpression assignment, MemberExpression member)
+    {
+        var location = At(assignment);
+        CheckElement(member);
+        if (assignment.Operator == Operator.Assignment)
+            return new Tree.SetElement(location, Expression(member.Object), Expression(member.Property), Expression(assignment.Right));
+
+        var op = Arithmetic(assignment, WithoutAssignment(assignment), out var symbol);
+        return ChangeElement(location, member, false, old => new Tree.Binary(location, op, symbol, old, Expression(assignment.Right)));
+    }
+
     private static BinaryOperator Arithmetic(Node node, Operator op, out string symbol)
     {
         symbol = NonLogicalBinaryExpression.OperatorToString(op)!;
@@ -257,7 +483,7 @@ internal sealed class TreeBuilder
 
     private static BinaryOperator Arithmetic(Node node, Operator op, string symbol) => op switch
     {
-        Operator.Addition => BinaryOperator.Add,
+        Operator.Addition => BinaryOperator.AddOrJoin,
         Operator.Subtraction => BinaryOperator.Subtract,
         Operator.Multiplication => BinaryOperator.Multiply,
         Operator.Division => BinaryOperator.Divide,
@@ -325,7 +551,13 @@ internal sealed class TreeBuilder
         foreach (var declaration in statements.OfType<VariableDeclaration>())
         foreach (var declarator in declaration.Declarations)
             if (declarator.Id is Identifier id)
-                scope[id.Name] = new Binding(id.Name);
+                scope[id.Name] = new Binding(id.Name)
+                {
+                    Literal = declaration.Kind != VariableDeclarationKind.Const ? null
+                        : declarator.Init is UnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral or BigIntLiteral } negative ? (Literal)negative.Argument
+                        : declarator.Init as Literal,
+                    IsNegated = declarator.Init is UnaryExpression
+                };
 
         m_scopes.Add(scope);
     }
@@ -341,14 +573,22 @@ internal sealed class TreeBuilder
         return null;
     }
 
-    private Binding Lookup(Identifier id) => Find(id.Name) is { IsDeclared: true } binding
-        ? binding
-        : throw Error(id, $"'{id.Name}' is not declared at this point.");
+    private Binding Lookup(Identifier id)
+    {
+        if (Find(id.Name) is { IsDeclared: true } binding)
+            return binding;
+
+        throw Error(id, m_functions.ContainsKey(id.Name) && Find(id.Name) is null
+            ? $"'{id.Name}' is a function, which cannot be used as a value."
+            : m_outerScope?.ContainsKey(id.Name) is true && Find(id.Name) is null
+                ? $"'{id.Name}' is declared outside of the function and cannot be changed there."
+                : $"'{id.Name}' is not declared at this point.");
+    }
 
     private Tree.Variable Writable(Node target)
     {
         if (target is not Identifier id)
-            throw Error(target, "Only variables can be assigned.");
+            throw Error(target, "Only variables and elements can be assigned.");
 
         var binding = Lookup(id);
         return binding.IsConstant ? throw Error(target, $"'{id.Name}' is a constant.") : binding.Variable;

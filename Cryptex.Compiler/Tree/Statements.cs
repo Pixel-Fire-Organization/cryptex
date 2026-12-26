@@ -16,6 +16,10 @@ public sealed record If(CodeLocation Location, Expression Condition, Statement T
 public sealed record Loop(CodeLocation Location, Expression? Condition, Statement Body, Statement? Update = null, bool ChecksFirst = true)
     : Statement(Location);
 
+/// <summary>Runs the body for each element of a list, also for those that the body adds.</summary>
+/// <param name="Item">Gets the element.</param>
+public sealed record ForEach(CodeLocation Location, Variable Item, Expression List, Statement Body) : Statement(Location);
+
 /// <summary>Leaves the innermost loop.</summary>
 public sealed record Break(CodeLocation Location) : Statement(Location);
 
@@ -24,6 +28,10 @@ public sealed record Continue(CodeLocation Location) : Statement(Location);
 
 /// <summary>Prints an integer, float or string.</summary>
 public sealed record Print(CodeLocation Location, Expression Value) : Statement(Location);
+
+/// <summary>Ends the function.</summary>
+/// <param name="Value">The result. Either all returns of a function have one, or none.</param>
+public sealed record Return(CodeLocation Location, Expression? Value) : Statement(Location);
 
 /// <summary>Ends the script.</summary>
 public sealed record Exit(CodeLocation Location, BigInteger Code) : Statement(Location);

@@ -32,7 +32,7 @@ internal sealed class StepLanguage
             reader.ReadLine(line.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         }
 
-        return new Program("steps", [new Function("start", reader.m_open.Pop().Body)]);
+        return new Program("steps", [new Function("start") { Body = reader.m_open.Pop().Body }]);
     }
 
     private void ReadLine(string[] words)

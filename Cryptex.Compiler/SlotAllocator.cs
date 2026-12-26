@@ -13,7 +13,7 @@ internal sealed class SlotAllocator
     /// </summary>
     internal int TakeForVariable() => m_next++;
 
-    /// <summary>The lowest free slot, until the next call of <see cref="ReleaseTemporary" />.</summary>
+    /// <summary>The lowest free slot, until it is released.</summary>
     internal int TakeTemporary()
     {
         var slot = m_free.TryDequeue(out var free, out _) ? free : m_next++;
@@ -21,10 +21,14 @@ internal sealed class SlotAllocator
         return slot;
     }
 
-    internal void ReleaseTemporary()
+    /// <summary>For <see cref="ReleaseTemporary" />.</summary>
+    internal int MarkTemporary() => m_temporary.Count;
+
+    /// <summary>Releases all temporary slots that were taken after the mark.</summary>
+    internal void ReleaseTemporary(int mark = 0)
     {
-        foreach (var slot in m_temporary)
+        foreach (var slot in m_temporary[mark..])
             m_free.Enqueue(slot, slot);
-        m_temporary.Clear();
+        m_temporary.RemoveRange(mark, m_temporary.Count - mark);
     }
 }

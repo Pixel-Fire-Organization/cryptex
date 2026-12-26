@@ -93,7 +93,7 @@ public sealed class ProgramCompilerTest
     [Fact]
     public void KindsThatDoNotFit_AreRefused()
     {
-        Assert.Equal("(2,1): A Integer variable cannot take a String.", Error("set x = 1\nset x = \"a\""));
+        Assert.Equal("(2,1): An Integer variable cannot take a String.", Error("set x = 1\nset x = \"a\""));
         Assert.Equal("(1,1): '+' is not supported between Integer and String.", Error("show + 1 \"a\""));
         // The kind comes from line 3, but the mistake is in line 2.
         Assert.Equal("(2,1): '*' is not supported between String and Integer.", Error("repeat 2\nshow * x 2\nset x = \"a\"\nend"));
@@ -135,13 +135,16 @@ public sealed class ProgramCompilerTest
         Expression Zero() => new Constant(place, VMValue.FromInteger(0), ValueKind.Integer);
         var program = new Program("loop",
         [
-            new Function("main",
-            [
+            new Function("main")
+            {
+                Body =
+                [
                 new Evaluate(place, new Assignment(place, count, Zero())),
                 new Loop(place, new Comparison(place, ComparisonOperator.NotEqual, "!=", Zero(), Zero()),
                     new Block(place, [new Evaluate(place, new Step(place, count, true, true, "++")), new Continue(place)]), ChecksFirst: checksFirst),
                 new Print(place, new VariableValue(place, count))
-            ])
+                ]
+            }
         ]);
 
         List<string> output = [];
@@ -159,7 +162,7 @@ public sealed class ProgramCompilerTest
         for (var i = 0; i < 200_000; i++)
             value = new Unary(place, UnaryOperator.Negate, "-", value);
 
-        var error = Assert.Throws<ScriptCompileException>(() => ProgramCompiler.Compile(new Program("deep", [new Function("main", [new Print(place, value)])])));
+        var error = Assert.Throws<ScriptCompileException>(() => ProgramCompiler.Compile(new Program("deep", [new Function("main") { Body = [new Print(place, value)] }])));
         Assert.Equal("(1,1): The code is nested too deeply.", error.Message);
     }
 }

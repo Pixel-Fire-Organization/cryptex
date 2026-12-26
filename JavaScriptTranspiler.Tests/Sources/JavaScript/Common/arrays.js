@@ -1,0 +1,10 @@
+const a = [3, 1, 2];
+console.log(a.length);
+console.log(a[1]);
+a[1] = 5;
+let sum = 0;
+for (const value of a) sum += value;
+console.log(sum);
+const b = a;
+b[0] = 4;
+console.log(a[0]);

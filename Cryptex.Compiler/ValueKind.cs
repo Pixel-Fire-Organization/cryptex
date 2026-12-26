@@ -4,20 +4,23 @@ namespace Cryptex.Compiler;
 ///     The kind of a value, which has to be known when compiling, because the VM has separate instructions for
 ///     integers and floats.
 /// </summary>
-public sealed record ValueKind
+public abstract class ValueKind
 {
-    private ValueKind(string name) => Name = name;
+    private protected ValueKind()
+    {
+    }
 
-    public static ValueKind Integer { get; } = new("Integer");
-    public static ValueKind Float { get; } = new("Float");
-    public static ValueKind String { get; } = new("String");
+    public static ValueKind Integer { get; } = new SimpleKind("Integer");
+    public static ValueKind Float { get; } = new SimpleKind("Float");
+    public static ValueKind String { get; } = new SimpleKind("String");
 
     /// <summary>The VM has no such kind. True is the integer 1 and false is 0.</summary>
-    public static ValueKind Boolean { get; } = new("Boolean");
-
-    public string Name { get; }
+    public static ValueKind Boolean { get; } = new SimpleKind("Boolean");
 
     internal bool IsNumber => this == Integer || this == Float;
 
-    public override string ToString() => Name;
+    private sealed class SimpleKind(string name) : ValueKind
+    {
+        public override string ToString() => name;
+    }
 }
