@@ -1,14 +1,13 @@
 using System.Globalization;
 using System.Numerics;
-using System.Text.Json;
+using System.Runtime.CompilerServices;
+using Acornima;
+using Acornima.Ast;
 using Cryptex.VM.Composition;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
-using JavaScriptTranspiler.Data;
-using JavaScriptTranspiler.Data.Declarations;
-using JavaScriptTranspiler.Data.Expressions;
-using JavaScriptTranspiler.Data.Statements;
+using Script = Cryptex.VM.Execution.Scripts.Script;
 
 namespace JavaScriptTranspiler.Compilation;
 
@@ -41,7 +40,6 @@ internal sealed class CodeGenerator
 
     private readonly record struct Loop(Label Break, Label Continue);
 
-    private readonly string m_source;
     private readonly ScriptComposer m_script;
     private readonly ScriptChunkComposer m_code = new("main");
     private readonly Dictionary<(VMValueKind, string), int> m_constants = [];
@@ -51,14 +49,13 @@ internal sealed class CodeGenerator
     private readonly int m_highestSlot;
     private int m_nextSlot;
 
-    public CodeGenerator(string source, string name, int highestSlot)
+    public CodeGenerator(string name, int highestSlot)
     {
-        m_source = source;
         m_highestSlot = highestSlot;
         m_script = ScriptComposer.Create(name);
     }
 
-    public Script Generate(ProgramNode program)
+    public Script Generate(Acornima.Ast.Program program)
     {
         EnterScope(program.Body);
         foreach (var node in program.Body)
@@ -75,14 +72,15 @@ internal sealed class CodeGenerator
         return m_script.AddChunk(m_code.Build()).Build();
     }
 
-    private void Statement(INode node)
+    private void Statement(Statement node)
     {
+        EnsureStack(node);
         switch (node)
         {
             case VariableDeclaration declaration:
                 Declare(declaration);
                 break;
-            case ExpressionStatement { Directive: not null }:
+            case Directive:
             case EmptyStatement:
                 break;
             case ExpressionStatement { Expression: CallExpression call }:
@@ -119,14 +117,14 @@ internal sealed class CodeGenerator
                 Return(result);
                 break;
             default:
-                throw Error(node, $"{node.Type} is not supported.");
+                throw Error(node, $"{node.TypeText} is not supported.");
         }
     }
 
     private void Declare(VariableDeclaration declaration)
     {
-        if (declaration.Kind is not ("let" or "const"))
-            throw Error(declaration, $"'{declaration.Kind}' is not supported; use 'let' or 'const'.");
+        if (declaration.Kind is not (VariableDeclarationKind.Let or VariableDeclarationKind.Const))
+            throw Error(declaration, "'var' is not supported; use 'let' or 'const'.");
 
         foreach (var declarator in declaration.Declarations)
         {
@@ -139,7 +137,7 @@ internal sealed class CodeGenerator
 
             var variable = m_scopes[^1][id.Name];
             variable.IsDeclared = true;
-            variable.IsConstant = declaration.Kind == "const";
+            variable.IsConstant = declaration.Kind == VariableDeclarationKind.Const;
             variable.Kind = value.Kind;
             variable.Slot = m_nextSlot++;
             Copy(variable.Slot, value.Slot);
@@ -221,7 +219,7 @@ internal sealed class CodeGenerator
 
         if (loop.Init is VariableDeclaration declaration)
             Declare(declaration);
-        else if (loop.Init is IExpression init)
+        else if (loop.Init is Expression init)
             Evaluate(init);
 
         Mark(top);
@@ -237,7 +235,7 @@ internal sealed class CodeGenerator
         LeaveScope();
     }
 
-    private void Body(IStatement body, Loop loop)
+    private void Body(Statement body, Loop loop)
     {
         m_loops.Push(loop);
         Statement(body);
@@ -258,39 +256,40 @@ internal sealed class CodeGenerator
         Exit(code.AsInteger());
     }
 
-    private Operand Evaluate(IExpression expression)
+    private Operand Evaluate(Expression expression)
     {
+        EnsureStack(expression);
         switch (expression)
         {
             case Literal literal:
-                return Load(Constant(literal), literal.Value.ValueKind is JsonValueKind.True or JsonValueKind.False
-                    ? Kind.Boolean
-                    : null);
+                return Load(Constant(literal), literal is BooleanLiteral ? Kind.Boolean : null);
             case Identifier id:
             {
                 var variable = Lookup(id);
                 return Temporary(variable.Slot, variable.Kind);
             }
             case BinaryExpression binary when IsComparison(binary.Operator):
-            case LogicalExpression { Operator: "&&" or "||" }:
-            case UnaryExpression { Operator: "!" }:
+            case LogicalExpression { Operator: Operator.LogicalAnd or Operator.LogicalOr }:
+            case UnaryExpression { Operator: Operator.LogicalNot }:
                 return Boolean(expression);
+            case LogicalExpression logical:
+                throw Error(logical, $"'{Text(logical.Operator)}' is not supported.");
             case BinaryExpression binary:
                 return Arithmetic(binary, binary.Operator, Evaluate(binary.Left), Evaluate(binary.Right));
-            case UnaryExpression unary:
-                return Unary(unary);
             case UpdateExpression update:
                 return Update(update);
+            case UnaryExpression unary:
+                return Unary(unary);
             case AssignmentExpression assignment:
                 return Assign(assignment);
             default:
-                throw Error(expression, $"{expression.Type} is not supported.");
+                throw Error(expression, $"{expression.TypeText} is not supported.");
         }
     }
 
     private Operand Unary(UnaryExpression unary)
     {
-        if (unary is { Operator: "-", Argument: Literal literal })
+        if (unary is { Operator: Operator.UnaryNegation, Argument: Literal literal })
         {
             var constant = Constant(literal);
             if (constant.IsInteger)
@@ -302,44 +301,44 @@ internal sealed class CodeGenerator
         var value = Evaluate(unary.Argument);
         switch (unary.Operator)
         {
-            case "+" when IsNumber(value.Kind):
+            case Operator.UnaryPlus when IsNumber(value.Kind):
                 return value;
-            case "-" when IsNumber(value.Kind):
+            case Operator.UnaryNegation when IsNumber(value.Kind):
                 var zero = Load(Zero(value.Kind));
                 Emit(value.Kind == Kind.Float ? OpCodes.SubF : OpCodes.Sub, Slot(zero.Slot), Slot(value.Slot));
                 return new Operand(zero.Slot, value.Kind);
-            case "~" when value.Kind == Kind.Integer:
+            case Operator.BitwiseNot when value.Kind == Kind.Integer:
                 Emit(OpCodes.Not, Slot(value.Slot));
                 return new Operand(value.Slot, value.Kind);
             default:
-                throw Error(unary, $"'{unary.Operator}' is not supported for {value.Kind}.");
+                throw Error(unary, $"'{NonUpdateUnaryExpression.OperatorToString(unary.Operator)}' is not supported for {value.Kind}.");
         }
     }
 
     // The result overwrites the left operand, which must therefore be a temporary.
-    private Operand Arithmetic(INode node, string op, Operand left, Operand right)
+    private Operand Arithmetic(Node node, Operator op, Operand left, Operand right)
     {
         (left, right) = Promote(node, left, right);
 
         var code = (op, left.Kind, right.Kind) switch
         {
-            ("+", Kind.Integer, Kind.Integer) => OpCodes.Add,
-            ("-", Kind.Integer, Kind.Integer) => OpCodes.Sub,
-            ("*", Kind.Integer, Kind.Integer) => OpCodes.Mul,
-            ("%", Kind.Integer, Kind.Integer) => OpCodes.Mod,
-            ("&", Kind.Integer, Kind.Integer) => OpCodes.And,
-            ("|", Kind.Integer, Kind.Integer) => OpCodes.Or,
-            ("^", Kind.Integer, Kind.Integer) => OpCodes.Xor,
-            ("<<", Kind.Integer, Kind.Integer) => OpCodes.ShlMem,
-            (">>", Kind.Integer, Kind.Integer) => OpCodes.ShrMem,
-            ("+", Kind.Float, Kind.Float) => OpCodes.AddF,
-            ("-", Kind.Float, Kind.Float) => OpCodes.SubF,
-            ("*", Kind.Float, Kind.Float) => OpCodes.MulF,
-            ("/", Kind.Float, Kind.Float) => OpCodes.DivF,
-            ("/", Kind.Integer, Kind.Integer) => throw Error(node,
+            (Operator.Addition, Kind.Integer, Kind.Integer) => OpCodes.Add,
+            (Operator.Subtraction, Kind.Integer, Kind.Integer) => OpCodes.Sub,
+            (Operator.Multiplication, Kind.Integer, Kind.Integer) => OpCodes.Mul,
+            (Operator.Remainder, Kind.Integer, Kind.Integer) => OpCodes.Mod,
+            (Operator.BitwiseAnd, Kind.Integer, Kind.Integer) => OpCodes.And,
+            (Operator.BitwiseOr, Kind.Integer, Kind.Integer) => OpCodes.Or,
+            (Operator.BitwiseXor, Kind.Integer, Kind.Integer) => OpCodes.Xor,
+            (Operator.LeftShift, Kind.Integer, Kind.Integer) => OpCodes.ShlMem,
+            (Operator.RightShift, Kind.Integer, Kind.Integer) => OpCodes.ShrMem,
+            (Operator.Addition, Kind.Float, Kind.Float) => OpCodes.AddF,
+            (Operator.Subtraction, Kind.Float, Kind.Float) => OpCodes.SubF,
+            (Operator.Multiplication, Kind.Float, Kind.Float) => OpCodes.MulF,
+            (Operator.Division, Kind.Float, Kind.Float) => OpCodes.DivF,
+            (Operator.Division, Kind.Integer, Kind.Integer) => throw Error(node,
                 "Integer division is not supported because it would drop the remainder; write a float such as 10.0."),
-            (">>>", _, _) => throw Error(node, "'>>>' is not supported because integers are unbounded and have no highest bit."),
-            _ => throw Error(node, $"'{op}' is not supported between {left.Kind} and {right.Kind}.")
+            (Operator.UnsignedRightShift, _, _) => throw Error(node, "'>>>' is not supported because integers are unbounded and have no highest bit."),
+            _ => throw Error(node, $"'{Text(op)}' is not supported between {left.Kind} and {right.Kind}.")
         };
 
         Emit(code, Slot(left.Slot), Slot(right.Slot));
@@ -350,9 +349,9 @@ internal sealed class CodeGenerator
     {
         var variable = Writable(update.Argument);
         if (!IsNumber(variable.Kind))
-            throw Error(update, $"'{update.Operator}' needs a number.");
+            throw Error(update, $"'{UpdateExpression.OperatorToString(update.Operator)}' needs a number.");
 
-        var increment = update.Operator == "++";
+        var increment = update.Operator == Operator.Increment;
         var code = variable.Kind == Kind.Float
             ? increment ? OpCodes.IncF : OpCodes.DecF
             : increment ? OpCodes.Inc : OpCodes.Dec;
@@ -373,14 +372,14 @@ internal sealed class CodeGenerator
         var variable = Writable(assignment.Left);
 
         Operand value;
-        if (assignment.Operator == "=")
+        if (assignment.Operator == Operator.Assignment)
         {
             value = Evaluate(assignment.Right);
         }
         else
         {
             var current = Temporary(variable.Slot, variable.Kind);
-            value = Arithmetic(assignment, assignment.Operator[..^1], current, Evaluate(assignment.Right));
+            value = Arithmetic(assignment, WithoutAssignment(assignment), current, Evaluate(assignment.Right));
         }
 
         if (variable.Kind == Kind.Float && value is { Kind: Kind.Integer, Literal: not null })
@@ -393,7 +392,7 @@ internal sealed class CodeGenerator
         return Temporary(variable.Slot, variable.Kind);
     }
 
-    private Operand Boolean(IExpression expression)
+    private Operand Boolean(Expression expression)
     {
         var result = Load(VMValue.FromInteger(0), Kind.Boolean);
         var end = NewLabel();
@@ -406,13 +405,14 @@ internal sealed class CodeGenerator
     }
 
     /// <summary>Emits a jump to <paramref name="target" /> taken when the expression is <paramref name="jumpWhen" />.</summary>
-    private void Condition(IExpression expression, bool jumpWhen, Label target, bool requireBoolean = false)
+    private void Condition(Expression expression, bool jumpWhen, Label target, bool requireBoolean = false)
     {
+        EnsureStack(expression);
         switch (expression)
         {
-            case LogicalExpression { Operator: "&&" or "||" } logical:
+            case LogicalExpression { Operator: Operator.LogicalAnd or Operator.LogicalOr } logical:
                 // "a || b" is true as soon as one side is; "a && b" is false as soon as one side is.
-                if (jumpWhen == (logical.Operator == "||"))
+                if (jumpWhen == (logical.Operator == Operator.LogicalOr))
                 {
                     Condition(logical.Left, jumpWhen, target, requireBoolean);
                     Condition(logical.Right, jumpWhen, target, requireBoolean);
@@ -426,7 +426,7 @@ internal sealed class CodeGenerator
                 }
 
                 break;
-            case UnaryExpression { Operator: "!" } not:
+            case UnaryExpression { Operator: Operator.LogicalNot } not:
                 Condition(not.Argument, !jumpWhen, target);
                 break;
             case BinaryExpression binary when IsComparison(binary.Operator):
@@ -450,18 +450,19 @@ internal sealed class CodeGenerator
     private void Compare(BinaryExpression binary, bool jumpWhen, Label target)
     {
         var (left, right) = Promote(binary, Evaluate(binary.Left), Evaluate(binary.Right));
-        var equality = binary.Operator is "==" or "===" or "!=" or "!==";
+        var equality = binary.Operator is Operator.Equality or Operator.StrictEquality or Operator.Inequality
+            or Operator.StrictInequality;
 
         if (left.Kind != right.Kind || left.Kind == Kind.String || (left.Kind == Kind.Boolean && !equality))
-            throw Error(binary, $"'{binary.Operator}' is not supported between {left.Kind} and {right.Kind}.");
+            throw Error(binary, $"'{Text(binary.Operator)}' is not supported between {left.Kind} and {right.Kind}.");
 
         var (whenTrue, whenFalse) = binary.Operator switch
         {
-            "==" or "===" => (OpCodes.Jeq, OpCodes.Jnq),
-            "!=" or "!==" => (OpCodes.Jnq, OpCodes.Jeq),
-            "<" => (OpCodes.Jls, OpCodes.Jge),
-            "<=" => (OpCodes.Jle, OpCodes.Jgr),
-            ">" => (OpCodes.Jgr, OpCodes.Jle),
+            Operator.Equality or Operator.StrictEquality => (OpCodes.Jeq, OpCodes.Jnq),
+            Operator.Inequality or Operator.StrictInequality => (OpCodes.Jnq, OpCodes.Jeq),
+            Operator.LessThan => (OpCodes.Jls, OpCodes.Jge),
+            Operator.LessThanOrEqual => (OpCodes.Jle, OpCodes.Jgr),
+            Operator.GreaterThan => (OpCodes.Jgr, OpCodes.Jle),
             _ => (OpCodes.Jge, OpCodes.Jls)
         };
 
@@ -469,7 +470,7 @@ internal sealed class CodeGenerator
         Jump(jumpWhen ? whenTrue : whenFalse, target);
     }
 
-    private (Operand, Operand) Promote(INode node, Operand left, Operand right)
+    private (Operand, Operand) Promote(Node node, Operand left, Operand right)
     {
         if (left.Kind == Kind.Float && right is { Kind: Kind.Integer, Literal: not null })
             right = ToFloat(node, right);
@@ -479,7 +480,7 @@ internal sealed class CodeGenerator
         return (left, right);
     }
 
-    private Operand ToFloat(INode node, Operand literal)
+    private Operand ToFloat(Node node, Operand literal)
     {
         var integer = literal.Literal!.Value.AsInteger();
         if (BigInteger.Abs(integer) > (BigInteger)decimal.MaxValue)
@@ -492,20 +493,17 @@ internal sealed class CodeGenerator
 
     private VMValue Constant(Literal literal)
     {
-        switch (literal.Value.ValueKind)
+        switch (literal)
         {
-            case JsonValueKind.True:
-                return VMValue.FromInteger(1);
-            case JsonValueKind.False:
-                return VMValue.FromInteger(0);
+            case BooleanLiteral boolean:
+                return VMValue.FromInteger(boolean.Value ? 1 : 0);
+            case StringLiteral text:
+                return VMValue.FromString(text.Value);
         }
-
-        if (literal.Raw[0] is '"' or '\'')
-            return VMValue.FromString(literal.Value.GetString()!);
 
         // The raw text is the only way to tell 10 from 10.0.
         var raw = literal.Raw.Replace("_", "");
-        if (literal.Regex is not null || !(char.IsAsciiDigit(raw[0]) || raw[0] == '.') ||
+        if (literal is not (NumericLiteral or BigIntLiteral) ||
             (raw.Length > 1 && raw[0] == '0' && char.IsAsciiLetterOrDigit(raw[1]) && raw[1] is not ('e' or 'E' or 'n')))
             throw Error(literal, $"The literal {literal.Raw} is not supported; use decimal numbers, strings or booleans.");
 
@@ -579,7 +577,7 @@ internal sealed class CodeGenerator
     }
 
     // Names are registered on entry so that a use before "let" cannot silently reach an outer variable.
-    private void EnterScope(IEnumerable<INode> statements)
+    private void EnterScope(IEnumerable<Node> statements)
     {
         var scope = new Dictionary<string, Variable>();
         foreach (var declaration in statements.OfType<VariableDeclaration>())
@@ -605,7 +603,7 @@ internal sealed class CodeGenerator
         ? variable
         : throw Error(id, $"'{id.Name}' is not declared at this point.");
 
-    private Variable Writable(INode target)
+    private Variable Writable(Node target)
     {
         if (target is not Identifier id)
             throw Error(target, "Only variables can be assigned.");
@@ -616,15 +614,41 @@ internal sealed class CodeGenerator
 
     private static bool IsNumber(Kind kind) => kind is Kind.Integer or Kind.Float;
 
-    private static bool IsComparison(string op) => op is "==" or "===" or "!=" or "!==" or "<" or "<=" or ">" or ">=";
+    private static bool IsComparison(Operator op) => op is Operator.Equality or Operator.StrictEquality
+        or Operator.Inequality or Operator.StrictInequality or Operator.LessThan or Operator.LessThanOrEqual
+        or Operator.GreaterThan or Operator.GreaterThanOrEqual;
+
+    private static string Text(Operator op) => op is Operator.LogicalAnd or Operator.LogicalOr or Operator.NullishCoalescing
+        ? LogicalExpression.OperatorToString(op)!
+        : NonLogicalBinaryExpression.OperatorToString(op)!;
+
+    private static Operator WithoutAssignment(AssignmentExpression assignment) => assignment.Operator switch
+    {
+        Operator.AdditionAssignment => Operator.Addition,
+        Operator.SubtractionAssignment => Operator.Subtraction,
+        Operator.MultiplicationAssignment => Operator.Multiplication,
+        Operator.DivisionAssignment => Operator.Division,
+        Operator.RemainderAssignment => Operator.Remainder,
+        Operator.BitwiseAndAssignment => Operator.BitwiseAnd,
+        Operator.BitwiseOrAssignment => Operator.BitwiseOr,
+        Operator.BitwiseXorAssignment => Operator.BitwiseXor,
+        Operator.LeftShiftAssignment => Operator.LeftShift,
+        Operator.RightShiftAssignment => Operator.RightShift,
+        Operator.UnsignedRightShiftAssignment => Operator.UnsignedRightShift,
+        _ => throw Error(assignment,
+            $"'{AssignmentExpression.OperatorToString(assignment.Operator)}' is not supported.")
+    };
 
     private static VMValue Zero(Kind kind) => kind == Kind.Float ? VMValue.FromFloat(0m) : VMValue.FromInteger(0);
 
-    private ScriptCompileException Error(INode node, string message)
+    // The parser reads long chains such as "1 + 1 + ..." without recursion, but walking them here needs the stack,
+    // and running out of it would end the host process.
+    private static void EnsureStack(Node node)
     {
-        var before = m_source.AsSpan(0, Math.Clamp(node.Start, 0, m_source.Length));
-        var line = before.Count('\n') + 1;
-        var column = before.Length - before.LastIndexOf('\n');
-        return new ScriptCompileException(message, line, column);
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+            throw Error(node, "The code is nested too deeply.");
     }
+
+    private static ScriptCompileException Error(Node node, string message)
+        => new(message, node.Location.Start.Line, node.Location.Start.Column + 1);
 }

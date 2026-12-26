@@ -1,8 +1,4 @@
-﻿using JavaScriptTranspiler.Data;
-using JavaScriptTranspiler.Data.Declarations;
-using JavaScriptTranspiler.Data.Expressions;
-using JavaScriptTranspiler.Data.Patterns;
-using JavaScriptTranspiler.Data.Statements;
+﻿using Acornima.Ast;
 using JavaScriptTranspiler.Exceptions;
 
 namespace JavaScriptTranspiler.Tests;
@@ -16,10 +12,9 @@ public class TranspilerStressTests
     {
         string fileContents = File.ReadAllText(fileName);
         
-        Transpiler.Transpile(fileContents, out ProgramNode? program);
+        var program = Transpiler.Parse(fileContents);
         
-        Assert.NotNull(program);
-        Assert.Equal("Program", program.Type);
+        Assert.Equal(NodeType.Program, program.Type);
         Assert.NotEmpty(program.Body);
     }
 
@@ -27,8 +22,7 @@ public class TranspilerStressTests
     public void Transpile_AllScript_ContainsSpecificNodes()
     {
         string fileContents = File.ReadAllText("Files/allEcma2022.js");
-        Transpiler.Transpile(fileContents, out ProgramNode? program);
-        Assert.NotNull(program);
+        var program = Transpiler.Parse(fileContents);
         
         var hasClass = program.Body.Any(n => n is ClassDeclaration);
         Assert.True(hasClass, "The transpiler failed to identify the ClassDeclaration in the stress test.");
@@ -41,15 +35,14 @@ public class TranspilerStressTests
     public void Transpile_FunctionScript_VerifyComplexParameters()
     {
         string fileContents = File.ReadAllText("Files/functionEcma2022.js");
-        Transpiler.Transpile(fileContents, out ProgramNode? program);
-        Assert.NotNull(program);
+        var program = Transpiler.Parse(fileContents);
         
         var returnStmt = program.Body.OfType<ReturnStatement>().FirstOrDefault();
         Assert.NotNull(returnStmt);
         
         var funcExpr = returnStmt.Argument as FunctionExpression;
         Assert.NotNull(funcExpr);
-        Assert.Equal("masterFunction", funcExpr.Id.Name);
+        Assert.Equal("masterFunction", funcExpr.Id?.Name);
         
         Assert.IsType<ObjectPattern>(funcExpr.Params[0]);
     }
@@ -57,11 +50,21 @@ public class TranspilerStressTests
     [Fact]
     public void Transpile_InvalidSyntax_ThrowsException()
     {
-        string brokenCode = "var a = ;";
-        
-        ProgramNode? program = null;
-        Assert.Throws<JavaScriptASTParseException>(() => Transpiler.Transpile(brokenCode, out program));
+        var error = Assert.Throws<JavaScriptASTParseException>(() => Transpiler.Parse("let b = 1;\nvar a = ;"));
 
-        Assert.Null(program);
+        Assert.Equal((2, 9), (error.Line, error.Column));
+        Assert.StartsWith("(2,9): ", error.Message);
+    }
+
+    [Theory]
+    [InlineData('(')]
+    [InlineData('{')]
+    [InlineData('[')]
+    public void DeeplyNestedCode_IsRefusedWithAPosition(char open)
+    {
+        var error = Assert.Throws<JavaScriptASTParseException>(() => Transpiler.Parse(new string(open, 500_000)));
+
+        Assert.Equal(1, error.Line);
+        Assert.True(error.Column > 1);
     }
 }

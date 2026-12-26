@@ -1,14 +1,15 @@
-﻿namespace JavaScriptTranspiler.Exceptions;
+namespace JavaScriptTranspiler.Exceptions;
 
-public class JavaScriptASTParseException : Exception
+/// <summary>The source is not valid JavaScript. Both positions start at 1.</summary>
+public sealed class JavaScriptASTParseException : Exception
 {
-    public JavaScriptASTParseException(string innerExceptionMessage)
-        : this(innerExceptionMessage, null)
+    public JavaScriptASTParseException(string message, int line, int column, Exception? innerException = null)
+        : base($"({line},{column}): {message}", innerException)
     {
+        Line = line;
+        Column = column;
     }
 
-    public JavaScriptASTParseException(string innerExceptionMessage, Exception? innerException)
-        : base(innerExceptionMessage, innerException)
-    {
-    }
+    public int Line { get; }
+    public int Column { get; }
 }

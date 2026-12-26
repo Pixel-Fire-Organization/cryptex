@@ -182,4 +182,37 @@ public class ScriptCompilerTests
         var error = Assert.Throws<ScriptCompileException>(() => ScriptCompiler.Compile("let a = 1;\n  foo();"));
         Assert.Equal((2, 3), (error.Line, error.Column));
     }
+
+    [Theory]
+    [InlineData("a?.b;", "ChainExpression")]
+    [InlineData("import('x');", "ImportExpression")]
+    [InlineData("for (const x of [1]) {}", "ForOfStatement")]
+    [InlineData("`text`;", "TemplateLiteral")]
+    [InlineData("null;", "null")]
+    [InlineData("/a/;", "/a/")]
+    [InlineData("08;", "08")]
+    [InlineData("a &&= 1;", "'&&='")]
+    [InlineData("1 ?? 2;", "'??'")]
+    [InlineData("1 ** 2;", "'**'")]
+    [InlineData("typeof 1;", "'typeof'")]
+    public void UnsupportedSyntaxIsNamedWithItsPosition(string statement, string name)
+    {
+        var error = Assert.Throws<ScriptCompileException>(() => ScriptCompiler.Compile("let a = true;\n  " + statement));
+
+        Assert.Equal((2, 3), (error.Line, error.Column));
+        Assert.Contains(name, error.Message);
+    }
+
+    [Theory]
+    [InlineData("1+", "1")]
+    [InlineData("!", "true")]
+    [InlineData("true||", "true")]
+    public void VeryLongExpressionsAreRefused(string repeated, string end)
+    {
+        var source = "let x = " + string.Concat(Enumerable.Repeat(repeated, 200_000)) + end + ";";
+        var limits = new ExecutorLimits { HighestSlot = int.MaxValue };
+
+        var error = Assert.ThrowsAny<Exception>(() => ScriptCompiler.Compile(source, limits: limits));
+        Assert.Contains("nested too deeply", error.Message);
+    }
 }

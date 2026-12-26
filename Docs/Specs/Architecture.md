@@ -50,7 +50,7 @@ Two rules follow from the design:
 | `JavaScriptTranspiler.Tests` | xUnit | Tests of the front end |
 | `Cryptex.Benchmarks` | BenchmarkDotNet | Speed of each instruction |
 
-Third-party packages in shipped code: MessagePack 3.1.4 (`Cryptex`) and Jint 4.6.0 (`JavaScriptTranspiler`, which also bundles `acorn.js`).
+Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`) and Acornima 1.9.6 (`JavaScriptTranspiler`).
 
 ## Life of a script
 

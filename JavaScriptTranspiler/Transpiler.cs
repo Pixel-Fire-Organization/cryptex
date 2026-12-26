@@ -1,84 +1,34 @@
-﻿using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-using JavaScriptTranspiler.Data;
+using Acornima;
 using JavaScriptTranspiler.Exceptions;
-using Jint;
 
 namespace JavaScriptTranspiler;
 
 public static class Transpiler
 {
-    private const string EXCEPTION_TOKEN = "__exception: ";
-    
-    // Node positions arrive as "start"/"end"; a global naming policy would collide with the "type" discriminator.
-    private static readonly JsonSerializerOptions s_astOptions = new()
+    /// <summary>Reads ECMAScript 2022, with <c>return</c> allowed at the top level.</summary>
+    /// <exception cref="JavaScriptASTParseException">The source is not valid JavaScript.</exception>
+    public static Acornima.Ast.Program Parse(string source)
     {
-        MaxDepth = 1024,
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver
+        var position = Position.From(1, 0);
+        var parser = new Parser(new ParserOptions
         {
-            Modifiers =
-            {
-                static type =>
-                {
-                    foreach (var property in type.Properties)
-                        if (property.Name is "Start" or "End")
-                            property.Name = property.Name.ToLowerInvariant();
-                }
-            }
-        }
-    };
-    
-    public static void Transpile(string fileContents, out ProgramNode? program)
-    {
-        program = null;
+            EcmaVersion = EcmaVersion.ES2022,
+            AllowReturnOutsideFunction = true,
+            OnToken = (in Token token) => position = token.Location.Start
+        });
 
-        var engine = new Engine();
-
-        var acornScriptPath = Path.Combine(AppContext.BaseDirectory, "Dependencies", "acorn.js");
-        if (!File.Exists(acornScriptPath))
-        {
-            Console.WriteLine("Acorn.js file not found.");
-
-            return;
-        }
-
-        var acornCode = File.ReadAllText(acornScriptPath);
-        // Wrap the library code to assign it to a global variable
-        acornCode = $"var acorn = (function() {{ {acornCode}; return this.acorn || module.exports; }})();";
-        engine.Execute(acornCode); // Preload Acorn library
-        engine.SetValue("astJson", "");
-
-        var escapedJs = JsonSerializer.Serialize(fileContents);
-
-        var json = engine.Execute($$"""
-                                    const code = {{escapedJs}}; 
-
-                                    try {
-                                        const ast = acorn.parse(code, { 
-                                            ecmaVersion: 2022,
-                                            allowReturnOutsideFunction: true 
-                                        });
-                                        
-                                        astJson = JSON.stringify(ast, (key, value) => {
-                                           return typeof value === 'bigint' ? value.toString() : value;
-                                        }, 2);
-                                       
-                                    } catch(e) {
-                                        astJson = "{{EXCEPTION_TOKEN}}" + e.message;
-                                    }
-                                    """).GetValue("astJson").ToString();
-
-        if (json.StartsWith(EXCEPTION_TOKEN))
-            throw new JavaScriptASTParseException(json.Remove(0, EXCEPTION_TOKEN.Length));
-        
         try
         {
-            program = JsonSerializer.Deserialize<ProgramNode>(json, s_astOptions);
+            return parser.ParseScript(source);
         }
-        catch (Exception ex)
+        catch (ParseErrorException ex)
         {
-            Console.Error.WriteLine(ex.Message);
-            program = null;
+            throw new JavaScriptASTParseException(ex.Description, ex.LineNumber, ex.Column + 1, ex);
+        }
+        catch (InsufficientExecutionStackException ex)
+        {
+            // Carries no position, so the last token that was read has to do.
+            throw new JavaScriptASTParseException("The code is nested too deeply.", position.Line, position.Column + 1, ex);
         }
     }
 }

@@ -1,7 +1,6 @@
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.Scripts;
 using Cryptex.VM.Execution.Scripts.Validation;
-using JavaScriptTranspiler.Data;
 
 namespace JavaScriptTranspiler.Compilation;
 
@@ -17,11 +16,7 @@ public static class ScriptCompiler
     {
         limits ??= ExecutorLimits.Default;
 
-        Transpiler.Transpile(source, out ProgramNode? program);
-        if (program is null)
-            throw new InvalidOperationException("The JavaScript syntax tree could not be built.");
-
-        var script = new CodeGenerator(source, name, limits.HighestSlot).Generate(program);
+        var script = new CodeGenerator(name, limits.HighestSlot).Generate(Transpiler.Parse(source));
 
         var result = ScriptValidator.Validate(script, limits);
         if (!result.IsValid)

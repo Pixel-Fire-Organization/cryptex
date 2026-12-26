@@ -24,7 +24,7 @@ From section 14.3 of the design, tried on linux-x64 with .NET 10. These results 
 | Part | Result |
 |---|---|
 | Core library | Saving, loading and running works. MessagePack 3.1.4 raises warnings. |
-| JavaScript front end | Builds with warnings and crashes at run time (A4) |
+| JavaScript front end | Builds without warnings, compiles and runs a script (win-x64) |
 | Native library | Built, but exports no functions |
 
 `Cryptex.csproj` sets `NativeLib` to `Shared`. It does not set `IsAotCompatible` yet, so a normal build does not report AOT problems.

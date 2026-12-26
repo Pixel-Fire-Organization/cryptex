@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.9 (draft for review) |
+| Version | 0.10 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -520,8 +520,7 @@ JavaScript is the pilot language. The design is open to C#, Lua, Python and othe
 ```mermaid
 flowchart TD
     subgraph JSF["JavaScript front end (pilot)"]
-        A["acorn parser, run in Jint"] --> B["C# syntax tree"]
-        B --> C["Code generator"]
+        A["Acornima parser"] --> C["Code generator"]
     end
     subgraph OTH["Later front ends"]
         D["C#"]
@@ -538,7 +537,7 @@ flowchart TD
 
 ### 13.1 JavaScript today [Built]
 
-`ScriptCompiler.Compile(source)` turns a subset of JavaScript into a validated script, covered by 65 tests.
+`ScriptCompiler.Compile(source)` turns a subset of JavaScript into a validated script, covered by tests.
 
 | Supported | Not yet supported |
 |---|---|
@@ -549,14 +548,13 @@ flowchart TD
 | `if`, `while`, `do`, `for`, `break`, `continue` | |
 | `console.log` with one argument, `return` as exit code | |
 
-A variable keeps the type it was declared with. Unsupported code is rejected with its line and column, except for some newer syntax such as `?.`, which fails without a position. The full list of rules is in `README.md`.
+A variable keeps the type it was declared with. Unsupported code is rejected with its line and column. The full list of rules is in `README.md`.
 
 ### 13.2 Next [Proposed]
 
 - Add functions, arrays, strings and hooks as the VM gains them. Calls on declared app objects (`Player.heal(25)`) map to hooks.
 - Give front ends a shared intermediate form before adding the second language, so code generation is written once.
 - Keep front ends as separate packages, so the runtime stays small.
-- Replace `acorn.js` and Jint with [Acornima](https://github.com/adams85/acornima), a JavaScript parser written in C#. A small test with it built under AOT without warnings and ran.
 
 ## 14. Tooling and distribution
 
@@ -595,12 +593,12 @@ A test build confirms the basic mechanism: a C program called an AOT library and
 
 ### 14.3 Current AOT state
 
-Tried on linux-x64 with .NET 10.
+The core library was tried on linux-x64 with .NET 10, the transpiler on win-x64.
 
 | Part | Result under AOT |
 |---|---|
 | Core library | A binary save, load and run works. MessagePack 3.1.4 raises trim and AOT warnings. |
-| JavaScript transpiler | Builds with warnings, then **crashes at run time** (A4) |
+| JavaScript transpiler | Builds without warnings, compiles and runs a script |
 | Native library builds | Built by CI, but export no functions yet |
 
 ### 14.4 Tooling
@@ -637,11 +635,7 @@ None at present.
 
 ## Appendix A: Known defects
 
-All were reproduced on `d52e7f4`, where all tests pass. Fixed defects are removed, and the numbers are not reused.
-
-| # | Defect | Effect |
-|---|---|---|
-| A4 | The JavaScript transpiler parses JSON by reflection, which AOT disables | The AOT-built transpiler crashes on its first script |
+None at present. Fixed defects are removed, and the numbers are not reused.
 
 ## Appendix B: Code changes this design requires
 
@@ -667,3 +661,4 @@ All were reproduced on `d52e7f4`, where all tests pass. Fixed defects are remove
 | 0.7 | 2026-12-25 | Added `shlmem` and `shrmem`, defect A3 fixed |
 | 0.8 | 2026-12-25 | Highest slot decided: 65,535 by default, set per executor. Defect A1 fixed |
 | 0.9 | 2026-12-25 | The validator rejects `term` and checks jumps, constants and chunk names. Defect A2 fixed |
+| 0.10 | 2026-12-25 | JavaScript is parsed by Acornima instead of `acorn.js` in Jint. Defect A4 fixed |

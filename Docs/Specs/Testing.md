@@ -34,7 +34,7 @@ Existing defects passed all tests, which shows what is not covered:
 
 | Test | Would find |
 |---|---|
-| The transpiler as an AOT build | A4 |
+| The transpiler as an AOT build in CI | Code that works only on the normal runtime. Checked by hand so far. |
 
 The numbers refer to [Design](Design.md), appendix A, and [Implementation gaps](ImplementationGaps.md).
 
