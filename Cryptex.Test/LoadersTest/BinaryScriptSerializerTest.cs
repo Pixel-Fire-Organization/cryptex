@@ -1,6 +1,5 @@
 ﻿using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts.Loaders;
-using MessagePack;
 
 namespace Cryptex.Test.LoadersTest;
 
@@ -103,38 +102,23 @@ public sealed class BinaryScriptSerializerTest
     }
 
     [Fact]
-    public void Deserialize_FallsBackToLegacyFormat()
-    {
-        // A file written by the old ScriptFileLoader: raw MessagePack, no magic, no constants.
-        var original = EmptyScript();
-        var legacyBytes = MessagePackSerializer.ConvertFromJson(
-            """{"VMVersion":1,"ScriptName":"empty_script","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""");
-
-        var loaded = BinaryScriptSerializer.Deserialize(legacyBytes, out _);
-
-        Assert.NotNull(loaded);
-        Assert.Equal(original.ScriptName, loaded.ScriptName);
-        Assert.True(new Executor(loaded).ExecuteScript());
-    }
-
-    [Fact]
     public void Deserialize_ReturnsNull_ForCorruptPayload()
     {
-        // Valid magic header, but the payload after it is garbage.
-        byte[] corrupt = [0x43, 0x52, 0x58, 0x42, 0xFF, 0xFE, 0xFD];
+        // Valid header, but the payload after it is garbage.
+        byte[] corrupt = [.. FileBytes.Header, 0xFF, 0xFE, 0xFD];
 
         Assert.Null(BinaryScriptSerializer.Deserialize(corrupt, out _));
     }
 
-    // Written by the MessagePack formatters that Cryptex used before it wrote the fields itself.
+    // If this has to change, files that people have saved can no longer be read. Raise the format version then.
     private const string SAVED_FILE =
-        "4352584282A653637269707484A9564D56657273696F6E01AA5363726970744E616D65A464656D6FAE456E747279506F696E" +
-        "744E616D65A46D61696EA64368756E6B739282AC496E737472756374696F6E739382A4436F64652AA4417267739282A55661" +
-        "6C7565CCC8A4547970650282A556616C756500A4547970650182A4436F64653FA4417267739282A556616C7565FFA4547970" +
-        "650282A556616C7565CE00011170A4547970650382A4436F646501A44172677390A94368756E6B4E616D65A46D61696E82AC" +
-        "496E737472756374696F6E7390A94368756E6B4E616D65A5C3BC6EC3AFA9436F6E7374616E74739482A44B696E6401A55661" +
-        "6C7565A42D33303082A44B696E6402A556616C7565A4312E353082A44B696E6403A556616C7565A574C3AB787482A44B696E" +
-        "6400A556616C7565A0";
+        "43525842010001000000000000000000000082A653637269707483AA5363726970744E616D65A464656D6FAE456E74727950" +
+        "6F696E744E616D65A46D61696EA64368756E6B739282AC496E737472756374696F6E739382A4436F64652AA4417267739282" +
+        "A556616C7565CCC8A4547970650282A556616C756500A4547970650182A4436F64653FA4417267739282A556616C7565FFA4" +
+        "547970650282A556616C7565CE00011170A4547970650382A4436F646501A44172677390A94368756E6B4E616D65A46D6169" +
+        "6E82AC496E737472756374696F6E7390A94368756E6B4E616D65A5C3BC6EC3AFA9436F6E7374616E74739482A44B696E6401" +
+        "A556616C7565A42D33303082A44B696E6402A556616C7565A4312E353082A44B696E6403A556616C7565A574C3AB787482A4" +
+        "4B696E6400A556616C7565A0";
 
     [Fact]
     public void SavedBytes_DoNotChange()

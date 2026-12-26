@@ -1,7 +1,6 @@
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts.Loaders;
 using Cryptex.VM.Execution.Scripts.Validation;
-using MessagePack;
 
 namespace Cryptex.Test.LoadersTest;
 
@@ -10,10 +9,10 @@ public sealed class MissingDataTest
     private const string INC = """{"Code":5,"Args":[{"Value":0,"Type":2}]}""";
 
     private static byte[] File(string script, string constants = "[]") =>
-        [.. "CRXB"u8, .. MessagePackSerializer.ConvertFromJson($$"""{"Script":{{script}},"Constants":{{constants}}}""")];
+        FileBytes.FromJson($$"""{"Script":{{script}},"Constants":{{constants}}}""");
 
     private static string ScriptJson(string chunks, string name = "\"a\"", string entryPoint = "\"main\"") =>
-        $$"""{"VMVersion":1,"ScriptName":{{name}},"EntryPointName":{{entryPoint}},"Chunks":{{chunks}}}""";
+        $$"""{"ScriptName":{{name}},"EntryPointName":{{entryPoint}},"Chunks":{{chunks}}}""";
 
     private static string MainChunk(string instructions) => $$"""[{"Instructions":{{instructions}},"ChunkName":"main"}]""";
 
@@ -50,23 +49,14 @@ public sealed class MissingDataTest
 
     [Theory]
     [InlineData("null", "[]")]
-    [InlineData("""{"VMVersion":1,"ScriptName":"a","EntryPointName":"main","Chunks":null}""", "[]")]
-    [InlineData("""{"VMVersion":1,"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":null,"ChunkName":"main"}]}""", "[]")]
-    [InlineData("""{"VMVersion":1,"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", "[null]")]
-    [InlineData("""{"VMVersion":1,"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", """[{"Kind":3,"Value":null}]""")]
-    [InlineData("""{"VMVersion":1,"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", """[{"Kind":1,"Value":null}]""")]
+    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":null}""", "[]")]
+    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":null,"ChunkName":"main"}]}""", "[]")]
+    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", "[null]")]
+    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", """[{"Kind":3,"Value":null}]""")]
+    [InlineData("""{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""", """[{"Kind":1,"Value":null}]""")]
     public void Load_UnreadableFile_ReportsCouldNotLoad(string script, string constants)
     {
         Assert.Null(ScriptLoader.LoadAndValidate(File(script, constants), out var result));
-        Assert.Equal(ScriptValidationErrorCode.CouldNotLoad, Assert.Single(result.Errors).Code);
-    }
-
-    [Fact]
-    public void Load_OldFormWithNullChunks_ReportsCouldNotLoad()
-    {
-        var data = MessagePackSerializer.ConvertFromJson(ScriptJson("null"));
-
-        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result));
         Assert.Equal(ScriptValidationErrorCode.CouldNotLoad, Assert.Single(result.Errors).Code);
     }
 

@@ -33,7 +33,7 @@ internal static class ScriptMessagePack
 
     /// <returns><c>null</c> when the data holds no script.</returns>
     /// <exception cref="MessagePackSerializationException">The data is damaged.</exception>
-    internal static Script? Read(ReadOnlyMemory<byte> data)
+    internal static Script? Read(ReadOnlyMemory<byte> data, int vmVersion)
     {
         var reader = new MessagePackReader(data);
         Script? script = null;
@@ -45,7 +45,7 @@ internal static class ScriptMessagePack
             {
                 var key = CodeGenHelpers.ReadStringSpan(ref reader);
                 if (key.SequenceEqual("Script"u8))
-                    script = ReadScript(ref reader);
+                    script = ReadScript(ref reader, vmVersion);
                 else if (key.SequenceEqual("Constants"u8))
                     constants = ReadConstants(ref reader);
                 else
@@ -59,15 +59,6 @@ internal static class ScriptMessagePack
             : new Script(script.ScriptName, script.VMVersion, script.EntryPointName, script.Chunks, constants);
     }
 
-    /// <summary>Reads the form from before the <c>CRXB</c> header, which has no constants.</summary>
-    internal static Script? ReadOldForm(ReadOnlyMemory<byte> data)
-    {
-        var reader = new MessagePackReader(data);
-        var script = ReadScript(ref reader);
-        CheckEnd(reader, data);
-        return script;
-    }
-
     private static void CheckEnd(in MessagePackReader reader, ReadOnlyMemory<byte> data)
     {
         if (reader.Consumed != data.Length)
@@ -76,9 +67,7 @@ internal static class ScriptMessagePack
 
     private static void WriteScript(ref MessagePackWriter writer, Script script)
     {
-        writer.WriteMapHeader(4);
-        writer.WriteString("VMVersion"u8);
-        writer.Write(script.VMVersion);
+        writer.WriteMapHeader(3);
         writer.WriteString("ScriptName"u8);
         writer.Write(script.ScriptName);
         writer.WriteString("EntryPointName"u8);
@@ -128,21 +117,18 @@ internal static class ScriptMessagePack
         }
     }
 
-    private static Script? ReadScript(ref MessagePackReader reader)
+    private static Script? ReadScript(ref MessagePackReader reader, int vmVersion)
     {
         if (reader.TryReadNil())
             return null;
 
-        var version = 0;
         string? name = null;
         string? entryPoint = null;
         ScriptChunk?[]? chunks = null;
         for (var left = reader.ReadMapHeader(); left > 0; left--)
         {
             var key = CodeGenHelpers.ReadStringSpan(ref reader);
-            if (key.SequenceEqual("VMVersion"u8))
-                version = reader.ReadInt32();
-            else if (key.SequenceEqual("ScriptName"u8))
+            if (key.SequenceEqual("ScriptName"u8))
                 name = reader.ReadString();
             else if (key.SequenceEqual("EntryPointName"u8))
                 entryPoint = reader.ReadString();
@@ -154,7 +140,7 @@ internal static class ScriptMessagePack
 
         return chunks is null
             ? throw Damaged("The script has no list of chunks.")
-            : new Script(name!, version, entryPoint!, chunks!, []);
+            : new Script(name!, vmVersion, entryPoint!, chunks!, []);
     }
 
     private static ScriptChunk? ReadChunk(ref MessagePackReader reader)

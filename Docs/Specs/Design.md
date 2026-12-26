@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.11 (draft for review) |
+| Version | 0.12 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -363,9 +363,9 @@ Constants are stored once per script and referenced by index, so no text is pars
 
 Scripts are distributed only in binary form: a `CRXB` header, then MessagePack of the script and its constants. [Built]
 
-[Proposed] header additions: format version, VM version (major and minor), build type and signature.
+The header holds the format version, the VM version (major and minor), the build type and room for a signature. The [binary format](BinaryFormat.md) page has the layout. [Built] A file with another format version is refused, and so are all files from before format version 1.
 
-[Proposed]: give every opcode an explicit number. Within a major version, new opcodes are only added at the end.
+Every opcode has an explicit number. Within a major version, new opcodes are only added at the end. [Built]
 
 ### 8.2 Debug and release builds [Planned]
 
@@ -661,3 +661,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.9 | 2026-12-25 | The validator rejects `term` and checks jumps, constants and chunk names. Defect A2 fixed |
 | 0.10 | 2026-12-25 | JavaScript is parsed by Acornima instead of `acorn.js` in Jint. Defect A4 fixed |
 | 0.11 | 2026-12-25 | JSON format removed. The binary format is read and written without MessagePack formatters, because they cause AOT warnings. CI checks AOT builds |
+| 0.12 | 2026-12-25 | File header decided: format version, VM version, build type and signature length. Older files are refused. Opcodes have explicit numbers |

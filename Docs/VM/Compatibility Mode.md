@@ -62,11 +62,7 @@ if (!result.IsValid || result.HasWarnings)
 
 Steps [Suggested]:
 
-1. Store major and minor in `Script` and in the [file header](../Specs/BinaryFormat.md).
+1. Store major and minor in `Script`. The [file header](../Specs/BinaryFormat.md) has both, and files with a minor version other than 0 are refused until then.
 2. Reject by the rule above in the validator, with an error in place of the warning.
 3. Remove `IsInCompatibilityMode`, the runtime warning and `CompatibilityModeActive`.
 4. Keep this file's name until step 3 is done, because the runtime warning prints its path.
-
-## Open questions
-
-- Which version do scripts saved by today's VM count as: 1.0, or none?
