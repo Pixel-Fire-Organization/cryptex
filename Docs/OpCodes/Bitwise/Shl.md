@@ -43,7 +43,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `X` is not negative | `VM2019` | Built |
 | `X` fits in 32 bits | `VM2012` | Built |
 | Result fits in a .NET `BigInteger` | `VM2017` | Built |
-| Result size is within the integer limit | `VM2017` | Missing. Integers grow until the host runs out of memory. |
+| Result size is within the integer limit | `VM2017` | Built |
 
 ## Example
 

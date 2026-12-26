@@ -41,7 +41,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | Slots are inside the chunk's region | `VM2023` | Missing. Regions are planned. |
 | `[$A]` and `[$B]` are filled and are integers | `VM2011` | Built |
 | Result fits in a .NET `BigInteger` | `VM2017` | Built |
-| Result size is within the integer limit | `VM2017` | Missing. Integers grow until the host runs out of memory. |
+| Result size is within the integer limit | `VM2017` | Built |
 
 ## Example
 

@@ -22,7 +22,7 @@ public sealed class Executor
     public Executor(Script script, ExecutorLimits? limits = null)
     {
         m_script = script;
-        m_memory = new ExecutorMemory((limits ?? ExecutorLimits.Default).HighestSlot);
+        m_memory = new ExecutorMemory(limits);
     }
 
     /// <summary>
@@ -55,6 +55,9 @@ public sealed class Executor
     internal ExecutorMemory GetMemory() => m_memory;
 
     public string DumpMemory() => m_memory.DumpMemory();
+
+    /// <summary>The bytes that the script uses, as counted against <see cref="ExecutorLimits.MaxMemory" />.</summary>
+    public long UsedMemory => m_memory.UsedBytes;
 
     public BigInteger GetExitCode() => m_exitCode;
 

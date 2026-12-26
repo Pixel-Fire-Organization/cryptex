@@ -15,6 +15,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `LastError` | Why the last run failed: code, message, chunk, instruction, source position and, for `VM2018`, the .NET exception. `null` if it did not fail. |
 | `PendingError` | An error that set the `Error` flag and that the script never read, or `null` |
 | `GetExitCode()` | The exit code, a `BigInteger` |
+| `UsedMemory` | The bytes counted against `ExecutorLimits.MaxMemory` |
 | `GetValueInMemory(slot)` | One slot, `Undefined` if it is empty |
 | `DumpMemory()` | All filled slots as text |
 | `VM_VERSION` | The version of this VM, 1.0. See [Versions](../VM/Versions.md). |

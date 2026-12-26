@@ -32,15 +32,16 @@ public static class BinaryScriptSerializer
     /// <returns><c>null</c> when the data is not accepted. Never throws because of the content.</returns>
     public static Script? Deserialize(byte[] data, out ScriptValidationError? problem, ScriptLoadOptions? options = null)
     {
+        options ??= ScriptLoadOptions.Default;
         try
         {
             var header = ScriptHeader.Read(data);
             problem = ScriptValidator.CheckVersion(header.VMVersion)
-                      ?? ScriptSignature.Check(data, header, options ?? ScriptLoadOptions.Default);
+                      ?? ScriptSignature.Check(data, header, options);
             if (problem is not null)
                 return null;
 
-            var script = ScriptMessagePack.Read(data.AsMemory(header.ContentStart), header);
+            var script = ScriptMessagePack.Read(data.AsMemory(header.ContentStart), header, options.Limits);
             if (script is null)
                 problem = Unreadable("The data does not contain a script.");
             return script;

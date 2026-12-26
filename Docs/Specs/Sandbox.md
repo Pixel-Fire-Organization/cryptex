@@ -22,7 +22,7 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 | Requirement | Status |
 |---|---|
 | No access to raw memory. Scripts name slots only. | [Built] |
-| Byte limit on memory | [Planned] |
+| Byte limit on memory | [Built] |
 | Every instruction checks its inputs | [Planned], partly built |
 | Altered release files are noticed | [Built] |
 | Instruction budget and cancellation | [Proposed] |
@@ -38,23 +38,23 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 
 ## Limits
 
-The host sets the limits for each executor. Passing one is a fatal error [Proposed]. [Suggested]: a script can neither read nor change them.
+The host sets the limits for each executor. Passing one is a fatal error, and a script can neither read nor change them.
 
 | Limit | Protects against | Without it today |
 |---|---|---|
-| Memory in bytes | Filling the memory | Strings and integers grow without limit |
-| Size of one integer | Numbers that grow without end | Repeated `mul $0, $0` doubles the number of digits each time |
+| Memory in bytes | Filling the memory | Built: 64 MiB by default |
+| Size of one integer | Numbers that grow without end | Built: 8 KiB by default |
 | Size of a file | Filling the memory while loading | Built: 16 MiB by default |
 | Highest slot | Large allocations from one instruction | Built: 65,535 by default, at most about 3 MB of pages |
 | Instruction budget | Endless loops | `jmp` to itself never ends |
 | Wait of `nop` | Blocking a thread | One `nop` can wait 24.8 days |
 | Call depth | Endless recursion | Calls do not exist yet |
-| Length of `readline` | Very long input | Unlimited |
+| Length of `read` and `readline` | Very long input | Built: the memory that is left, or the size of one integer |
 | Time in hooks | Not covered | The hook's author sets a timeout |
 
 The instruction budget counts instructions, not time. One `mul` of two huge numbers takes far longer than one `inc`, so the budget protects only together with the limit on integer size.
 
-[Suggested]: a host that sets nothing gets safe default limits, not freedom. The default values are an open question.
+A host that sets nothing gets safe default limits, not freedom.
 
 ## Out of scope
 

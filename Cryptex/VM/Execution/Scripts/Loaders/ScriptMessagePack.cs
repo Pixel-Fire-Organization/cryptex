@@ -39,7 +39,7 @@ internal static class ScriptMessagePack
 
     /// <returns><c>null</c> when the data holds no script.</returns>
     /// <exception cref="MessagePackSerializationException">The data is damaged.</exception>
-    internal static Script? Read(ReadOnlyMemory<byte> data, ScriptHeader header)
+    internal static Script? Read(ReadOnlyMemory<byte> data, ScriptHeader header, ExecutorLimits limits)
     {
         var reader = new MessagePackReader(data);
         (int EntryPoint, ScriptChunk?[] Chunks)? script = null;
@@ -54,7 +54,7 @@ internal static class ScriptMessagePack
                 if (key.SequenceEqual("Script"u8))
                     script = ReadScript(ref reader);
                 else if (key.SequenceEqual("Constants"u8))
-                    constants = ReadConstants(ref reader);
+                    constants = ReadConstants(ref reader, limits);
                 else if (key.SequenceEqual("Debug"u8))
                     debugData = ReadDebugData(ref reader);
                 else
@@ -359,18 +359,18 @@ internal static class ScriptMessagePack
         return new ScriptInstructionArgument(value ?? throw Damaged("An operand has no value."), type);
     }
 
-    private static VMValue[] ReadConstants(ref MessagePackReader reader)
+    private static VMValue[] ReadConstants(ref MessagePackReader reader, ExecutorLimits limits)
     {
         if (reader.TryReadNil())
             return [];
 
         var constants = new VMValue[reader.ReadArrayHeader()];
         for (var i = 0; i < constants.Length; i++)
-            constants[i] = ReadConstant(ref reader, i);
+            constants[i] = ReadConstant(ref reader, i, limits);
         return constants;
     }
 
-    private static VMValue ReadConstant(ref MessagePackReader reader, int index)
+    private static VMValue ReadConstant(ref MessagePackReader reader, int index, ExecutorLimits limits)
     {
         if (reader.TryReadNil())
             throw Damaged($"Constant {index} is null.");
@@ -393,6 +393,8 @@ internal static class ScriptMessagePack
 
         return (VMValueKind?)kind switch
         {
+            VMValueKind.Integer when value.Length > limits.MaxIntegerTextLength =>
+                throw Damaged($"Constant {index} is an integer with {value.Length} characters, which is above the limit of the host."),
             VMValueKind.Integer => VMValue.FromInteger(BigInteger.Parse(value, CultureInfo.InvariantCulture)),
             VMValueKind.Float => VMValue.FromFloat(decimal.Parse(value, CultureInfo.InvariantCulture)),
             VMValueKind.String => VMValue.FromString(value),

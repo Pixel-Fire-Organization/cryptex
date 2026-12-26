@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.16 (draft for review) |
+| Version | 0.17 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -125,7 +125,7 @@ Every slot and constant holds a `VMValue`:
 | Kind | Backed by |
 |---|---|
 | Undefined | nothing (an empty slot) |
-| Integer | `BigInteger`, unbounded by design. A `long` form is planned (section 5.4) |
+| Integer | `BigInteger`, limited only by the host (section 5.3). A `long` form is planned (section 5.4) |
 | Float | `decimal` |
 | String | .NET `string` |
 
@@ -143,9 +143,9 @@ flowchart LR
     O --> M
 ```
 
-### 5.3 The memory unit [Planned]
+### 5.3 The memory unit [Built]
 
-One memory unit per executor owns every slot, string, array and call frame, and charges each against a byte limit set by the app. Because integers and strings can grow without bound, the charge must follow their real size. The highest slot number is capped too. [Built]: 65,535 unless the host sets another limit.
+One memory unit per executor owns every slot, string, array and call frame, and charges each against a byte limit set by the app. The charge follows the real size of integers and strings. The default is 64 MiB. Arrays and call frames will be charged when they exist. The size of one integer is limited too, to 8 KiB by default, and the highest slot is 65,535 unless the host sets another limit. See [Memory](Memory.md).
 
 ### 5.4 Large integers
 
@@ -501,7 +501,7 @@ flowchart TD
 | Requirement | Status |
 |---|---|
 | No raw memory access | [Built]: scripts only name slots |
-| Byte limit on memory | [Planned] |
+| Byte limit on memory | [Built] |
 | Input checks in every instruction | [Planned], partly built |
 | Release files cannot be altered unnoticed | [Built]: signatures |
 | Instruction budget and cancellation | [Proposed] |
@@ -669,3 +669,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.14 | 2026-12-25 | Debug and release builds. ECDSA P-256 with several keys, debug files refused by default, chunks found by index |
 | 0.15 | 2026-12-25 | `false` means a runtime error, with details in `LastError`. Each run resets everything. The executor refuses scripts that are not validated |
 | 0.16 | 2026-12-25 | Each error is fatal or recoverable, and the planned checks have codes. `free` on an empty slot does nothing |
+| 0.17 | 2026-12-25 | Memory unit with a byte limit, 64 MiB by default, and integers of at most 8 KiB by default |

@@ -38,7 +38,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
 | Slot is inside the chunk's region | `VM2023` | Missing. Regions are planned. |
 | The host enabled input | Not assigned | Missing. Input is always on. |
-| The line is within the length limit | Not assigned | Missing |
+| The line fits in the memory that is left | `VM2024` | Built. Checked while reading. |
 
 ## Current implementation
 

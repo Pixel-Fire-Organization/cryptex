@@ -36,6 +36,7 @@ Validation answers one question: is this script well formed? It cannot know what
 | 13 | Hooks used by `exec` are declared, and declarations match | - | [Proposed] |
 | 14 | Chunk names, if there are any, are unique | `DuplicateChunkName` | [Built] |
 | 15 | The script does not contain `term` | `TermNotAllowed` | [Built] |
+| 16 | Integer constants are within `ExecutorLimits.MaxIntegerSize` | `InvalidConstantValue` | [Built] |
 
 Checks 9 and 11 can be complete: everything they need is in the script. Check 10 needs the highest slot that the host allows, so `Validate` takes the same `ExecutorLimits` as the executor.
 
