@@ -14,7 +14,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G5 | `exit` cannot be undone on an executor | Later runs do nothing |
 | G6 | The host cannot read the error code | Only text |
 | G9 | Public methods throw an internal exception type | Hosts cannot catch it by type |
-| G11 | Each executed instruction creates new objects | Slower than needed |
 | G14 | The hook types do not fit the design | To be replaced |
 | G16 | Release files cannot be used | Wrong name, no exports |
 | G17 | Leftovers of removed features | Misleading for contributors |
@@ -32,10 +31,6 @@ After `exit`, every later `ExecuteScript` or `ExecuteChunk` on the same executor
 ### G6: the host cannot read the error code
 
 The code of a runtime error or `crash` appears only in the text given to `PrintingDelegates.WriteError`. The exit code is always -1. The text does not name the chunk or instruction.
-
-### G11: objects created for every instruction
-
-`OpCodeInfo.Get` creates the instruction object, and an array of operand types where there are operands, each time an instruction runs. That is 56 bytes for `inc`. The project's own rules for contributors forbid allocations in this path. A table built once per executor avoids it.
 
 ## Interfaces
 

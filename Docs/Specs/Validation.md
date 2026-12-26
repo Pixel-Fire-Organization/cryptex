@@ -49,7 +49,7 @@ Values that an instruction always refuses are found here: a zero divisor for `di
 
 ## The opcode table
 
-Checks 4 to 7 read `OpCodeInfo`, the table that the executor uses too. Each entry has the version that introduced the opcode, the smallest number of operands, the allowed types per position and the implementation. The largest number of operands is the number of positions.
+Checks 4 to 7 read `OpCodeInfo`, the table that the executor uses too. It is created once and shared. Each entry has the version that introduced the opcode, the smallest number of operands, the allowed types per position and the implementation. The largest number of operands is the number of positions.
 
 The table and the instruction class both state which operands are allowed. They must agree. `OpCodeTableTest` compares the two for every built opcode except `term`, which the validator always refuses.
 

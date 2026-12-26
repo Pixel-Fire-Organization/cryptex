@@ -55,14 +55,27 @@ internal readonly struct OpCodeInfo
     /// </summary>
     internal static bool IsKnownOpCode(OpCodes code) => code < OpCodes.__LAST;
 
+    // Instructions hold no state, so all executors can share one table. Creating them for each executed instruction
+    // would allocate in the run loop.
+    private static readonly OpCodeInfo[] s_currentVersion = CreateTable(Executor.VM_VERSION);
+
     /// <summary>
-    ///     Returns the <see cref="OpCodeInfo" /> for <paramref name="code" />,
-    ///     selecting the instruction implementation appropriate for <paramref name="scriptVersion" />.
-    ///     When the current VM is newer than the script and an instruction changed behaviour
-    ///     between versions, the implementation matching <paramref name="scriptVersion" /> is
-    ///     selected to guarantee backwards compatibility.
+    ///     Returns the table for <paramref name="scriptVersion" />, with one entry for each value of a byte.
+    ///     When an instruction changed behaviour between versions, the table holds the implementation that
+    ///     matches <paramref name="scriptVersion" />.
     /// </summary>
-    internal static OpCodeInfo Get(OpCodes code, int scriptVersion) => code switch
+    internal static OpCodeInfo[] GetTable(int scriptVersion)
+        => scriptVersion == Executor.VM_VERSION ? s_currentVersion : CreateTable(scriptVersion);
+
+    private static OpCodeInfo[] CreateTable(int scriptVersion)
+    {
+        var table = new OpCodeInfo[byte.MaxValue + 1];
+        for (var code = 0; code < table.Length; code++)
+            table[code] = Create((OpCodes)code, scriptVersion);
+        return table;
+    }
+
+    private static OpCodeInfo Create(OpCodes code, int scriptVersion) => code switch
     {
         OpCodes.Term => new OpCodeInfo(1, 0, new TermInstruction(scriptVersion)),
         OpCodes.Nop => new OpCodeInfo(1, 1, new NopInstruction(scriptVersion), AllowedArgTypes.Constant),

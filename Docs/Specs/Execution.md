@@ -79,8 +79,8 @@ Steps 1, 4, 5 and 8 follow the contributor rules in `.github`. Steps 2, 3 and 6 
 1. Check that existing instructions cannot do the job. The set stays small on purpose.
 2. Add it to [Design](Design.md) first. It is the place where core ideas change.
 3. Add the opcode at the **end** of the list of real opcodes, so that no number changes.
-4. Write a class that implements `IInstruction`, one class per opcode.
-5. Add it to the table in `OpCodeInfo.Get`, with operand types that match the class.
+4. Write a class that implements `IInstruction`, one class per opcode. It must not hold state, because all executors share one object.
+5. Add it to the table in `OpCodeInfo.Create`, with operand types that match the class.
 6. Test the normal case and **each failing check**. An instruction without those tests is not complete.
 7. Add a benchmark.
 8. Add a reference page and a row in [OpCodes](../OpCodes/OpCodes.md).
@@ -92,4 +92,3 @@ Rules for the `Execute` method: check first, change last. No reflection or gener
 As of `d52e7f4`:
 
 - After `exit`, the same executor runs nothing more, but still returns `true` ([G5](ImplementationGaps.md)).
-- The table entry and the instruction object are created again for **every** instruction that runs, 56 bytes for `inc` ([G11](ImplementationGaps.md)).

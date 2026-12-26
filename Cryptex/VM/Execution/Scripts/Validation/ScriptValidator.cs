@@ -114,20 +114,21 @@ public static class ScriptValidator
 
     private static void ValidateInstructions(Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
+        var opCodes = OpCodeInfo.GetTable(script.VMVersion);
         foreach (var chunk in script.Chunks)
         {
             if (chunk.Instructions is null)
                 continue;
 
             for (var i = 0; i < chunk.Instructions.Length; i++)
-                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, limits, errors);
+                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, opCodes, limits, errors);
 
             ValidateJumps(chunk, errors);
         }
     }
 
     private static void ValidateInstruction(ScriptInstruction instruction, int index,
-        string chunkName, Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
+        string chunkName, Script script, OpCodeInfo[] opCodes, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
         if (!OpCodeInfo.IsKnownOpCode(instruction.Code))
         {
@@ -147,7 +148,7 @@ public static class ScriptValidator
             return;
         }
 
-        var info = instruction.Code.GetInfo(script.VMVersion);
+        var info = opCodes[(byte)instruction.Code];
         if (!info.IsSupported)
         {
             errors.Add(new ScriptValidationError(

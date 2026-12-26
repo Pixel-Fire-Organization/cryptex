@@ -1,5 +1,6 @@
 using System.Numerics;
 using Cryptex.Exceptions;
+using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 
 namespace Cryptex.VM.Execution;
@@ -23,6 +24,7 @@ public sealed class Executor
     public Executor(Script script, ExecutorLimits? limits = null)
     {
         m_script = script;
+        OpCodeTable = OpCodeInfo.GetTable(script.VMVersion);
         m_memory = new ExecutorMemory((limits ?? ExecutorLimits.Default).HighestSlot);
     }
 
@@ -33,8 +35,7 @@ public sealed class Executor
     /// </summary>
     public bool IsInCompatibilityMode => m_script.VMVersion > VM_VERSION;
 
-    /// <summary>The VM version the loaded script was authored for.</summary>
-    internal int ScriptVersion => m_script.VMVersion;
+    internal OpCodeInfo[] OpCodeTable { get; }
 
     public bool ExecuteScript()
     {
