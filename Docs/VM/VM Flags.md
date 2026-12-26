@@ -20,17 +20,14 @@ A conditional jump must directly follow its `cmp`. The validator checks this.
 
 ### Values
 
-| Name | Meaning | Set today |
-|---|---|:---:|
-| `None` | Default. No comparison is waiting, so no conditional jump is taken. | yes |
-| `Equals` | The values are equal | yes |
-| `Greater` | The left value is greater than the right | yes |
-| `Less` | The left value is less than the right | yes |
-| `NotEquals` | The values are not equal | never |
-| `GreaterEquals` | The left value is greater than or equal to the right | never |
-| `LessEquals` | The left value is less than or equal to the right | never |
+| Name | Meaning |
+|---|---|
+| `None` | Default. No comparison is waiting, so no conditional jump is taken. |
+| `Equals` | The values are equal |
+| `Greater` | The left value is greater than the right |
+| `Less` | The left value is less than the right |
 
-`cmp` always knows the exact order of two numbers, so it needs only three results. The jumps combine them: `jge`, for example, accepts `Greater` and `Equals`. The last three values exist in the enum but nothing sets them, and `jge` and `jle` would not react to them.
+`cmp` always knows the exact order of two numbers, so it needs only three results. The jumps combine them: `jge`, for example, accepts `Greater` and `Equals`.
 
 ## Error
 

@@ -8,7 +8,7 @@
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
 | Code baseline | `master` (`d52e7f4`) |
 
-This is the single place for Cryptex's core ideas. A change to a core idea is made here first. Per-instruction reference pages stay in `Cryptex/Docs/OpCodes/`.
+This is the single place for Cryptex's core ideas. A change to a core idea is made here first. Per-instruction reference pages stay in `Docs/OpCodes/`.
 
 **Status labels.** Each design item is marked so that intent is never mistaken for working code.
 

@@ -1,8 +1,8 @@
 namespace Cryptex.Test;
 
 /// <summary>
-///     Tests that replace a static <see cref="PrintingDelegates" /> member belong to this collection,
-///     because every executor in the process shares them.
+///     Tests that replace a static <see cref="PrintingDelegates" /> member or the console input belong to this
+///     collection, because every executor in the process shares them.
 /// </summary>
 [CollectionDefinition(NAME, DisableParallelization = true)]
 public sealed class ErrorOutput

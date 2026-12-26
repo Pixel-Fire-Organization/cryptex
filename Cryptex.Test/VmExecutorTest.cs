@@ -23,14 +23,14 @@ public sealed class VmExecutorTest
     ]);
 
     [Fact]
-    public void TestBeginExecution_OnErrorInScript()
+    public void TestExecuteScript_OnErrorInScript()
     {
         Script script = new Script("script", [MixedAddChunk()], Constants);
         Assert.False(new Executor(script).ExecuteScript());
     }
 
     [Fact]
-    public void TestBeginExecution_OnNoErrorInScript()
+    public void TestExecuteScript_OnNoErrorInScript()
     {
         Script script = new Script("script", [IntAddChunk()], Constants);
         Assert.True(new Executor(script).ExecuteScript());

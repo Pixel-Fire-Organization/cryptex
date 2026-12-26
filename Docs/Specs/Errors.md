@@ -57,8 +57,6 @@ Execution of script threw a runtime exception: Runtime exception: 2015 | Divisio
 |---|---|---|
 | `VMRuntimeException` | internal | Carries a runtime error up to the executor |
 | `TerminateInstructionFoundException` | internal | Raised by `term` |
-| `InvalidDataType` | internal | Not used |
-| `RequiredMessageNotFoundException` | public | Not used |
 
 `VMRuntimeException` is internal, but public methods throw it to callers outside the VM: `VMValue.AsInteger`, `ConstantsBlock.Get` and `ExecutorMemory.SetSlot`, for example. A host can catch it only as `Exception` ([G9](ImplementationGaps.md)).
 

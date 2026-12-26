@@ -23,7 +23,7 @@ Perform a thorough code review of the changes in the current working branch or t
 ### Tests
 - [ ] Does every new instruction or changed instruction have a corresponding test class in `Cryptex.Test/InstructionsTests/`?
 - [ ] Are happy-path, wrong-type, too-few-args, too-many-args, and no-args scenarios covered?
-- [ ] Do tests assert `NotNull` before asserting equality on `GetValueInMemory()` results?
+- [ ] Do tests compare `GetValueInMemory()` results with the expected `VMValue`?
 
 ### CI/CD
 - [ ] Do new or modified workflows use the minimum required permissions?

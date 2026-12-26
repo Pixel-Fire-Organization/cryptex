@@ -34,51 +34,38 @@ Scripts are built from structured objects — not text strings:
 - `ScriptInstructionArgument(int value, InstructionArgumentType type)` — a typed argument.
   - `InstructionArgumentType.MemoryAddress` — `value` is the memory slot index (e.g., `1` for `$1`).
   - `InstructionArgumentType.Constant` — `value` is the index into the script's constants table.
-  - `InstructionArgumentType.Label` — `value` is the index into the jump block.
-  - `InstructionArgumentType.Empty` — no argument (use `ScriptInstructionArgument.DEFAULT`).
+  - `InstructionArgumentType.Label` — `value` is the index of an instruction in the same chunk.
+  - `InstructionArgumentType.Empty` — no argument (use `ScriptInstructionArgument.Default`).
 - `ScriptChunk(string chunkName, ScriptInstruction[] instructions)`
-- `Script(string scriptName, ScriptChunk[] chunks)`
+- `Script(string scriptName, ScriptChunk[] chunks, VMValue[] constants)`
+
+The helpers in `Args` (`Mem`, `Const`, `Label`, `Build`) make these shorter.
 
 ## Standard Test Pattern
 
-Every instruction test follows this four-step pattern:
+Every instruction test follows this pattern:
 
 ```csharp
 // 1. Build script
-ScriptInstruction[] instructions =
-[
-    new ScriptInstruction(OpCodes.LoadImm,
-        [new ScriptInstructionArgument(1, InstructionArgumentType.MemoryAddress),
-         new ScriptInstructionArgument(5, InstructionArgumentType.Constant)]),
-    new ScriptInstruction(OpCodes.LoadImm,
-        [new ScriptInstructionArgument(2, InstructionArgumentType.MemoryAddress),
-         new ScriptInstructionArgument(6, InstructionArgumentType.Constant)]),
-    new ScriptInstruction(OpCodes.Add,
-        [new ScriptInstructionArgument(1, InstructionArgumentType.MemoryAddress),
-         new ScriptInstructionArgument(2, InstructionArgumentType.MemoryAddress)]),
-];
-
-ScriptChunk mainChunk = new ScriptChunk("main", instructions);
-Script script = new Script("script", [mainChunk]);
+Script script = Args.Build("script",
+    [VMValue.FromInteger(5), VMValue.FromInteger(6)],
+    new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
+    new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
+    new ScriptInstruction(OpCodes.Add, [Args.Mem(1), Args.Mem(2)]));
 
 // 2. Execute
 Executor executor = new Executor(script);
-Assert.True(executor.BeginExecution());   // or Assert.False for error cases
+Assert.True(executor.ExecuteScript());   // or Assert.False for error cases
 
-// 3. Read memory
-string? memoryValue1 = executor.GetValueInMemory(1);
-string? memoryValue2 = executor.GetValueInMemory(2);
-
-// 4. Assert
-Assert.NotNull(memoryValue1);
-Assert.Equal("11", memoryValue1);
+// 3. Read memory and assert
+Assert.Equal(VMValue.FromInteger(11), executor.GetValueInMemory(1));
 ```
 
 ## Required Test Cases for Every Instruction
 
 Each instruction (and each variant, e.g., `Add` and `AddF`) must have tests for:
 
-| Scenario | Expected `BeginExecution()` result | Notes |
+| Scenario | Expected `ExecuteScript()` result | Notes |
 |----------|------------------------------------|-------|
 | Correct values (happy path) | `true` | Verify output memory slot(s) |
 | Wrong argument type (e.g., `Constant` where `MemoryAddress` is expected) | `false` | Memory unchanged |
@@ -103,9 +90,9 @@ TestAdd_NoArguments
 ## Memory Slot Conventions
 
 - Memory slots are addressed by integer index (e.g., slot `1`, slot `2`) in `ScriptInstructionArgument`.
-- `GetValueInMemory(int)` returns the slot value as a `string?`; always assert `NotNull` before asserting the value.
-- Integer results are returned as decimal strings (e.g., `"11"`).
-- Float results are formatted to two decimal places (e.g., `"11.50"`).
+- `GetValueInMemory(int)` returns a `VMValue`. Compare it with `VMValue.FromInteger`, `FromFloat` or `FromString`.
+- An empty slot is `VMValue.Undefined`.
+- To check which error code a script stopped with, use `ErrorOutput`.
 
 ## GlobalUsings
 
