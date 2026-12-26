@@ -25,6 +25,7 @@ From the sources: `dotnet run --project Cryptex.Cli -- run heal.crx`. A native p
 | `.casm` | [Text assembly](Assembly.md) |
 | `.cs` | C#, see [C#](CSharp.md) |
 | `.js` | JavaScript, see [Transpilers](Transpiler.md) |
+| `.lua` | Lua 5.4, see [Lua](Lua.md) |
 | `.crx` | Compiled script. `check`, `run` and `inspect` treat every extension that is not a source extension this way. |
 
 - `compile` never writes a script that does not pass [validation](Validation.md).

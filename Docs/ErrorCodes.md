@@ -52,6 +52,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2040 | `VM2040_IntegerOutsideFloatRange` | The integer is too large for a float. | Recoverable | `itof` with an integer outside the range of a float |
 | 2041 | `VM2041_NumberOutsideTypeRange` | The number is outside the range of its type. | Fatal | Compiled code, when a number does not fit into a type of the source language, such as `int` in C# |
 | 2042 | `VM2042_ListChangedInLoop` | The list was changed inside of a loop over it. | Fatal | Compiled code, for languages that forbid it, such as C# |
+| 2043 | `VM2043_LoopStepIsZero` | The step of a loop is 0. | Fatal | Compiled code, for a counting loop that would never end, such as `for` in Lua |
 
 A **fatal** error stops the script. A **recoverable** one sets the `Error` flag, and the script can ask for it. `ErrorCodesExtensions.IsRecoverable` tells them apart. An instruction cannot report a fatal code through the flag. See [Errors](Specs/Errors.md).
 

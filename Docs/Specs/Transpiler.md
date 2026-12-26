@@ -2,7 +2,7 @@
 
 Front ends turn source languages into Cryptex scripts. Design section 13.
 
-JavaScript and [C#](CSharp.md) support a subset today. Lua, Python and others are [Planned]. Each language gets its own front end, and all of them produce scripts through the [composer](Composer.md).
+JavaScript, [C#](CSharp.md) and [Lua](Lua.md) support a subset today. Python and others are [Planned]. Each language gets its own front end, and all of them produce scripts through the [composer](Composer.md).
 
 ## Using the JavaScript front end [Built]
 
@@ -35,8 +35,8 @@ flowchart LR
 
 | Step | Where | Does |
 |---|---|---|
-| Parser | Each language | For C# that is [Roslyn](CSharp.md#the-parser). For JavaScript it is [Acornima](https://github.com/adams85/acornima), written in C#. It reads ECMAScript 2022, with `return` allowed at the top level. |
-| Front end | Each language | Resolves names and scopes, reads literals, refuses what the subset leaves out. `TreeBuilder` for JavaScript, `MethodBinder` for C#. |
+| Parser | Each language | For C# that is [Roslyn](CSharp.md#the-parser), and for Lua [Loretta](Lua.md#the-parser). For JavaScript it is [Acornima](https://github.com/adams85/acornima), written in C#. It reads ECMAScript 2022, with `return` allowed at the top level. |
+| Front end | Each language | Resolves names and scopes, reads literals, refuses what the subset leaves out. `TreeBuilder` for JavaScript, `MethodBinder` for C#, another `TreeBuilder` for Lua. |
 | Kinds | `Cryptex.Compiler` | Works out whether each value is an integer, float, string or boolean |
 | Code generator | `Cryptex.Compiler` | Slots, jumps, constants and debug data, through the [composer](Composer.md) |
 
@@ -59,7 +59,8 @@ The VM has separate instructions for integers and floats, so every kind must be 
 - A variable keeps the kind of the first value that it gets in the source. That can be further down than its first use, for example in a loop.
 - A parameter gets its kind from the calls, and a result from the `return` statements. A function that is never called and uses its parameters is therefore refused.
 - All elements of a list have one kind. For an empty list it comes from the first element that is added, wherever that is.
-- An integer constant becomes a float where one is needed.
+- An integer constant becomes a float where one is needed. With `Program.MixesNumbers`, every integer does in calculations and comparisons, but not when it is stored.
+- `Nil`, an empty slot, fits every kind. The compiler works out which values can be empty, and only adds tests for those.
 - Code whose kinds cannot be worked out, or do not fit, is refused with line and column.
 
 ### Slots

@@ -1,0 +1,5 @@
+.chunk "main"
+    load $0, 100000000000
+    mul $0, $0
+    print $0
+    ret

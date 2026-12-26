@@ -27,13 +27,15 @@ executed by a lightweight stack-less VM.
 | `CSharpTranspiler`   | Compiles a subset of C# into Cryptex scripts              |
 | `CSharpTranspiler.Tests` | Its tests                                             |
 | `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
+| `LuaTranspiler`      | Compiles a subset of Lua 5.4 into Cryptex scripts         |
+| `LuaTranspiler.Tests` | Its tests                                                |
 | `Cryptex.TranspilerTesting` | Shared tests and scenarios for every source language  |
 | `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |
 
 ## Command line
 
 ```bash
-cryptex compile script.js     # also .cs and .casm, text assembly
+cryptex compile script.js     # also .cs, .lua and .casm, text assembly
 cryptex run script.crx
 ```
 
@@ -66,6 +68,15 @@ Script script = CSharpTranspiler.Compilation.ScriptCompiler.Compile(source);
 A script has statements at the top level or a method `Main`, and uses `int`, `long`, `decimal`, `bool`, `char`, `string`,
 `BigInteger`, arrays and `List<T>`. It does what C# does, also when a number overflows, or it is refused. [C#](Docs/Specs/CSharp.md)
 lists what is supported.
+
+## Lua
+
+```csharp
+Script script = LuaTranspiler.Compilation.ScriptCompiler.Compile(source);
+```
+
+Lua 5.4 with numbers, strings, `nil`, lists, functions and hooks. Tables with keys are not supported, and a float is a
+`decimal`. [Lua](Docs/Specs/Lua.md) lists what is supported and each difference.
 
 ## CI / Workflows
 

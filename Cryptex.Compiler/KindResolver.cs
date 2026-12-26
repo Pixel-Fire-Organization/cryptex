@@ -14,17 +14,26 @@ internal sealed class KindResolver
 {
     private bool m_hasChanged;
     private bool m_isLastWalk;
+    private readonly bool m_mixesNumbers;
+    private readonly List<Action> m_onlyNil = [];
     private Function m_function = null!;
+
+    private KindResolver(bool mixesNumbers) => m_mixesNumbers = mixesNumbers;
 
     /// <exception cref="ScriptCompileException">A kind is unknown, or does not fit where it is used.</exception>
     internal static void Resolve(Program program)
     {
-        var resolver = new KindResolver();
+        var resolver = new KindResolver(program.MixesNumbers);
         do
         {
             resolver.m_hasChanged = false;
+            resolver.m_onlyNil.Clear();
             resolver.Walk(program);
-        } while (resolver.m_hasChanged);
+            // Only when nothing else is left to find, because every other kind is better than this one.
+            if (!resolver.m_hasChanged)
+                foreach (var decide in resolver.m_onlyNil)
+                    decide();
+        } while (resolver.m_hasChanged || resolver.m_onlyNil.Count > 0);
 
         resolver.m_isLastWalk = true;
         resolver.Walk(program);
@@ -121,6 +130,8 @@ internal sealed class KindResolver
         m_function.HasResult = true;
         m_function.ResultKind = Fit(result, result.Value, Resolve(result.Value), m_function.ResultKind,
             (expected, kind) => $"'{m_function.Name}' returns {Article(expected)} elsewhere, but {Article(kind)} here.");
+        if (result.Value.MayBeNil && !m_function.MayReturnNil)
+            m_hasChanged = m_function.MayReturnNil = true;
     }
 
     // An expression whose value is not used, so a call needs no result.
@@ -144,14 +155,36 @@ internal sealed class KindResolver
     private ValueKind? Resolve(Expression expression)
     {
         Operators.EnsureStack(expression);
-        return expression.Kind = expression switch
+        expression.Kind = ResolveKind(expression);
+        expression.MayBeNil = MayBeNil(expression);
+        return expression.Kind;
+    }
+
+    private static bool MayBeNil(Expression expression) => expression switch
+    {
+        Nil or Element { IsTable: true } or RemoveAt { IsTable: true } => true,
+        VariableValue value => value.Variable.MayBeNil,
+        Assignment assignment => assignment.Value.MayBeNil,
+        SetElement change => change.Value.MayBeNil,
+        InsertAt insert => insert.Value.MayBeNil,
+        Call call => call.Function.MayReturnNil,
+        Sequence sequence => sequence.Value.MayBeNil,
+        Conditional conditional => conditional.WhenTrue.MayBeNil || conditional.WhenFalse.MayBeNil,
+        // "Or" only gives its left side if that is not nil.
+        Choice choice => (choice.IsAnd && choice.Left.MayBeNil) || choice.Right.MayBeNil,
+        _ => false
+    };
+
+    private ValueKind? ResolveKind(Expression expression)
+    {
+        return expression switch
         {
             Constant constant => constant.ValueKind,
-            VariableValue value => value.Variable.Kind ?? ReportUnknown(value, value.Variable),
+            Nil => ValueKind.Nil,
+            VariableValue value => ResolveVariable(value),
             Unary unary => ResolveUnary(unary),
             Binary binary => ResolveBinary(binary),
-            Assignment assignment => assignment.Variable.Kind = Fit(assignment, assignment.Value, Resolve(assignment.Value), assignment.Variable.Kind,
-                (expected, kind) => $"{Capital(expected)} variable cannot take {Article(kind)}."),
+            Assignment assignment => ResolveAssignment(assignment),
             Step step => ResolveStep(step),
             Sequence sequence => ResolveSequence(sequence),
             Call call => ResolveCall(call),
@@ -166,13 +199,112 @@ internal sealed class KindResolver
             CharacterCode code => ResolveCharacterCode(code),
             Conditional conditional => ResolveConditional(conditional),
             Conversion conversion => ResolveConversion(conversion),
-            Wrap wrap => ResolveInteger(wrap.Value),
+            Floor floor => ResolveFloor(floor),
+            Shift64 shift => ResolveShift(shift),
+            Text text => ResolveText(text),
+            TextPart part => ResolveTextPart(part),
+            InsertAt insert => ResolveInsertAt(insert),
+            Choice choice => ResolveChoice(choice),
+            Wrap wrap => Resolve(wrap.Value) is { } kind && kind == ValueKind.Float ? kind : ResolveInteger(wrap.Value),
             RangeCheck check => ResolveInteger(check.Value),
             FilledList list => ResolveFilledList(list),
-            Comparison or Not => ResolveCondition(expression, false),
+            Comparison or Not or IsTruthy or IsNil => ResolveCondition(expression, false),
             Logical => ResolveCondition(expression, true),
             _ => throw new ArgumentException($"{expression.GetType().Name} is unknown.")
         };
+    }
+
+    private ValueKind? ResolveVariable(VariableValue value)
+    {
+        var variable = value.Variable;
+        if (variable is { Kind: null, MayBeNil: true })
+            m_onlyNil.Add(() => variable.Kind = ValueKind.Nil);
+        return variable.Kind ?? ReportUnknown(value, variable);
+    }
+
+    private ValueKind? ResolveAssignment(Assignment assignment)
+    {
+        var variable = assignment.Variable;
+        variable.Kind = Fit(assignment, assignment.Value, Resolve(assignment.Value), variable.Kind,
+            (expected, kind) => $"{Capital(expected)} variable cannot take {Article(kind)}.");
+        Spread(assignment.Value, variable);
+        return variable.Kind ?? (assignment.Value.Kind == ValueKind.Nil ? ValueKind.Nil : null);
+    }
+
+    private void Spread(Expression value, Variable variable)
+    {
+        if (value.MayBeNil && !variable.MayBeNil)
+            m_hasChanged = variable.MayBeNil = true;
+    }
+
+    private ValueKind ResolveFloor(Floor floor)
+    {
+        if (Resolve(floor.Value) is { IsNumber: false } kind)
+            Report(floor, $"This needs a number, not {Article(kind)}.");
+        return ValueKind.Integer;
+    }
+
+    private ValueKind ResolveShift(Shift64 shift)
+    {
+        ResolveInteger(shift.Value);
+        return ResolveInteger(shift.Count);
+    }
+
+    private ValueKind ResolveText(Text text)
+    {
+        if (Resolve(text.Value) is not { } kind)
+            return ValueKind.String;
+        if (kind is ListKind)
+            Report(text, "A list has no text; use its elements.");
+        else if (text.IsForJoining && !HasText(kind))
+            Report(text, $"{Capital(kind)} cannot be joined to a text.");
+        return ValueKind.String;
+    }
+
+    private ValueKind ResolveTextPart(TextPart part)
+    {
+        if (Resolve(part.Value) is { } kind && kind != ValueKind.String)
+            Report(part, $"This needs a String, not {Article(kind)}.");
+        ResolveIndex(part.First);
+        ResolveIndex(part.Last);
+        return ValueKind.String;
+    }
+
+    private ValueKind? ResolveInsertAt(InsertAt insert)
+    {
+        var list = ResolveList(insert, insert.List);
+        ResolveIndex(insert.Index);
+        return list is null ? Resolve(insert.Value) : FitElement(insert, list, insert.Value);
+    }
+
+    private ValueKind? ResolveChoice(Choice choice)
+    {
+        var left = choice.IsAnd ? Resolve(choice.Left) : ResolveTruthyValue(choice.Left);
+        var right = Resolve(choice.Right);
+        // The left side of "and" is only the value if it is nil or false, so its kind only counts if it is a boolean.
+        if (choice.IsAnd && left is not null && left != ValueKind.Boolean)
+            return right;
+        if (left is null || right is null)
+            return null;
+        if (left == ValueKind.Nil)
+            return right;
+
+        return right == ValueKind.Nil || Join(left, right)
+            ? left
+            : Report(choice, $"The result needs one kind, but it can be {Article(left)} or {Article(right)}.");
+    }
+
+    // The kind that a value has if it is not nil or false. In "a and b or c", the kind of "a" does not matter.
+    private ValueKind? ResolveTruthyValue(Expression value)
+    {
+        if (value is not Choice { IsAnd: true } choice)
+            return Resolve(value);
+
+        Operators.EnsureStack(value);
+        Resolve(choice.Left);
+        choice.Kind = ResolveTruthyValue(choice.Right);
+        choice.MayBeNil = true;
+        return choice.Kind;
     }
 
     private ValueKind? ResolveUnary(Unary unary)
@@ -193,7 +325,10 @@ internal sealed class KindResolver
         if (binary.Operator is BinaryOperator.AddOrJoin && (left == ValueKind.String || right == ValueKind.String)
                                                         && HasText(left) && HasText(right))
             return ValueKind.String;
-        if (left == right && Operators.FindOpCode(binary.Operator, left) is not null)
+        if (binary.Operator is BinaryOperator.DivideToFloat && left.IsNumber && right.IsNumber)
+            return ValueKind.Float;
+        if (left == right && (Operators.FindOpCode(binary.Operator, left) is not null
+                              || (left.IsNumber && binary.Operator is BinaryOperator.FloorDivide or BinaryOperator.FloorRemainder)))
             return left;
 
         return binary.Operator is BinaryOperator.Divide && left == ValueKind.Integer && right == ValueKind.Integer
@@ -224,6 +359,9 @@ internal sealed class KindResolver
         if (!call.Function.HasResult)
             return Report(call, $"'{call.Function.Name}' has no result.");
 
+        var function = call.Function;
+        if (function is { ResultKind: null, MayReturnNil: true })
+            m_onlyNil.Add(() => function.ResultKind = ValueKind.Nil);
         return call.Function.ResultKind
                ?? Report(call, $"The kind of the result of '{call.Function.Name}' is not known, because it never returns a value of a known kind.");
     }
@@ -250,6 +388,7 @@ internal sealed class KindResolver
             var parameter = parameters[i];
             parameter.Kind = Fit(call.Arguments[i], call.Arguments[i], Resolve(call.Arguments[i]), parameter.Kind,
                 (expected, kind) => $"The parameter '{parameter.Name}' of '{call.Function.Name}' is {Article(expected)} elsewhere, but {Article(kind)} here.");
+            Spread(call.Arguments[i], parameter);
         }
     }
 
@@ -269,7 +408,7 @@ internal sealed class KindResolver
                 continue;
             }
 
-            Fit(argument, argument, Resolve(argument), KindOf(parameters[i]), (expected, kind) => $"The hook {call.Hook} takes {Article(expected)} here, not {Article(kind)}.");
+            Fit(argument, argument, Resolve(argument), KindOf(parameters[i]), (expected, kind) => $"The hook {call.Hook} takes {Article(expected)} here, not {Article(kind)}.", true);
         }
     }
 
@@ -348,7 +487,7 @@ internal sealed class KindResolver
         var kind = Resolve(element.List);
         ResolveIndex(element.Index);
         return kind is ListKind list ? list.Element ?? ReportUnknownElement(element)
-            : kind is null || kind == ValueKind.String ? kind
+            : kind is null || (kind == ValueKind.String && !element.IsTable) ? kind
             : Report(element, $"{Capital(kind)} has no elements.");
     }
 
@@ -411,7 +550,7 @@ internal sealed class KindResolver
         if (list.Element is not null)
             return Fit(node, value, found, list.Element, (expected, kind) => $"{Capital(kind)} cannot be in a List of {expected}.");
 
-        if (found is not null && !list.TrySetElement(found, ref m_hasChanged))
+        if (found is not null && found != ValueKind.Nil && !list.TrySetElement(found, ref m_hasChanged))
             Report(node, "A list cannot contain itself.");
         return list.Element;
     }
@@ -425,21 +564,25 @@ internal sealed class KindResolver
     ///     which can find it, as in <c>f(f(1))</c>. A kind that was found must never be lost again.
     /// </param>
     /// <param name="describe">Makes the message from the expected and the actual kind.</param>
+    /// <param name="takesAnyNumber">Whether an integer can become a float here in a language that mixes them.</param>
     /// <returns>The kind of the place.</returns>
-    private ValueKind? Fit(Node node, Expression value, ValueKind? kind, ValueKind? expected, Func<ValueKind, ValueKind, string> describe)
+    private ValueKind? Fit(Node node, Expression value, ValueKind? kind, ValueKind? expected, Func<ValueKind, ValueKind, string> describe,
+        bool takesAnyNumber = false)
     {
-        if (kind is null)
+        if (kind is null || kind == ValueKind.Nil)
             return expected;
 
-        if (expected is null)
+        if (expected is null || expected == ValueKind.Nil)
         {
             m_hasChanged = true;
             return kind;
         }
 
-        kind = Convert(node, value, kind, expected);
+        kind = Convert(node, value, kind, expected, takesAnyNumber);
         if (!Join(expected, kind))
-            Report(node, describe(expected, kind));
+            Report(node, describe(expected, kind) + (m_mixesNumbers && expected.IsNumber && kind.IsNumber
+                ? " Integers and floats are different kinds; a whole number becomes a float with '.0' at its end."
+                : ""));
         return expected;
     }
 
@@ -462,8 +605,14 @@ internal sealed class KindResolver
                 break;
             case Comparison comparison:
                 if (TryResolveSides(comparison, comparison.Left, comparison.Right, out var left, out var right)
-                    && !(left == right && CanCompare(comparison.Operator, left)))
+                    && !(left == right && CanCompare(comparison.Operator, left)) && !IsTestForNil(comparison.Operator, left, right))
                     Report(comparison, $"'{comparison.Symbol}' is not supported between {left} and {right}.");
+                break;
+            case IsTruthy test:
+                Resolve(test.Value);
+                break;
+            case IsNil test:
+                Resolve(test.Value);
                 break;
             default:
                 if (Resolve(condition) is { } kind && kind != ValueKind.Boolean && (needsBoolean || !kind.IsNumber))
@@ -478,6 +627,9 @@ internal sealed class KindResolver
         => kind.IsNumber || kind == ValueKind.String
                          || (kind == ValueKind.Boolean && op is ComparisonOperator.Equal or ComparisonOperator.NotEqual);
 
+    private static bool IsTestForNil(ComparisonOperator op, ValueKind left, ValueKind right)
+        => op is ComparisonOperator.Equal or ComparisonOperator.NotEqual && (left == ValueKind.Nil || right == ValueKind.Nil);
+
     private bool TryResolveSides(Node node, Expression left, Expression right, [NotNullWhen(true)] out ValueKind? leftKind,
         [NotNullWhen(true)] out ValueKind? rightKind)
     {
@@ -486,16 +638,18 @@ internal sealed class KindResolver
         if (leftKind is null || rightKind is null)
             return false;
 
-        leftKind = Convert(node, left, leftKind, rightKind);
-        rightKind = Convert(node, right, rightKind, leftKind);
+        leftKind = Convert(node, left, leftKind, rightKind, node is not Conditional);
+        rightKind = Convert(node, right, rightKind, leftKind, node is not Conditional);
         return true;
     }
 
     /// <returns>The kind that the expression has where <paramref name="wanted" /> is needed.</returns>
-    private ValueKind Convert(Node node, Expression expression, ValueKind kind, ValueKind wanted)
+    private ValueKind Convert(Node node, Expression expression, ValueKind kind, ValueKind wanted, bool canMix)
     {
-        if (wanted != ValueKind.Float || !Operators.IsIntegerConstant(expression))
+        if (wanted != ValueKind.Float || (m_mixesNumbers && !canMix))
             return kind;
+        if (!Operators.IsIntegerConstant(expression))
+            return m_mixesNumbers && kind == ValueKind.Integer ? wanted : kind;
 
         var integer = ((Constant)expression).Value.AsInteger();
         if (BigInteger.Abs(integer) > (BigInteger)decimal.MaxValue)

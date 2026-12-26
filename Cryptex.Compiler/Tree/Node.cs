@@ -14,6 +14,9 @@ public abstract record Expression(CodeLocation Location) : Node(Location)
 {
     /// <summary>Set by <see cref="KindResolver" />.</summary>
     internal ValueKind? Kind { get; set; }
+
+    /// <summary>Whether the slot can be empty, so that an instruction would fail on it. Set by <see cref="KindResolver" />.</summary>
+    internal bool MayBeNil { get; set; }
 }
 
 /// <summary>
@@ -27,6 +30,8 @@ public sealed class Variable(string? name, ValueKind? kind = null)
 
     /// <summary>Set by <see cref="KindResolver" /> if it was not declared.</summary>
     internal ValueKind? Kind { get; set; } = kind;
+
+    internal bool MayBeNil { get; set; }
 }
 
 /// <summary>Becomes one chunk of the script. Made before its body, so that functions can call each other.</summary>
@@ -50,6 +55,8 @@ public sealed class Function(string name, CodeLocation location = default, Value
     internal bool HasResult { get; set; } = result is not null;
 
     internal bool HasReturnWithoutResult { get; set; }
+
+    internal bool MayReturnNil { get; set; }
 }
 
 /// <param name="Name">The name of the script.</param>
@@ -58,4 +65,10 @@ public sealed record Program(string Name, IReadOnlyList<Function> Functions)
 {
     /// <summary>The hooks that the script declares. An application has to offer all of them, also those that are not called.</summary>
     public IReadOnlyList<HookSignature> Hooks { get; init; } = [];
+
+    /// <summary>
+    ///     Whether integers and floats can be mixed in calculations and comparisons. An integer constant does not become
+    ///     a float in any other place then, because the language would keep it as an integer.
+    /// </summary>
+    public bool MixesNumbers { get; init; }
 }

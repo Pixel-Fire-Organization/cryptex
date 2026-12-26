@@ -31,6 +31,15 @@ public enum BinaryOperator
 
     /// <summary>The remainder has the sign of the left side.</summary>
     Remainder,
+
+    /// <summary>Always gives a float, also for two integers.</summary>
+    DivideToFloat,
+
+    /// <summary>Rounds down, so -7 by 2 is -4. The result is a whole number, but a float if one side is a float.</summary>
+    FloorDivide,
+
+    /// <summary>What <see cref="FloorDivide" /> leaves. It has the sign of the right side.</summary>
+    FloorRemainder,
     And,
     Or,
     Xor,
@@ -51,6 +60,12 @@ public enum ComparisonOperator
 /// <summary>A value that is known when compiling. An integer becomes a float where a float is needed.</summary>
 public sealed record Constant(CodeLocation Location, VMValue Value, ValueKind ValueKind) : Expression(Location);
 
+/// <summary>
+///     No value: an empty slot. It fits every variable, parameter, result and element, whatever their kind. Calculating
+///     with it stops the script.
+/// </summary>
+public sealed record Nil(CodeLocation Location) : Expression(Location);
+
 public sealed record VariableValue(CodeLocation Location, Variable Variable) : Expression(Location);
 
 /// <param name="Symbol">The operator in the source language, for messages. Also in the other operators.</param>
@@ -60,6 +75,7 @@ public sealed record Unary(CodeLocation Location, UnaryOperator Operator, string
 public sealed record Binary(CodeLocation Location, BinaryOperator Operator, string Symbol, Expression Left, Expression Right)
     : Expression(Location);
 
+/// <summary>Two values are also equal if both are <see cref="Nil" />, and not equal if one is.</summary>
 public sealed record Comparison(CodeLocation Location, ComparisonOperator Operator, string Symbol, Expression Left, Expression Right)
     : Expression(Location);
 
@@ -68,6 +84,17 @@ public sealed record Comparison(CodeLocation Location, ComparisonOperator Operat
 ///     is used and not only tested, both sides must be booleans.
 /// </summary>
 public sealed record Logical(CodeLocation Location, bool IsAnd, Expression Left, Expression Right) : Expression(Location);
+
+/// <summary>
+///     "And" or "or" with one of its sides as value. Only <see cref="Nil" /> and false count as false. The right side is
+///     only evaluated if it is the value.
+/// </summary>
+public sealed record Choice(CodeLocation Location, bool IsAnd, Expression Left, Expression Right) : Expression(Location);
+
+/// <summary>A condition that is true for everything but <see cref="Nil" /> and false, so also for 0.</summary>
+public sealed record IsTruthy(CodeLocation Location, Expression Value) : Expression(Location);
+
+public sealed record IsNil(CodeLocation Location, Expression Value) : Expression(Location);
 
 public sealed record Not(CodeLocation Location, Expression Operand) : Expression(Location);
 
@@ -86,7 +113,25 @@ public sealed record Conditional(CodeLocation Location, Expression Condition, Ex
 /// <param name="Target">The other one of the two kinds.</param>
 public sealed record Conversion(CodeLocation Location, Expression Value, ValueKind Target) : Expression(Location);
 
-/// <summary>Keeps the lowest bits of an integer, as an integer type with a sign and a fixed size does.</summary>
+/// <summary>The highest integer that is not above a number.</summary>
+public sealed record Floor(CodeLocation Location, Expression Value) : Expression(Location);
+
+/// <summary>
+///     Shifts the 64 bits of an integer to the left, or to the right if the count is negative, and fills with zeros. The
+///     result has a sign again.
+/// </summary>
+public sealed record Shift64(CodeLocation Location, Expression Value, Expression Count) : Expression(Location);
+
+/// <summary>The text of a value, as a language writes it.</summary>
+/// <param name="IsForJoining">Whether only numbers and strings are allowed. <see cref="Nil" /> stops the script then.</param>
+public sealed record Text(CodeLocation Location, Expression Value, TextStyle Style, bool IsForJoining) : Expression(Location);
+
+/// <summary>A part of a string. Both positions start at 1, are included, and count from the end if they are negative.</summary>
+public sealed record TextPart(CodeLocation Location, Expression Value, Expression First, Expression Last) : Expression(Location);
+
+/// <summary>
+///     Keeps the lowest bits of an integer, as an integer type with a sign and a fixed size does. A float stays as it is.
+/// </summary>
 public sealed record Wrap(CodeLocation Location, Expression Value, int Bits) : Expression(Location);
 
 /// <summary>Stops the script if an integer is outside these limits.</summary>
@@ -110,16 +155,30 @@ public sealed record NewList(CodeLocation Location, IReadOnlyList<Expression> El
 {
     /// <summary>The kind of the elements, if the language declares it.</summary>
     public ValueKind? ElementKind { get; init; }
+
+    /// <summary>Whether it is a table of Lua: it ends with the last element that is not <see cref="Nil" />.</summary>
+    public bool IsTable { get; init; }
 }
 
 /// <summary>A new list that contains one value several times. A negative count stops the script.</summary>
 public sealed record FilledList(CodeLocation Location, Expression Count, Expression Value) : Expression(Location);
 
 /// <summary>The element of a list, or one character of a string. The first index is 0. A wrong index stops the script.</summary>
-public sealed record Element(CodeLocation Location, Expression List, Expression Index) : Expression(Location);
+public sealed record Element(CodeLocation Location, Expression List, Expression Index) : Expression(Location)
+{
+    /// <summary>Whether the list is a table of Lua, where a wrong index gives <see cref="Nil" />.</summary>
+    public bool IsTable { get; init; }
+}
 
 /// <summary>Replaces an element of a list. Its value is the new element. A wrong index stops the script.</summary>
-public sealed record SetElement(CodeLocation Location, Expression List, Expression Index, Expression Value) : Expression(Location);
+public sealed record SetElement(CodeLocation Location, Expression List, Expression Index, Expression Value) : Expression(Location)
+{
+    /// <summary>
+    ///     Whether the list is a table of Lua. The index after the last element adds one there, and <see cref="Nil" /> in
+    ///     the last element removes it.
+    /// </summary>
+    public bool IsTable { get; init; }
+}
 
 /// <summary>The number of elements of a list or characters of a string.</summary>
 public sealed record Length(CodeLocation Location, Expression List) : Expression(Location);
@@ -131,7 +190,17 @@ public sealed record Append(CodeLocation Location, Expression List, Expression V
 public sealed record RemoveLast(CodeLocation Location, Expression List) : Expression(Location);
 
 /// <summary>Takes an element from a list, and moves those after it. A wrong index stops the script.</summary>
-public sealed record RemoveAt(CodeLocation Location, Expression List, Expression Index) : Expression(Location);
+public sealed record RemoveAt(CodeLocation Location, Expression List, Expression Index) : Expression(Location)
+{
+    /// <summary>Whether the list is a table of Lua. The index after the last element gives <see cref="Nil" /> there.</summary>
+    public bool IsTable { get; init; }
+}
+
+/// <summary>
+///     Puts an element in front of the one at an index, or at the end. Its value is the element. A wrong index stops the
+///     script.
+/// </summary>
+public sealed record InsertAt(CodeLocation Location, Expression List, Expression Index, Expression Value) : Expression(Location);
 
 /// <summary>The code of one character of a string. A wrong index stops the script.</summary>
 public sealed record CharacterCode(CodeLocation Location, Expression Text, Expression Index) : Expression(Location);

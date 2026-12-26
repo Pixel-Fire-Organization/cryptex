@@ -16,9 +16,6 @@
     load $2, $1
     sub $2, $0
     print $2
-    load $2, 100000000000
-    mul $2, $2
-    print $2
     load $2, 7.5
     load $3, 2.0
     divf $2, $3
