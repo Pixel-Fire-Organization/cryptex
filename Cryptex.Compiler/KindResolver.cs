@@ -162,7 +162,13 @@ internal sealed class KindResolver
             Length length => ResolveLength(length),
             Append append => ResolveAppend(append),
             RemoveLast remove => ResolveList(remove, remove.List) is { } list ? list.Element ?? ReportUnknownElement(remove) : null,
+            RemoveAt remove => ResolveRemoveAt(remove),
             CharacterCode code => ResolveCharacterCode(code),
+            Conditional conditional => ResolveConditional(conditional),
+            Conversion conversion => ResolveConversion(conversion),
+            Wrap wrap => ResolveInteger(wrap.Value),
+            RangeCheck check => ResolveInteger(check.Value),
+            FilledList list => ResolveFilledList(list),
             Comparison or Not => ResolveCondition(expression, false),
             Logical => ResolveCondition(expression, true),
             _ => throw new ArgumentException($"{expression.GetType().Name} is unknown.")
@@ -283,7 +289,7 @@ internal sealed class KindResolver
     private ListKind ResolveNewList(NewList list)
     {
         // The same one in every walk, because others may already be joined with it.
-        var kind = (ListKind?)list.Kind ?? new ListKind();
+        var kind = (ListKind?)list.Kind ?? new ListKind(list.ElementKind);
         list.Kind = kind;
 
         // Integer constants last, so that they become floats in a list such as "1, 2.5".
@@ -294,6 +300,47 @@ internal sealed class KindResolver
             if (Operators.IsIntegerConstant(element))
                 FitElement(element, kind, element);
         return kind;
+    }
+
+    private ListKind ResolveFilledList(FilledList list)
+    {
+        var kind = (ListKind?)list.Kind ?? new ListKind();
+        list.Kind = kind;
+        ResolveInteger(list.Count);
+        FitElement(list, kind, list.Value);
+        return kind;
+    }
+
+    private ValueKind? ResolveRemoveAt(RemoveAt remove)
+    {
+        var list = ResolveList(remove, remove.List);
+        ResolveIndex(remove.Index);
+        return list is null ? null : list.Element ?? ReportUnknownElement(remove);
+    }
+
+    private ValueKind? ResolveConditional(Conditional conditional)
+    {
+        ResolveCondition(conditional.Condition, false);
+        if (!TryResolveSides(conditional, conditional.WhenTrue, conditional.WhenFalse, out var whenTrue, out var whenFalse))
+            return null;
+
+        return Join(whenTrue, whenFalse)
+            ? whenTrue
+            : Report(conditional, $"Both values need the same kind, but one is {Article(whenTrue)} and the other {Article(whenFalse)}.");
+    }
+
+    private ValueKind? ResolveConversion(Conversion conversion)
+    {
+        if (Resolve(conversion.Value) is { } kind && !kind.IsNumber)
+            return Report(conversion, $"{Capital(kind)} cannot be converted to {Article(conversion.Target)}.");
+        return conversion.Target;
+    }
+
+    private ValueKind ResolveInteger(Expression value)
+    {
+        if (Resolve(value) is { } kind && kind != ValueKind.Integer)
+            Report(value, $"This needs an Integer, not {Article(kind)}.");
+        return ValueKind.Integer;
     }
 
     private ValueKind? ResolveElement(Element element)

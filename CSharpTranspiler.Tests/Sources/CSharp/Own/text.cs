@@ -1,0 +1,17 @@
+string name = "Ada";
+int age = 36;
+bool isKnown = age > 30;
+Console.WriteLine($"{name} is {age + 1}, {{known}}: {isKnown}");
+Console.WriteLine($@"\{name}");
+Console.WriteLine($$"""{"name": "{{name}}"}""");
+Console.WriteLine(name + 1 + 2);
+Console.WriteLine(1 + 2 + name);
+Console.WriteLine('a' + 'b');
+Console.WriteLine("" + 'a' + 'b');
+Console.WriteLine(1.50m.ToString() + true);
+string reversed = "";
+foreach (char c in name) reversed = c + reversed;
+Console.WriteLine(reversed);
+Console.WriteLine(name == "Ada" && name != "ada");
+Console.WriteLine(string.CompareOrdinal("a", "Z") > 0);
+Console.WriteLine('a' < 'b');

@@ -51,7 +51,8 @@ A page may explain a consequence of the design in more detail than the design do
 | [Sandbox](Specs/Sandbox.md) | Limits on untrusted scripts | Mostly planned |
 | [Text assembly](Specs/Assembly.md) | Writing scripts by hand | Built |
 | [Builds and signing](Specs/Builds.md) | Debug and release scripts | Planned |
-| [Transpiler](Specs/Transpiler.md) | JavaScript and later languages | JavaScript subset built |
+| [Transpiler](Specs/Transpiler.md) | What all front ends share, and JavaScript | JavaScript subset built |
+| [C#](Specs/CSharp.md) | The C# front end | C# subset built |
 | [AOT and distribution](Specs/Distribution.md) | Native AOT, NuGet, C bindings | Partial |
 | [Command line](Specs/CommandLine.md) | `compile`, `check`, `run`, `inspect` | Built |
 | [Testing](Specs/Testing.md) | Tests, benchmarks and CI | Built |

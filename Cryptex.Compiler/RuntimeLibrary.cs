@@ -21,6 +21,12 @@ internal sealed class RuntimeLibrary
     /// <summary>Takes a list, and returns an array with exactly its elements.</summary>
     internal const string TO_ARRAY = "list to array";
 
+    /// <summary>Takes a list and a valid index, and returns the element that was there.</summary>
+    internal const string REMOVE = "list remove";
+
+    /// <summary>Takes a count and a value, and returns a new list.</summary>
+    internal const string FILL = "list fill";
+
     private const string SOURCE = """
         .entry "list append"
 
@@ -66,6 +72,46 @@ internal sealed class RuntimeLibrary
             jmp next
         end:
             res $3
+            ret
+
+        .chunk "list remove"
+            arraccess $2, $0, 0     ; the elements
+            arraccess $3, $0, 1
+            arraccess $4, $3, 0     ; the length
+            arraccess $5, $2, $1
+            dec $4
+        next:
+            cmp $1, $4
+            jge end
+            load $6, $1
+            inc $6
+            arraccess $7, $2, $6
+            arrset $7, $2, $1
+            load $1, $6
+            jmp next
+        end:
+            load $7, empty
+            arrset $7, $2, $4       ; so that the array does not hold it twice
+            arrset $4, $3, 0
+            res $5
+            ret
+
+        .chunk "list fill"
+            arrcreate $2, $0
+            load $3, 0
+        next:
+            cmp $3, $0
+            jge end
+            arrset $1, $2, $3
+            inc $3
+            jmp next
+        end:
+            arrcreate $4, 1
+            arrset $0, $4, 0
+            arrcreate $5, 2
+            arrset $2, $5, 0
+            arrset $4, $5, 1
+            res $5
             ret
         """;
 

@@ -17,6 +17,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
+        <ProjectReference Include="..\CSharpTranspiler\CSharpTranspiler.csproj" />
         <ProjectReference Include="..\JavaScriptTranspiler\JavaScriptTranspiler.csproj" />
     </ItemGroup>
 

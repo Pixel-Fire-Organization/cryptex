@@ -4,12 +4,12 @@ namespace Cryptex.Compiler;
 ///     A list whose elements all have one kind. It may be found later than the list itself, as for an empty list. All
 ///     lists that share elements are joined, so a kind that is found for one is known for all of them.
 /// </summary>
-internal sealed class ListKind : ValueKind
+internal sealed class ListKind(ValueKind? element = null) : ValueKind
 {
     private const int LONGEST_NAME = 4;
 
     private ListKind? m_joined;
-    private ValueKind? m_element;
+    private ValueKind? m_element = element;
 
     /// <summary><c>null</c> while it is not known.</summary>
     internal ValueKind? Element => Root.m_element;
