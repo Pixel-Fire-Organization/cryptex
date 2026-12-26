@@ -3,6 +3,9 @@ using System.Numerics;
 using Cryptex.VM.Execution;
 using MessagePack;
 
+// A file or code without nullable checks can put null where the annotations do not allow it.
+// ReSharper disable NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
+// ReSharper disable ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
 namespace Cryptex.VM.Execution.Scripts.Loaders;
 
 public sealed class BinaryScriptSerializer : IScriptSerializer
