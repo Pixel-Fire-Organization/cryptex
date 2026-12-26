@@ -33,7 +33,7 @@ internal sealed class CallStack(ExecutorMemory memory)
         if (m_arguments.Count >= memory.Limits.MaxCallArguments)
             throw new VMRuntimeException(ErrorCodes.VM2028_TooManyCallArguments);
 
-        memory.Charge(s_valueBytes + (long)value.ContentBytes);
+        memory.Charge(s_valueBytes + value.ContentBytes);
         m_arguments.Add(value);
     }
 
@@ -62,7 +62,7 @@ internal sealed class CallStack(ExecutorMemory memory)
 
         for (var i = 0; i < m_arguments.Count; i++)
         {
-            memory.Charge(-(s_valueBytes + (long)m_arguments[i].ContentBytes));
+            memory.Charge(-(s_valueBytes + m_arguments[i].ContentBytes));
             memory.SetSlot(i, m_arguments[i]);
         }
 
@@ -73,7 +73,7 @@ internal sealed class CallStack(ExecutorMemory memory)
     internal CallFrame Leave()
     {
         foreach (var argument in m_arguments)
-            memory.Charge(-(s_valueBytes + (long)argument.ContentBytes));
+            memory.Charge(-(s_valueBytes + argument.ContentBytes));
         m_arguments.Clear();
 
         var frame = m_frames[^1];
@@ -82,7 +82,7 @@ internal sealed class CallStack(ExecutorMemory memory)
 
         var result = m_result;
         m_result = frame.Result;
-        memory.Charge(-(s_frameBytes + (long)result.ContentBytes));
+        memory.Charge(-(s_frameBytes + result.ContentBytes));
         memory.SetSlot(frame.ResultSlot, result);
         return frame;
     }
