@@ -57,4 +57,4 @@ The table and the instruction class both state which operands are allowed. They 
 
 As of `d52e7f4`:
 
-- The executor does not ask whether a script was validated.
+- The executor runs only scripts for which `Validate` found no errors. See [Execution](Execution.md).

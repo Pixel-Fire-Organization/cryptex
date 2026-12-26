@@ -6,7 +6,7 @@ public sealed class RunLoopAllocationTest
 {
     private static long AllocatedByLoop(int rounds)
     {
-        var executor = new Executor(Args.Build("loop", [VMValue.FromInteger(0), VMValue.FromInteger(rounds)],
+        var executor = TestExecutor.Create(Args.Build("loop", [VMValue.FromInteger(0), VMValue.FromInteger(rounds)],
             new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(0)]),
             new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Inc, [Args.Mem(0)]),

@@ -25,13 +25,32 @@ public sealed class Executor
         m_memory = new ExecutorMemory((limits ?? ExecutorLimits.Default).HighestSlot);
     }
 
+    /// <summary>
+    ///     Runs the script from its entry point. Every run starts from the beginning: slots, flags, exit code and
+    ///     <see cref="LastError" /> of an earlier run are cleared first.
+    /// </summary>
+    /// <returns><c>false</c> if the run failed with a runtime error, which is then in <see cref="LastError" />.</returns>
     public bool ExecuteScript() => Run(m_script.EntryPoint);
 
-    /// <summary>Works only while the script has names. Use the index for scripts from release files.</summary>
-    public bool ExecuteChunk(string chunkName = "main") => ExecuteChunk(m_script.FindChunk(chunkName));
+    /// <summary>
+    ///     Runs one chunk, like <see cref="ExecuteScript" />. Works only while the script has names. Use the index for
+    ///     scripts from release files.
+    /// </summary>
+    public bool ExecuteChunk(string chunkName = "main") => Run(m_script.FindChunk(chunkName));
 
-    /// <returns><c>false</c> if the chunk does not exist or its run failed.</returns>
-    public bool ExecuteChunk(int index) => m_script.HasChunk(index) && Run(index);
+    /// <summary>Runs one chunk, like <see cref="ExecuteScript" />.</summary>
+    public bool ExecuteChunk(int index) => Run(index);
+
+    /// <summary>Why the last run failed, or <c>null</c> if it did not.</summary>
+    public ScriptRuntimeError? LastError { get; private set; }
+
+    /// <summary>
+    ///     The error that an instruction reported through the <c>Error</c> flag and that the script never asked for.
+    /// </summary>
+    public ErrorCodes? PendingError => m_hasError ? m_errorCode : null;
+
+    /// <summary>The instruction that is running, for the position of an error.</summary>
+    internal int InstructionIndex { private get; set; }
 
     internal ExecutorMemory GetMemory() => m_memory;
 
@@ -98,28 +117,76 @@ public sealed class Executor
     /// </summary>
     private bool Run(int chunk)
     {
+        Reset();
         try
         {
-            if (!VM_VERSION.CanRun(m_script.VMVersion))
-                throw new VMRuntimeException(ErrorCodes.VM2021_IncompatibleScriptVersion);
-
-            m_script.Execute(this, chunk);
+            CheckRunnable(chunk);
+            m_script.Chunks[chunk].Execute(this);
             return true;
         }
-        catch (TerminateInstructionFoundException)
+        catch (TerminateInstructionFoundException ex)
         {
-            PrintingDelegates.WriteError(
-                "Critical error - a `term` instruction found in the current script chunk! Recovering from this might be impossible.");
             m_exitCode = -2;
-            return false;
+            Fail(ErrorCodes.VM2008_InvalidInstructionFoundInScriptChunk, ex.Message, chunk);
+        }
+        catch (VMRuntimeException ex)
+        {
+            m_exitCode = -1;
+            Fail(ex.Code, ex.Code.ToMessage(), chunk);
         }
         catch (Exception ex)
         {
-            var error = ex as VMRuntimeException ??
-                        new VMRuntimeException(ErrorCodes.VM2018_UnexpectedInternalError, ex);
-            PrintingDelegates.WriteError($"Execution of script threw a runtime exception: {error.Message}");
             m_exitCode = -1;
-            return false;
+            Fail(ErrorCodes.VM2018_UnexpectedInternalError, ErrorCodes.VM2018_UnexpectedInternalError.ToMessage(), chunk, ex);
+        }
+
+        return false;
+    }
+
+    private void Reset()
+    {
+        m_memory.Clear();
+        m_exitCode = 0;
+        m_vmExited = false;
+        m_compareFlag = CompareFlag.None;
+        m_hasError = false;
+        m_errorCode = default;
+        m_jumpPending = false;
+        InstructionIndex = -1;
+        LastError = null;
+    }
+
+    private void CheckRunnable(int chunk)
+    {
+        if (!VM_VERSION.CanRun(m_script.VMVersion))
+            throw new VMRuntimeException(ErrorCodes.VM2021_IncompatibleScriptVersion);
+        if (!m_script.IsValidated)
+            throw new VMRuntimeException(ErrorCodes.VM2022_ScriptNotValidated);
+        if (!m_script.HasChunk(chunk))
+            throw new VMRuntimeException(ErrorCodes.VM2000_NoChunkFoundToExecute);
+    }
+
+    private void Fail(ErrorCodes code, string message, int chunkIndex, Exception? cause = null)
+    {
+        var chunk = InstructionIndex < 0 ? null : m_script.Chunks[chunkIndex];
+        LastError = new ScriptRuntimeError
+        {
+            Code = code,
+            Message = message,
+            ChunkIndex = chunk is null ? -1 : chunkIndex,
+            ChunkName = chunk?.ChunkName,
+            InstructionIndex = InstructionIndex,
+            Source = chunk?.FindSource(InstructionIndex),
+            Cause = cause
+        };
+
+        try
+        {
+            PrintingDelegates.WriteError($"Execution of script threw a runtime exception: {LastError}");
+        }
+        catch
+        {
+            // The host's own handler failed. The error is still in LastError.
         }
     }
 }

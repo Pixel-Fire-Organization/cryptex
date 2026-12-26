@@ -21,7 +21,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(5), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -35,7 +35,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(6), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.False(executor.GetValueInMemory(3).IsUndefined);
@@ -49,7 +49,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(6), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -63,7 +63,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(5), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.False(executor.GetValueInMemory(3).IsUndefined);
@@ -76,7 +76,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(4), VMValue.FromInteger(5), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -89,7 +89,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(6), VMValue.FromInteger(5), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -102,7 +102,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(6), VMValue.FromInteger(5), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -115,7 +115,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(5), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -128,7 +128,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(4), VMValue.FromInteger(5), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -141,7 +141,7 @@ public sealed class JeqInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(5), VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(3).IsUndefined);
@@ -155,7 +155,7 @@ public sealed class JeqInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 }

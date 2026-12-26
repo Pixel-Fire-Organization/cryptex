@@ -17,7 +17,7 @@ public sealed class AndInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], IntConstants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5 & 6), executor.GetValueInMemory(1));
@@ -34,7 +34,7 @@ public sealed class AndInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], IntConstants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -50,7 +50,7 @@ public sealed class AndInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], FloatConstants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(5.5m),  executor.GetValueInMemory(1));
@@ -68,7 +68,7 @@ public sealed class AndInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromInteger(5), VMValue.FromFloat(6.5m)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5),   executor.GetValueInMemory(1));
@@ -87,7 +87,7 @@ public sealed class AndInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromInteger(5), VMValue.FromFloat(10.5m)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -103,7 +103,7 @@ public sealed class AndInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], IntConstants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));

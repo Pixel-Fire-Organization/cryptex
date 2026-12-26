@@ -17,7 +17,7 @@ public sealed class PrintInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(42)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Single(printed);
@@ -36,7 +36,7 @@ public sealed class PrintInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromFloat(3.14m)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Single(printed);
@@ -51,7 +51,7 @@ public sealed class PrintInstructionTest
         ]);
         Script script = new Script("script", [chunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -63,7 +63,7 @@ public sealed class PrintInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(1)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 }

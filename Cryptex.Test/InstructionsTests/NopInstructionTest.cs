@@ -13,7 +13,7 @@ public sealed class NopInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromFloat(5.5m)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -27,7 +27,7 @@ public sealed class NopInstructionTest
         ]);
         Script script = new Script("script", [mainChunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -39,7 +39,7 @@ public sealed class NopInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(10)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
     }
 }

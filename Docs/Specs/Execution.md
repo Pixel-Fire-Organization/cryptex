@@ -9,9 +9,11 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | Member | Behaviour |
 |---|---|
 | `new Executor(script, limits)` | Creates empty memory and cleared flags. Runs nothing. `limits` is optional, see [Sandbox](Sandbox.md). |
-| `ExecuteScript()` | Runs the script from its entry point |
-| `ExecuteChunk(name = "main")` | Runs the chunk with that name. Returns `false` if it does not exist. Chunks of release scripts have no names. |
-| `ExecuteChunk(index)` | Runs one chunk. Returns `false` if it does not exist. |
+| `ExecuteScript()` | Runs the script from its entry point. Clears the slots, the flags, the exit code and `LastError` of an earlier run first. |
+| `ExecuteChunk(name = "main")` | Runs the chunk with that name in the same way. Chunks of release scripts have no names. |
+| `ExecuteChunk(index)` | Runs one chunk in the same way |
+| `LastError` | Why the last run failed: code, message, chunk, instruction, source position and, for `VM2018`, the .NET exception. `null` if it did not fail. |
+| `PendingError` | An error that set the `Error` flag and that the script never read, or `null` |
 | `GetExitCode()` | The exit code, a `BigInteger` |
 | `GetValueInMemory(slot)` | One slot, `Undefined` if it is empty |
 | `DumpMemory()` | All filled slots as text |
@@ -25,8 +27,13 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `exit X` | `true` | `X` |
 | Runtime error or `crash` | `false` | -1 |
 | `term` | `false` | -2 |
+| The script is not validated or has an incompatible version, or the chunk does not exist | `false` | -1. Nothing ran. |
 
-A return value of `true` means that the script ended in a regular way, not that it succeeded. `exit -1` also gives exit code -1, so check the return value first. `ExecuteChunk` with a name that does not exist returns `false` and leaves the exit code unchanged.
+`false` means that a runtime error was thrown, and `LastError` says which. `true` means that there was none, not that the script reports success: `exit 1` also gives `true`.
+
+The executor runs only scripts that passed the [validator](Validation.md). Others fail with `VM2022`. Changing the version, the entry point or the chunks of a script means that it has to be validated again. The executor does not notice changes inside a chunk.
+
+No exception escapes a run, not even one from a handler in `PrintingDelegates`. [Built]
 
 ## The run loop [Built]
 
@@ -86,9 +93,3 @@ Steps 1, 4, 5 and 8 follow the contributor rules in `.github`. Steps 2, 3 and 6 
 8. Add a reference page and a row in [OpCodes](../OpCodes/OpCodes.md).
 
 Rules for the `Execute` method: check first, change last. No reflection or generated code, because of [AOT](Distribution.md). No memory allocation of its own beyond the result.
-
-## Current implementation
-
-As of `d52e7f4`:
-
-- After `exit`, the same executor runs nothing more, but still returns `true` ([G5](ImplementationGaps.md)).

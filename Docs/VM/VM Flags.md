@@ -1,6 +1,6 @@
 ﻿# VM Flags
 
-The executor holds two flags. Instructions use them to pass information to later instructions. Both start cleared, and both keep their value when the host runs another chunk on the same executor.
+The executor holds two flags. Instructions use them to pass information to later instructions. Both are cleared at the start of each run.
 
 ## Compare
 

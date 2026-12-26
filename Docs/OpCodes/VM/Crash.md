@@ -44,7 +44,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 
 As of `d52e7f4`:
 
-- Every valid `crash` ends the same way for the host: `ExecuteScript` returns `false` and the exit code is -1. The chosen code appears only in the text passed to `PrintingDelegates.WriteError` ([G6](../../Specs/ImplementationGaps.md)).
+- Every valid `crash` ends the same way for the host: `ExecuteScript` returns `false` and the exit code is -1. The chosen code is in `Executor.LastError`.
 - `crash 0` is accepted, because 0 is the code `SYS0000`.
 
 ## Example

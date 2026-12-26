@@ -58,7 +58,7 @@ Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`) and Acornima
 1. **Create.** A front end, the assembler or the application builds a `Script` with the composer.
 2. **Save** (optional). `ScriptLoader.Save` writes a debug file, `SaveRelease` a signed release file.
 3. **Load** (optional). `ScriptLoader.LoadAndValidate` verifies, reads and validates it.
-4. **Validate.** A script that was compiled at run time skips the file, so the application calls `ScriptValidator.Validate` itself. [Proposed]: the executor refuses a script that has not passed validation.
+4. **Validate.** A script that was compiled at run time skips the file, so the application calls `ScriptValidator.Validate` itself. The executor refuses a script that has not passed validation.
 5. **Attach** [Proposed]. The script's declared [hooks](Hooks.md) are matched with the registered ones. If one is missing, nothing runs.
 6. **Run.** `new Executor(script).ExecuteScript()`.
 7. **Read the result.** The return value, the exit code and the slots.

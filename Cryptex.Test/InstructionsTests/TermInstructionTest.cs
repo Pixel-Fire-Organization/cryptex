@@ -13,7 +13,7 @@ public sealed class TermInstructionTest
     [Fact]
     public void TestTerm_ExecuteScript_StopsWithExitCode()
     {
-        var executor = new Executor(TermScript());
+        var executor = TestExecutor.Create(TermScript());
 
         Assert.False(executor.ExecuteScript());
         AssertStopped(executor);
@@ -22,7 +22,7 @@ public sealed class TermInstructionTest
     [Fact]
     public void TestTerm_ExecuteChunk_StopsWithExitCode()
     {
-        var executor = new Executor(TermScript());
+        var executor = TestExecutor.Create(TermScript());
 
         Assert.False(executor.ExecuteChunk());
         AssertStopped(executor);

@@ -21,7 +21,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0), executor.GetValueInMemory(1));
@@ -38,7 +38,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(0.84m), executor.GetValueInMemory(1));
@@ -55,7 +55,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(5.25m), executor.GetValueInMemory(1));
@@ -72,7 +72,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(5.25m), executor.GetValueInMemory(1));
@@ -89,7 +89,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -106,7 +106,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(5.25m), executor.GetValueInMemory(1));
@@ -123,7 +123,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -140,7 +140,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(5.25m), executor.GetValueInMemory(1));
@@ -157,7 +157,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -174,7 +174,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(5.25m), executor.GetValueInMemory(1));
@@ -191,7 +191,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(5), executor.GetValueInMemory(1));
@@ -208,7 +208,7 @@ public sealed class DivInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(5.25m), executor.GetValueInMemory(1));

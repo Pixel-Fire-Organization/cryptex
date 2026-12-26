@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.14 (draft for review) |
+| Version | 0.15 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -114,7 +114,7 @@ sequenceDiagram
 
 [Built] as shown. [Proposed]: hook checking joins this sequence as an explicit attach step (section 9).
 
-A script that is compiled at runtime skips the file and goes from the composer, assembler or transpiler to the validator. [Proposed]: the executor refuses a script that has not passed validation, so that path cannot skip it.
+A script that is compiled at runtime skips the file and goes from the composer, assembler or transpiler to the validator. The executor refuses a script that has not passed validation, so that path cannot skip it. [Built]
 
 ## 5. Values and memory
 
@@ -409,7 +409,7 @@ A new instruction is complete only when it has tests for each failing check. Tod
 
 ### 9.3 Errors [Built]
 
-A runtime error stops execution and `ExecuteScript` returns `false`. `crash` raises a chosen error code. An error flag, read and cleared by `geterror`, lets a script recover; today only `read` sets it.
+A runtime error stops execution and `ExecuteScript` returns `false`. `LastError` tells the host the code, the chunk and the instruction. Each run starts with everything reset. `crash` raises a chosen error code. An error flag, read and cleared by `geterror`, lets a script recover; today only `read` sets it.
 
 [Proposed]: decide for each error whether it is recoverable (sets the flag) or fatal (stops the script). Limit violations should be fatal.
 
@@ -506,7 +506,7 @@ flowchart TD
 | Release files cannot be altered unnoticed | [Built]: signatures |
 | Instruction budget and cancellation | [Proposed] |
 | Cap on `nop` sleep and on call depth | [Proposed] |
-| No exception escapes the executor | [Proposed]; division by zero is already handled |
+| No exception escapes the executor | [Built] |
 | Console input and output only if the app enables it | [Proposed] |
 | Patched serialization library | [Built]: MessagePack 3.1.9 has no known vulnerabilities. Only its reader and writer are used. |
 
@@ -667,3 +667,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.12 | 2026-12-25 | File header decided: format version, VM version, build type and signature length. Older files are refused. Opcodes have explicit numbers |
 | 0.13 | 2026-12-25 | `major.minor` versions replace compatibility mode. A VM always uses the latest behaviour of an instruction |
 | 0.14 | 2026-12-25 | Debug and release builds. ECDSA P-256 with several keys, debug files refused by default, chunks found by index |
+| 0.15 | 2026-12-25 | `false` means a runtime error, with details in `LastError`. Each run resets everything. The executor refuses scripts that are not validated |

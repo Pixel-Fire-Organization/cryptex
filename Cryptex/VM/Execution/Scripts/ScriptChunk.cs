@@ -33,6 +33,7 @@ public sealed class ScriptChunk
             if (vm.HasExitBeenCalled())
                 return;
 
+            vm.InstructionIndex = ip;
             var instruction = Instructions[ip];
             var implementation = opCodes[(byte)instruction.Code].Instruction;
             if (implementation is null)
@@ -52,6 +53,15 @@ public sealed class ScriptChunk
                 ip++;
             }
         }
+    }
+
+    internal SourcePosition? FindSource(int instruction)
+    {
+        SourcePosition? found = null;
+        foreach (var position in DebugData?.Positions ?? [])
+            if (position.Instruction <= instruction && !(found?.Instruction > position.Instruction))
+                found = position;
+        return found;
     }
 
     // Done here for every instruction, so that none can forget it and a rejected one has changed nothing.

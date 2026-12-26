@@ -19,7 +19,7 @@ public sealed class AddImmInstructionTest
         ]);
         Script script = new Script("script", [chunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(13), executor.GetValueInMemory(1));
@@ -34,7 +34,7 @@ public sealed class AddImmInstructionTest
         ]);
         Script script = new Script("script", [chunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(7), executor.GetValueInMemory(1));
@@ -49,7 +49,7 @@ public sealed class AddImmInstructionTest
         ]);
         Script script = new Script("script", [chunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(30), executor.GetValueInMemory(1));
@@ -64,7 +64,7 @@ public sealed class AddImmInstructionTest
         ]);
         Script script = new Script("script", [chunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(3), executor.GetValueInMemory(1));
@@ -79,7 +79,7 @@ public sealed class AddImmInstructionTest
         ]);
         Script script = new Script("script", [chunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(1), executor.GetValueInMemory(1));
@@ -94,7 +94,7 @@ public sealed class AddImmInstructionTest
         ]);
         Script script = new Script("script", [chunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromFloat(2.5m), executor.GetValueInMemory(1));
@@ -109,7 +109,7 @@ public sealed class AddImmInstructionTest
         ]);
         Script script = new Script("script", [chunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(10), executor.GetValueInMemory(1));
@@ -124,7 +124,7 @@ public sealed class AddImmInstructionTest
         ]);
         Script script = new Script("script", [chunk], Constants);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -138,7 +138,7 @@ public sealed class AddImmInstructionTest
         Script script = new Script("script", [chunk],
             [VMValue.FromInteger(10), VMValue.FromInteger(0)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 }

@@ -12,7 +12,7 @@ public sealed class ExitInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(0)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
         Assert.Equal(0, executor.GetExitCode());
     }
@@ -25,7 +25,7 @@ public sealed class ExitInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(0x7f)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
         Assert.Equal(0x7f, executor.GetExitCode());
     }
@@ -39,7 +39,7 @@ public sealed class ExitInstructionTest
         ]);
         Script script = new Script("script", [mainChunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
         Assert.Equal(-1, executor.GetExitCode());
     }

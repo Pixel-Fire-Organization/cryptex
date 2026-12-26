@@ -1,4 +1,3 @@
-using Cryptex.Exceptions;
 using Cryptex.VM.Execution.Scripts.Loaders;
 
 namespace Cryptex.VM.Execution.Scripts;
@@ -40,7 +39,15 @@ public sealed class Script
         ConstantsBlock = new ConstantsBlock(constants);
     }
 
-    public VMVersion VMVersion { get; set; }
+    public VMVersion VMVersion
+    {
+        get;
+        set
+        {
+            field = value;
+            IsValidated = false;
+        }
+    }
 
     /// <summary>The kind of file that the script was loaded from. A script made in memory is a debug script.</summary>
     public ScriptBuildType BuildType { get; internal init; }
@@ -49,11 +56,33 @@ public sealed class Script
     public string? ScriptName { get; set; }
 
     /// <summary>The index of the chunk where the script starts, or -1 if there is none.</summary>
-    public int EntryPoint { get; set; }
+    public int EntryPoint
+    {
+        get;
+        set
+        {
+            field = value;
+            IsValidated = false;
+        }
+    }
 
-    public ScriptChunk[] Chunks { get; set; }
+    public ScriptChunk[] Chunks
+    {
+        get;
+        set
+        {
+            field = value;
+            IsValidated = false;
+        }
+    }
 
     internal ConstantsBlock ConstantsBlock { get; }
+
+    /// <summary>
+    ///     Set by the validator, because the executor refuses other scripts. Changes inside a chunk are not noticed, so
+    ///     the checks during a run are still needed.
+    /// </summary>
+    internal bool IsValidated { get; set; }
 
     /// <returns>
     ///     The index of the chunk with that name, or -1. Always -1 in a script from a release file, which has no names.
@@ -65,12 +94,4 @@ public sealed class Script
         => chunkName is null ? -1 : Array.FindIndex(chunks, chunk => chunk?.ChunkName == chunkName);
 
     internal bool HasChunk(int index) => (uint)index < (uint)Chunks.Length;
-
-    internal void Execute(Executor vm, int chunk)
-    {
-        if (!HasChunk(chunk))
-            throw new VMRuntimeException(ErrorCodes.VM2000_NoChunkFoundToExecute);
-
-        Chunks[chunk].Execute(vm);
-    }
 }

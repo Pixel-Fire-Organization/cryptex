@@ -12,7 +12,7 @@ public sealed class LoadInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(5)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         VMValue memoryValue = executor.GetValueInMemory(1);
@@ -28,7 +28,7 @@ public sealed class LoadInstructionTest
         ]);
         Script script = new Script("script", [mainChunk], [VMValue.FromInteger(16)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         VMValue memoryValue = executor.GetValueInMemory(1);
@@ -47,7 +47,7 @@ public sealed class LoadInstructionTest
         Script script = new Script("script", [mainChunk],
             [VMValue.FromInteger(5), VMValue.FromInteger(6)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         VMValue memoryValue1 = executor.GetValueInMemory(1);

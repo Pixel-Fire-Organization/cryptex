@@ -34,7 +34,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 As of `d52e7f4`:
 
 - `ExecuteScript` and `ExecuteChunk` write an error, set the exit code to -2 and return `false`.
-- The validator refuses a script that contains `term` with `TermNotAllowed`. The points above are for scripts that run without validation.
+- The validator refuses a script that contains `term` with `TermNotAllowed`. The point above is for a script that was changed after it was validated.
 
 ## Example
 

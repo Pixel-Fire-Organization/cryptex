@@ -15,7 +15,7 @@ public sealed class ReadInstructionTest
         ]);
         Script script = new Script("script", [chunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(42), executor.GetValueInMemory(1));
@@ -32,7 +32,7 @@ public sealed class ReadInstructionTest
         ]);
         Script script = new Script("script", [chunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.True(executor.GetValueInMemory(1).IsUndefined);
@@ -48,7 +48,7 @@ public sealed class ReadInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 
@@ -62,7 +62,7 @@ public sealed class ReadInstructionTest
         ]);
         Script script = new Script("script", [chunk]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         var val = executor.GetValueInMemory(1);
@@ -78,7 +78,7 @@ public sealed class ReadInstructionTest
         ]);
         Script script = new Script("script", [chunk], [VMValue.FromInteger(0)]);
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.False(executor.ExecuteScript());
     }
 }

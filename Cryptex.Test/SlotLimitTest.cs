@@ -15,7 +15,7 @@ public sealed class SlotLimitTest
     [Fact]
     public void HighestSlot_CanBeUsed()
     {
-        var executor = new Executor(LoadInto(HIGHEST));
+        var executor = TestExecutor.Create(LoadInto(HIGHEST));
 
         Assert.True(ScriptValidator.Validate(LoadInto(HIGHEST)).IsValid);
         Assert.True(executor.ExecuteScript());
@@ -27,7 +27,7 @@ public sealed class SlotLimitTest
     [InlineData(int.MaxValue)]
     public void SlotAboveMaximum_FailsWithoutAllocatingPages(int slot)
     {
-        var executor = new Executor(LoadInto(slot));
+        var executor = TestExecutor.Create(LoadInto(slot));
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         var error = ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript()));
@@ -59,11 +59,11 @@ public sealed class SlotLimitTest
         var low = new ExecutorLimits { HighestSlot = 10 };
         var high = new ExecutorLimits { HighestSlot = HIGHEST + 1 };
 
-        Assert.True(new Executor(LoadInto(10), low).ExecuteScript());
-        Assert.False(new Executor(LoadInto(11), low).ExecuteScript());
+        Assert.True(TestExecutor.Create(LoadInto(10), low).ExecuteScript());
+        Assert.False(TestExecutor.Create(LoadInto(11), low).ExecuteScript());
         Assert.False(ScriptValidator.Validate(LoadInto(11), low).IsValid);
 
-        Assert.True(new Executor(LoadInto(HIGHEST + 1), high).ExecuteScript());
+        Assert.True(TestExecutor.Create(LoadInto(HIGHEST + 1), high).ExecuteScript());
         Assert.True(ScriptValidator.Validate(LoadInto(HIGHEST + 1), high).IsValid);
     }
 
@@ -86,12 +86,13 @@ public sealed class SlotLimitTest
     private static void AssertRejected(OpCodes code, ScriptInstructionArgument[] operands, int runtimeError)
     {
         var script = Args.Build("slot", [OpCodeTableTest.ConstantFor(code)], new ScriptInstruction(code, operands));
-        var executor = new Executor(script);
-
         var error = Assert.Single(ScriptValidator.Validate(script).Errors);
         Assert.Equal(ScriptValidationErrorCode.SlotOutOfRange, error.Code);
         Assert.Equal(("main", 0), (error.ChunkName, error.InstructionIndex));
-        Assert.Contains($" {runtimeError} ", ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript())));
+
+        var executor = TestExecutor.Create(script);
+        Assert.False(executor.ExecuteScript());
+        Assert.Equal(runtimeError, (int)executor.LastError!.Code);
         Assert.Equal("<EMPTY>", executor.DumpMemory());
     }
 }

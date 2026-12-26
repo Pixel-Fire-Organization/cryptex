@@ -20,7 +20,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.And,  [Args.Mem(1), Args.Mem(2)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0xFF), executor.GetValueInMemory(1));
@@ -45,7 +45,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(4), Args.Mem(3)]),    // 6: cmp counter, limit
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(4)]));              // 7: if counter < limit goto 4
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         // After repeated AND with the same mask, result is idempotent.
@@ -64,7 +64,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.Or,   [Args.Mem(1), Args.Mem(2)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0xFF), executor.GetValueInMemory(1));
@@ -88,7 +88,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(4), Args.Mem(3)]),    // 6: cmp $4, limit
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(4)]));              // 7: if $4 < limit goto 4
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0xABCD), executor.GetValueInMemory(1));
@@ -113,7 +113,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(4), Args.Mem(3)]),    // 6: cmp $4, limit
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(4)]));              // 7: if $4 < limit goto 4
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         // Even number of XOR with same value → original.
@@ -131,7 +131,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Not,  [Args.Mem(1)]),
             new ScriptInstruction(OpCodes.Not,  [Args.Mem(1)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0x12345678), executor.GetValueInMemory(1));
@@ -158,7 +158,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(3), Args.Mem(4)]),    // 5: cmp $3, 0
             new ScriptInstruction(OpCodes.Jgr,  [Args.Label(3)]));              // 6: if $3 > 0 goto 3
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         // 1 << 8 = 256
@@ -186,7 +186,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(3), Args.Mem(4)]),    // 5: cmp $3, 0
             new ScriptInstruction(OpCodes.Jgr,  [Args.Label(3)]));              // 6: if $3 > 0 goto 3
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         // 256 >> 8 = 1
@@ -204,7 +204,7 @@ public sealed class BitwiseStressTest
             new ScriptInstruction(OpCodes.Load, [Args.Mem(2), Args.Const(1)]),
             new ScriptInstruction(OpCodes.And,  [Args.Mem(1), Args.Mem(2)]));
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0), executor.GetValueInMemory(1));

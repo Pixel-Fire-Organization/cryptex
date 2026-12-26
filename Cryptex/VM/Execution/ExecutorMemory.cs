@@ -18,6 +18,9 @@ public sealed class ExecutorMemory
 
     public ExecutorMemory(int highestSlot = ExecutorLimits.DEFAULT_HIGHEST_SLOT) => m_highestSlot = highestSlot;
 
+    // Also gives the pages back, so that one large run does not hold its memory during the later ones.
+    internal void Clear() => m_pages.Clear();
+
     /// <summary>Fails when a script may not use the slot, whether to read or to write.</summary>
     internal void CheckSlot(int slot)
     {

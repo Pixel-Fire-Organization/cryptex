@@ -40,7 +40,7 @@ A host reads results through the executor: `GetValueInMemory(slot)` and `DumpMem
 
 ## Lifetime
 
-Memory belongs to the executor, not to a run. If the host calls `ExecuteChunk` twice on one executor, the second run sees the slots of the first. A new executor starts empty.
+Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with empty slots. After the run the host can read them until the next one.
 
 ## The memory unit [Planned]
 

@@ -32,6 +32,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2019 | `VM2019_NegativeShiftAmount` | An integer cannot be shifted by a negative number of bits. | `shl`, `shr`, `shlmem` or `shrmem` with a negative amount |
 | 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
 | 2021 | `VM2021_IncompatibleScriptVersion` | The script was made for a VM version that this VM cannot run. | Running a script that was not validated. See [Versions](VM/Versions.md). |
+| 2022 | `VM2022_ScriptNotValidated` | The script has not passed validation, or was changed since. | Running a script without a successful `ScriptValidator.Validate` |
 
 Two rules would keep codes stable [Suggested]:
 

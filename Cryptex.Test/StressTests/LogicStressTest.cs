@@ -28,7 +28,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Jmp,  [Args.Label(3)]),               // 6: goto 3
             new ScriptInstruction(OpCodes.Nop,  [Args.Const(0)]));              // 7: nop (sleep 0ms) — loop exit
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(iterations), executor.GetValueInMemory(1));
@@ -57,7 +57,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(4), Args.Mem(5)]),   // 10: cmp $4, iterations
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(5)]));              // 11: if $4 < iterations goto 5
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         // Every iteration should have taken the Jeq branch.
@@ -86,7 +86,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(4), Args.Mem(5)]),   // 10: cmp $4, iterations
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(5)]));              // 11: if $4 < iterations goto 5
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(iterations), executor.GetValueInMemory(3));
@@ -107,7 +107,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(3)]),    // 4: cmp $1, limit
             new ScriptInstruction(OpCodes.Jls,  [Args.Label(3)]));              // 5: if $1 < limit goto 3
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(limit), executor.GetValueInMemory(1));
@@ -127,7 +127,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),    // 3: cmp $1, 0
             new ScriptInstruction(OpCodes.Jgr,  [Args.Label(2)]));              // 4: if $1 > 0 goto 2
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(0), executor.GetValueInMemory(1));
@@ -147,7 +147,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),    // 3: cmp $1, 0
             new ScriptInstruction(OpCodes.Jge,  [Args.Label(2)]));              // 4: if $1 >= 0 goto 2
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(-1), executor.GetValueInMemory(1));
@@ -167,7 +167,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Cmp,  [Args.Mem(1), Args.Mem(2)]),    // 3: cmp $1, limit
             new ScriptInstruction(OpCodes.Jle,  [Args.Label(2)]));              // 4: if $1 <= limit goto 2
 
-        Executor executor = new Executor(script);
+        Executor executor = TestExecutor.Create(script);
         Assert.True(executor.ExecuteScript());
 
         Assert.Equal(VMValue.FromInteger(limit + 1), executor.GetValueInMemory(1));
@@ -194,7 +194,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Add,  [Args.Mem(3), Args.Mem(4)]),  // 7: taken = 1
             new ScriptInstruction(OpCodes.Nop,  [Args.Const(2)]));            // 8: nop (sleep 0ms)
 
-        Executor exEq = new Executor(scriptEq);
+        Executor exEq = TestExecutor.Create(scriptEq);
         Assert.True(exEq.ExecuteScript());
         Assert.Equal(VMValue.FromInteger(1), exEq.GetValueInMemory(3));
 
@@ -210,7 +210,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Add,  [Args.Mem(3), Args.Mem(4)]),
             new ScriptInstruction(OpCodes.Nop,  [Args.Const(2)]));
 
-        Executor exLs = new Executor(scriptLs);
+        Executor exLs = TestExecutor.Create(scriptLs);
         Assert.True(exLs.ExecuteScript());
         Assert.Equal(VMValue.FromInteger(1), exLs.GetValueInMemory(3));
 
@@ -226,7 +226,7 @@ public sealed class LogicStressTest
             new ScriptInstruction(OpCodes.Add,  [Args.Mem(3), Args.Mem(4)]),
             new ScriptInstruction(OpCodes.Nop,  [Args.Const(2)]));
 
-        Executor exGr = new Executor(scriptGr);
+        Executor exGr = TestExecutor.Create(scriptGr);
         Assert.True(exGr.ExecuteScript());
         Assert.Equal(VMValue.FromInteger(1), exGr.GetValueInMemory(3));
     }

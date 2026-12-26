@@ -84,7 +84,7 @@ public sealed class BinaryScriptSerializerTest
         var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(AddScript()), out _, FileBytes.AllowDebug);
 
         Assert.NotNull(loaded);
-        var executor = new Executor(loaded);
+        var executor = TestExecutor.Create(loaded);
         Assert.True(executor.ExecuteScript());
         Assert.Equal(VMValue.FromInteger(11), executor.GetValueInMemory(1));
         Assert.Equal(VMValue.FromInteger(6),  executor.GetValueInMemory(2));
@@ -96,7 +96,7 @@ public sealed class BinaryScriptSerializerTest
         var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(FloatScript()), out _, FileBytes.AllowDebug);
 
         Assert.NotNull(loaded);
-        var executor = new Executor(loaded);
+        var executor = TestExecutor.Create(loaded);
         Assert.True(executor.ExecuteScript());
         Assert.Equal(VMValue.FromFloat(8.0m), executor.GetValueInMemory(1));
     }

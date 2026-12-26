@@ -41,7 +41,7 @@ public sealed class OpCodeTableTest
                 var valid = !Errors(code, operands).Any(e => e is ScriptValidationErrorCode.ArgumentCountMismatch
                     or ScriptValidationErrorCode.InvalidArgumentType);
 
-                var executor = new Executor(BuildScript(code, operands));
+                var executor = TestExecutor.Create(BuildScript(code, operands));
                 var output = ErrorOutput.Capture(() => executor.ExecuteScript());
                 var ran = !output.Contains(" 2002 ") && !output.Contains(" 2003 ");
 
