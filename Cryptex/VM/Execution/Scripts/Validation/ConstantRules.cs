@@ -8,13 +8,14 @@ internal static class ConstantRules
 {
     internal static bool NeedsInteger(OpCodes code) => code is OpCodes.Nop or OpCodes.Exit or OpCodes.Crash
         or OpCodes.AddImm or OpCodes.SubImm or OpCodes.MulImm or OpCodes.DivImm or OpCodes.ModImm
-        or OpCodes.Shl or OpCodes.Shr;
+        or OpCodes.Shl or OpCodes.Shr or OpCodes.ArrCreate or OpCodes.ArrAccess or OpCodes.ArrSet;
 
     /// <returns>What is wrong with the value, or <c>null</c> when the opcode can use it.</returns>
     internal static string? FindProblem(OpCodes code, BigInteger value) => code switch
     {
         OpCodes.DivImm or OpCodes.ModImm when value.IsZero => "the divisor is zero",
-        OpCodes.Nop or OpCodes.Shl or OpCodes.Shr when value.Sign < 0 => "it is negative",
+        OpCodes.Nop or OpCodes.Shl or OpCodes.Shr or OpCodes.ArrCreate or OpCodes.ArrAccess or OpCodes.ArrSet
+            when value.Sign < 0 => "it is negative",
         OpCodes.Nop or OpCodes.Shl or OpCodes.Shr when value > int.MaxValue => $"it is above {int.MaxValue}",
         OpCodes.Crash when !IsKnownErrorCode(value) => "it is not a known error code",
         _ => null

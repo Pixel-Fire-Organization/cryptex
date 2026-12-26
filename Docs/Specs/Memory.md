@@ -46,7 +46,7 @@ Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with emp
 
 ## The memory unit [Built]
 
-`ExecutorMemory` is the memory unit: one per executor. It owns every slot, and later every array, and charges each against `ExecutorLimits.MaxMemory`. The default is 64 MiB.
+`ExecutorMemory` is the memory unit: one per executor. It owns every slot and every array, and charges each against `ExecutorLimits.MaxMemory`. The default is 64 MiB.
 
 | Item | Charge |
 |---|---|
@@ -55,10 +55,11 @@ Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with emp
 | String | 24 bytes, and two bytes per UTF-16 unit |
 | Open call | 72 bytes |
 | Argument that waits for its call | 40 bytes and its content |
-| Array [Planned] | Through the same `Charge` method |
+| Array | 64 bytes, 40 for each element, and the content of the elements. Once, however many slots hold it. |
 
 - The charge comes **before** the allocation. One that would pass the limit stops the script with `VM2024`, and nothing is changed.
 - Replacing or emptying a slot gives its charge back.
+- An array gives its charge back when nothing holds it any more. See [Arrays](ArraysAndStrings.md#memory).
 - Each copy of a string or integer is charged in full, although .NET shares the data. This can only overcount.
 - Constants do not count until a script loads them into a slot. The limit on the file size covers them.
 - `Executor.UsedMemory` tells the host what a script uses.

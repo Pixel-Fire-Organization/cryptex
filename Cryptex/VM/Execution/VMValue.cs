@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Cryptex.Exceptions;
 
 namespace Cryptex.VM.Execution;
@@ -13,7 +14,7 @@ public readonly struct VMValue : IEquatable<VMValue>
 
     private readonly long m_smallInteger;
     private readonly decimal m_floatValue;
-    private readonly object? m_content; // A string, or a BigInteger that does not fit in a long.
+    private readonly object? m_content; // A string, an array, or a BigInteger that does not fit in a long.
 
     // What .NET adds to an array or a string, rounded up.
     private const int OBJECT_OVERHEAD = 24;
@@ -45,10 +46,32 @@ public readonly struct VMValue : IEquatable<VMValue>
     public static VMValue FromString(string value)
         => new(VMValueKind.String, 0, 0, value, OBJECT_OVERHEAD + (uint)value.Length * sizeof(char));
 
+    /// <summary>Copies the elements into a new array, for example as the result of a hook.</summary>
+    /// <exception cref="ArgumentException">
+    ///     The elements are of different kinds. <see cref="Undefined" /> fits with every kind.
+    /// </exception>
+    public static VMValue FromArray(params ReadOnlySpan<VMValue> elements)
+    {
+        var array = new VMArray(null, elements.ToArray());
+        foreach (var element in elements)
+        {
+            if (element.IsUndefined)
+                continue;
+            if (array.ElementKind is not VMValueKind.Undefined && array.ElementKind != element.Kind)
+                throw new ArgumentException("All elements of an array must be of the same kind.", nameof(elements));
+            array.ElementKind = element.Kind;
+        }
+
+        return FromArray(array);
+    }
+
+    internal static VMValue FromArray(VMArray array) => new(VMValueKind.Array, 0, 0, array);
+
     public VMValueKind Kind { get; }
 
     /// <summary>
-    ///     The bytes that the value needs besides the slot itself. Kept here, in space that alignment leaves unused,
+    ///     The bytes that the value needs besides the slot itself. 0 for an array, which is charged once and not for
+    ///     each value that holds it. Kept here, in space that alignment leaves unused,
     ///     because the memory asks twice for each write.
     /// </summary>
     internal uint ContentBytes { get; }
@@ -60,6 +83,7 @@ public readonly struct VMValue : IEquatable<VMValue>
     public bool IsInteger   => Kind == VMValueKind.Integer;
     public bool IsFloat     => Kind == VMValueKind.Float;
     public bool IsString    => Kind == VMValueKind.String;
+    public bool IsArray     => Kind == VMValueKind.Array;
 
     public BigInteger AsInteger()
     {
@@ -91,12 +115,23 @@ public readonly struct VMValue : IEquatable<VMValue>
         return (string)m_content!;
     }
 
+    /// <summary>Copies the elements. Later changes by the script do not show in the copy.</summary>
+    public VMValue[] AsArray() => [.. ArrayContent.Items];
+
+    internal VMArray ArrayContent => Kind == VMValueKind.Array
+        ? (VMArray)m_content!
+        : throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
+
+    // Short, because an array can contain itself, or the same large array many times.
+    internal string ToShortString() => IsArray ? $"array({ArrayContent.Items.Length})" : ToString();
+
     /// <summary>
     ///     Returns the canonical string representation of this value, matching the format used
     ///     by the string-based API for backward compatibility:
     ///     <list type="bullet">
     ///         <item>Integer: decimal digits (e.g. <c>"11"</c>, <c>"-6"</c>).</item>
     ///         <item>Float: decimal with preserved scale (e.g. <c>"11.50"</c>, <c>"6.5"</c>).</item>
+    ///         <item>Array: its elements (e.g. <c>"[1, 2]"</c>). An array inside it shows only its length: <c>"[array(3)]"</c>.</item>
     ///     </list>
     /// </summary>
     public override string ToString() =>
@@ -107,6 +142,7 @@ public readonly struct VMValue : IEquatable<VMValue>
                 : IntegerValue.ToString(CultureInfo.InvariantCulture),
             VMValueKind.Float   => m_floatValue.ToString(CultureInfo.InvariantCulture),
             VMValueKind.String  => (string)m_content!,
+            VMValueKind.Array   => $"[{string.Join(", ", ArrayContent.Items.Select(x => x.ToShortString()))}]",
             _                   => string.Empty
         };
 
@@ -121,6 +157,7 @@ public readonly struct VMValue : IEquatable<VMValue>
             VMValueKind.Integer => m_smallInteger == other.m_smallInteger && Equals(m_content, other.m_content),
             VMValueKind.Float   => m_floatValue == other.m_floatValue,
             VMValueKind.String  => (string)m_content! == (string)other.m_content!,
+            VMValueKind.Array   => ReferenceEquals(m_content, other.m_content),
             _                   => true // both Undefined
         };
     }
@@ -135,6 +172,7 @@ public readonly struct VMValue : IEquatable<VMValue>
             VMValueKind.Integer => HashCode.Combine(Kind, m_smallInteger, m_content),
             VMValueKind.Float   => HashCode.Combine(Kind, m_floatValue),
             VMValueKind.String  => HashCode.Combine(Kind, m_content),
+            VMValueKind.Array   => RuntimeHelpers.GetHashCode(m_content),
             _                   => (int)Kind
         };
 

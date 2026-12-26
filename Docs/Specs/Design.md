@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.23 (draft for review) |
+| Version | 0.24 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -130,7 +130,7 @@ Every slot and constant holds a `VMValue`:
 | Float | `decimal` |
 | String | .NET `string` |
 
-[Proposed]: add `Array`. `Object`, a handle to something the app owns, is not part of version 1.
+`Array` is a kind too. `Object`, a handle to something the app owns, is not part of version 1.
 
 ### 5.2 Memory [Built]
 
@@ -255,17 +255,17 @@ Each conditional jump clears the flag, so it needs its own `cmp`. The jump must 
 
 Each call has its own slots, with the arguments in the first ones. See [Functions](Functions.md).
 
-### 6.8 Arrays [Planned]
+### 6.8 Arrays [Built]
 
 | Instruction | Effect | Checks |
 |---|---|---|
 | `arrcreate $A, X` | Creates an array of size X | Size not negative, memory limit |
-| `arraccess $A, $B, X` | `$A` = element X of array `$B` (the reference page calls it `arrget`) | `$B` is an array, index in bounds |
+| `arraccess $A, $B, X` | `$A` = element X of array `$B` | `$B` is an array, index in bounds |
 | `arrset $A, $B, X` | Element X of array `$B` = `[$A]` | As above, memory limit |
 | `arrlen $A, $B` | `$A` = length of `$B` | `$B` is an array |
-| `arrfree $A` | Deletes the array | `$A` is an array |
+| `arrfree $A` | Empties `$A`. Other slots keep the array. | `$A` is an array |
 
-[Proposed]: let the index also come from a slot, so that loops can walk an array.
+The length and the index may come from a slot, so that loops can walk an array. An array holds one kind of value, and `load` shares it instead of copying it. See [Arrays and strings](ArraysAndStrings.md).
 
 ### 6.9 Strings [Planned]
 
@@ -514,7 +514,7 @@ flowchart TD
 
 | Concept | Direction |
 |---|---|
-| Arrays | [Planned] opcodes. [Proposed]: a real value kind held in the memory unit. |
+| Arrays | [Built]: a value kind held in the memory unit |
 | Strings | String values are [Built]; string opcodes are [Planned]. |
 | Threading | [Planned] for v2. Until then an app may run several executors, each with its own memory. |
 | Networking | [Planned] for v2. [Proposed]: opt-in for the app, so no script gets network access by accident. |
@@ -676,3 +676,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.21 | 2026-12-25 | Functions: own slots for each call, `ret` at the end of every chunk, limits on depth and arguments |
 | 0.22 | 2026-12-25 | `reg` and `unreg` dropped, because each call has its own slots |
 | 0.23 | 2026-12-25 | Hooks: classes that inherit from `Hook`, attached to an executor. No objects, no asynchronous hooks and no re-entry in version 1 |
+| 0.24 | 2026-12-25 | Arrays: shared by `load`, one kind for each array, arrays of arrays |

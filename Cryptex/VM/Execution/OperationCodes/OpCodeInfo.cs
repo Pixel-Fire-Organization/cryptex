@@ -1,4 +1,5 @@
 ﻿using Cryptex.VM.Execution.Instructions;
+using Cryptex.VM.Execution.Instructions.ArrayInstructions;
 using Cryptex.VM.Execution.Instructions.BitwiseInstructions;
 using Cryptex.VM.Execution.Instructions.FunctionInstructions;
 using Cryptex.VM.Execution.Instructions.IntegratedFunctionInstructions;
@@ -123,6 +124,11 @@ internal readonly struct OpCodeInfo
         OpCodes.Or => new OpCodeInfo(s_version10, 2, new OrInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
         OpCodes.Xor => new OpCodeInfo(s_version10, 2, new XorInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
         OpCodes.Not => new OpCodeInfo(s_version10, 1, new NotInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.ArrAccess => new OpCodeInfo(s_version10, 3, new ArrAccessInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress | AllowedArgTypes.Constant),
+        OpCodes.ArrCreate => new OpCodeInfo(s_version10, 2, new ArrCreateInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress | AllowedArgTypes.Constant),
+        OpCodes.ArrFree => new OpCodeInfo(s_version10, 1, new ArrFreeInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.ArrLen => new OpCodeInfo(s_version10, 2, new ArrLenInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress),
+        OpCodes.ArrSet => new OpCodeInfo(s_version10, 3, new ArrSetInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress, AllowedArgTypes.MemoryAddress | AllowedArgTypes.Constant),
         OpCodes.Print => new OpCodeInfo(s_version10, 1, new PrintInstruction(), AllowedArgTypes.MemoryAddress),
         OpCodes.Read => new OpCodeInfo(s_version10, 1, new ReadInstruction(), AllowedArgTypes.MemoryAddress),
         OpCodes.ReadLine => new OpCodeInfo(s_version10, 1, new ReadLineInstruction(), AllowedArgTypes.MemoryAddress),

@@ -25,11 +25,13 @@ internal static class HookType<T>
                 return VMValueKind.Float;
             if (typeof(T) == typeof(string))
                 return VMValueKind.String;
+            if (typeof(T) == typeof(VMValue[]))
+                return VMValueKind.Array;
             if (typeof(T) == typeof(NoResult))
                 return VMValueKind.Undefined;
 
             throw new NotSupportedException(
-                $"{typeof(T)} cannot be used in a hook. Use int, long, BigInteger, decimal or string.");
+                $"{typeof(T)} cannot be used in a hook. Use int, long, BigInteger, decimal, string or VMValue[].");
         }
     }
 
@@ -51,6 +53,8 @@ internal static class HookType<T>
             return (T)(object)value.AsInteger();
         if (typeof(T) == typeof(decimal))
             return (T)(object)value.AsFloat();
+        if (typeof(T) == typeof(VMValue[]))
+            return (T)(object)value.AsArray();
 
         return (T)(object)value.AsString();
     }
@@ -68,6 +72,11 @@ internal static class HookType<T>
         if (typeof(T) == typeof(NoResult))
             return VMValue.Undefined;
 
-        return VMValue.FromString((string?)(object?)value ?? throw new InvalidOperationException("The hook returned null."));
+        if (value is null)
+            throw new InvalidOperationException("The hook returned null.");
+
+        return typeof(T) == typeof(VMValue[])
+            ? VMValue.FromArray((VMValue[])(object)value)
+            : VMValue.FromString((string)(object)value);
     }
 }

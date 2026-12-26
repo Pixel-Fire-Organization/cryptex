@@ -10,17 +10,18 @@ Every slot and every constant holds one `VMValue`. Design sections 5.1 and 5.4.
 | `Integer` | 1 | A whole number of any size | `long`, or `BigInteger` if it does not fit |
 | `Float` | 2 | A decimal number | `decimal` |
 | `String` | 3 | Text | .NET `string` (UTF-16) |
+| `Array` | 4 | Values of one kind. See [Arrays and strings](ArraysAndStrings.md). | An object that is shared |
 
-The number is stored in script files, so it must not change.
+The number is stored in script files, so it must not change. A constant cannot be an `Array`.
 
-[Proposed]: add `Array`. See [Arrays and strings](ArraysAndStrings.md). `Object`, a handle to something the application owns, is not part of version 1.
+`Object`, a handle to something the application owns, is not part of version 1.
 
 There is no boolean kind. The JavaScript front end uses the integers 1 and 0.
 
 ## Rules
 
 - **No hidden conversions.** An instruction that needs an integer fails on a float and the other way round, with `VM2011`. [`itof` and `ftoi`](../OpCodes/Math/IToF.md) will convert on request [Planned].
-- **Values are copied.** `load $1, $0` gives `$1` its own value. A later change of `$0` does not affect it.
+- **Values are copied.** `load $1, $0` gives `$1` its own value. A later change of `$0` does not affect it. Only an array is shared.
 - **A slot can change kind.** Loading a string over an integer is allowed.
 - **Equality** needs the same kind: the integer 1 and the float 1.0 are not equal as `VMValue`, and `cmp` refuses to compare them.
 
@@ -88,11 +89,11 @@ A read-only struct. Its default value is `Undefined`.
 
 | Member | Behaviour |
 |---|---|
-| `FromInteger`, `FromFloat`, `FromString` | Create a value |
-| `Kind`, `IsUndefined`, `IsInteger`, `IsFloat`, `IsString` | Tell the kind |
-| `AsInteger`, `AsFloat`, `AsString` | Return the content, or fail with `VM2011` if the kind is different |
-| `ToString` | Digits, digits with scale, the text itself, or an empty string for `Undefined`. Always with a dot as decimal separator. |
-| `Equals`, `==`, `!=`, `GetHashCode` | Compare kind and content. Two `Undefined` values are equal. |
+| `FromInteger`, `FromFloat`, `FromString`, `FromArray` | Create a value |
+| `Kind`, `IsUndefined`, `IsInteger`, `IsFloat`, `IsString`, `IsArray` | Tell the kind |
+| `AsInteger`, `AsFloat`, `AsString`, `AsArray` | Return the content, or fail with `VM2011` if the kind is different. `AsArray` copies the elements. |
+| `ToString` | Digits, digits with scale, the text itself, `[1, 2]` for an array, or an empty string for `Undefined`. Always with a dot as decimal separator. |
+| `Equals`, `==`, `!=`, `GetHashCode` | Compare kind and content. Two `Undefined` values are equal. Arrays are equal only if they are the same array. |
 
 ```csharp
 VMValue value = VMValue.FromInteger(5);
@@ -100,4 +101,4 @@ if (value.IsInteger)
     Console.WriteLine(value.AsInteger() + 1);
 ```
 
-A `VMValue` takes 40 bytes on a 64-bit system, because it has room for all kinds at once. The digits of large integers and the text of strings are stored outside it.
+A `VMValue` takes 40 bytes on a 64-bit system, because it has room for all kinds at once. The digits of large integers and the text of strings and the elements of arrays are stored outside it.

@@ -37,6 +37,7 @@ public sealed class HookSignatureTest
     [InlineData("a::b(object)")]
     [InlineData("a::b() ->")]
     [InlineData("a::b() -> void")]
+    [InlineData("a::b(int[])")]
     [InlineData("a::b() int")]
     [InlineData("a::b() -> int -> int")]
     [InlineData("a::b(int)(int)")]

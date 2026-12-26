@@ -7,4 +7,7 @@ public enum VMValueKind : byte
     Integer = 1,
     Float = 2,
     String = 3,
+
+    /// <summary>Exists only while a script runs. A constant cannot be an array.</summary>
+    Array = 4,
 }

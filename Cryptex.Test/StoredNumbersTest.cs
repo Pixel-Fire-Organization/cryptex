@@ -51,6 +51,6 @@ public sealed class StoredNumbersTest
 
     [Fact]
     public void ValueKinds_KeepTheirNumbers() => Assert.Equal(
-        [(VMValueKind.Undefined, 0), (VMValueKind.Integer, 1), (VMValueKind.Float, 2), (VMValueKind.String, 3)],
+        [(VMValueKind.Undefined, 0), (VMValueKind.Integer, 1), (VMValueKind.Float, 2), (VMValueKind.String, 3), (VMValueKind.Array, 4)],
         Enum.GetValues<VMValueKind>().Select(x => (x, (int)x)));
 }

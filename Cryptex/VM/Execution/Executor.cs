@@ -221,7 +221,8 @@ public sealed class Executor
             throw new VMRuntimeException(ErrorCodes.VM2034_HookSignatureMismatch);
 
         m_calls.DropArguments();
-        m_memory.SetSlot(resultSlot, result);
+        // Always a copy: the hook may keep the array, or return one of an earlier run.
+        m_memory.SetSlot(resultSlot, m_memory.Import(result));
     }
 
     /// <summary>Goes back to the caller. In the chunk where the run started it ends the script.</summary>
