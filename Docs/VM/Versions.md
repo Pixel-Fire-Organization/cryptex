@@ -14,6 +14,7 @@ Versions have the form `major.minor`. A script runs only on a VM with the **same
 
 - **Newer minor on an older VM is rejected.** A minor version may change an instruction to close a weakness. An older VM would run the unpatched instruction.
 - **Another major version is rejected** in both directions. Moving a script to a new major version means rebuilding it from its source.
+- Version 0.1 is for testing before 1.0. The rule is the same, so its scripts have to be compiled again for 1.0.
 - It follows that there is no "run it anyway" mode.
 
 ## What may change in each kind of version
@@ -32,7 +33,7 @@ A VM keeps only the latest behaviour of each instruction. [Built] A 1.0 script o
 
 ## In the code
 
-- `VMVersion` holds a major and a minor number. `Executor.VM_VERSION` is 1.0, and new scripts get the current version.
+- `VMVersion` holds a major and a minor number. `Executor.VM_VERSION` is 0.1, the first version, and new scripts get the current version.
 - `VMVersion.CanRun` is the rule above.
 - The loader refuses an incompatible file from its [header](../Specs/BinaryFormat.md), before it reads the content.
 - `ScriptValidator.Validate` reports `IncompatibleVersion` or `InvalidVersion` and stops there, because opcodes may mean something else in another version.

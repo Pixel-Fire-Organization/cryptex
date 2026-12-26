@@ -9,6 +9,20 @@
         <IsAotCompatible>true</IsAotCompatible>
     </PropertyGroup>
 
+    <PropertyGroup>
+        <IsPackable>true</IsPackable>
+        <Description>A virtual machine that runs scripts in .NET applications, with limits for time and memory, and hooks for the functions that the application offers.</Description>
+        <PackageTags>scripting;vm;interpreter;embedded;aot</PackageTags>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!-- Not every public member needs a comment. -->
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+
     <ItemGroup>
         <PackageReference Include="MessagePack" Version="3.1.9"/>
     </ItemGroup>

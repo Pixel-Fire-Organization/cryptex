@@ -123,6 +123,10 @@ internal static class ScriptFiles
             // The message starts with "(line,column): ".
             throw new ToolException(ExitCodes.REFUSED, path + ex.Message);
         }
+        catch (PlatformNotSupportedException ex)
+        {
+            throw new ToolException(ExitCodes.REFUSED, $"{path}: {ex.Message}");
+        }
         catch (InvalidOperationException ex)
         {
             // Limits that are smaller than usual can make the validator refuse the result.

@@ -13,6 +13,8 @@ public sealed class VMVersionTest
     }
 
     [Theory]
+    [InlineData("0.1", "0.1", true)]
+    [InlineData("0.1", "1.0", false)]
     [InlineData("1.0", "1.0", true)]
     [InlineData("1.0", "1.1", true)]
     [InlineData("1.0", "2.0", false)]

@@ -5,7 +5,6 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <IsPackable>false</IsPackable>
         <PublishAot>true</PublishAot>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <!-- Report each warning inside a package instead of one per package. -->
@@ -13,7 +12,24 @@
         <InvariantGlobalization>true</InvariantGlobalization>
         <!-- The front ends are programs too, and not published on their own here. -->
         <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+        <!-- Roslyn brings translations, which the tool does not use. -->
+        <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     </PropertyGroup>
+
+    <!-- The package is a dotnet tool. -->
+    <PropertyGroup>
+        <IsPackable>true</IsPackable>
+        <PackAsTool>true</PackAsTool>
+        <ToolCommandName>cryptex</ToolCommandName>
+        <Description>The command line tool of Cryptex. Compiles C#, JavaScript, Lua, Python and text assembly into scripts, checks them and runs them.</Description>
+        <PackageTags>scripting;vm;compiler;cli</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.md;THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+        <!-- The parsers of Python for platforms other than the one that builds. -->
+        <None Condition="'$(OtherPythonParsers)' != ''" Include="$(OtherPythonParsers)/*cryptex_python.*" Link="%(Filename)%(Extension)" CopyToPublishDirectory="Always" />
+    </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\Cryptex\Cryptex.csproj" />

@@ -20,7 +20,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `UsedMemory` | The bytes counted against `ExecutorLimits.MaxMemory` |
 | `GetValueInMemory(slot)` | One slot, `Undefined` if it is empty. After a run that ended inside a call these are the slots of the called chunk. |
 | `DumpMemory()` | All filled slots of the same chunk as text |
-| `VM_VERSION` | The version of this VM, 1.0. See [Versions](../VM/Versions.md). |
+| `VM_VERSION` | The version of this VM, 0.1. See [Versions](../VM/Versions.md). |
 
 ### Results of `ExecuteScript` and `ExecuteChunk`
 

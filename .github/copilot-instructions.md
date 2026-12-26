@@ -14,6 +14,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 - **PythonTranspiler** and **PythonTranspiler.Tests** — compiles a subset of Python 3 into scripts, and its tests. Differences are listed in `Docs/Specs/Python.md`. `Native/` has C code that the build compiles, so a C compiler is needed.
 - **Cryptex.Cli** and **Cryptex.Cli.Tests** — the command line tool `cryptex`, and tests that start it as a process. `CRYPTEX_PROGRAM` names another program to test, such as the native one.
 - **Cryptex.TranspilerTesting** — shared tests that every source language passes, see `Docs/Specs/Testing.md`.
+- **Cryptex.PackageTest** — small program that CI builds against the finished packages `Cryptex` and `Cryptex.Cli`. Not in the solution.
 - **Cryptex.AotTest** — small program that CI builds with Native AOT and runs.
 - **Cryptex.Benchmarks** — BenchmarkDotNet benchmarks for every instruction.
 - **CryptexTester** — Console application for manually exercising the library.

@@ -8,7 +8,7 @@ namespace Cryptex.VM.Execution;
 
 public sealed class Executor
 {
-    public static VMVersion VM_VERSION { get; } = new(1, 0); // This must be changed on each publish.
+    public static VMVersion VM_VERSION { get; } = new(0, 1); // This must be changed on each publish, with the version in Directory.Build.props.
 
     private readonly ExecutorMemory m_memory;
     private readonly CallStack m_calls;
