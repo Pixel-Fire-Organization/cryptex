@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.33 (draft for review) |
+| Version | 0.34 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -564,7 +564,7 @@ All front ends produce a shared form, and `Cryptex.Compiler` turns it into a scr
 ### 13.2 Next [Proposed]
 
 - [C#](CSharp.md), [Lua](Lua.md) and [Python](Python.md) are built. A call of an unknown function is looked up in the hook table of the script, in every language.
-- Keep front ends as separate packages, so the runtime stays small.
+- Front ends are not in the runtime package, so it stays small. The tool `Cryptex.Cli` contains them.
 
 ## 14. Tooling and distribution
 
@@ -581,8 +581,8 @@ flowchart TD
     NAT --> FFI["C, C++, Python, Rust and others"]
 ```
 
-- **.NET apps** reference the managed library from a NuGet package [Planned]. It is marked `IsAotCompatible`, so it works in both JIT and AOT apps and keeps the C# API.
-- **No AOT binaries are needed in the package** [Proposed]. When an app is published with Native AOT, its compiler compiles the managed library into the app. Swapping in a precompiled native DLL would not work as a reference: it has no .NET API, only C exports, and it carries its own runtime. A test app published with AOT and referencing the core library ran correctly.
+- **.NET apps** reference the managed library from the NuGet package `Cryptex` [Built]. It is marked `IsAotCompatible`, so it works in both JIT and AOT apps and keeps the C# API.
+- **No AOT binaries are in the package.** When an app is published with Native AOT, its compiler compiles the managed library into the app. Swapping in a precompiled native DLL would not work as a reference: it has no .NET API, only C exports, and it carries its own runtime. A test app published with AOT and referencing the core library ran correctly.
 - **Other languages** load the native library through C bindings. It cannot be unloaded once loaded ([Microsoft](https://learn.microsoft.com/dotnet/core/deploying/native-aot/libraries)).
 
 Rules for all Cryptex code:
@@ -690,3 +690,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.31 | 2026-12-26 | C# front end, error codes 2041 and 2042 |
 | 0.32 | 2026-12-26 | Lua front end, error code 2043 |
 | 0.33 | 2026-12-26 | Python front end |
+| 0.34 | 2026-12-26 | NuGet packages `Cryptex` and `Cryptex.Cli` |

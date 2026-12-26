@@ -89,6 +89,15 @@ Script script = PythonTranspiler.Compilation.ScriptCompiler.Compile(source);
 Python 3 with integers of any size, floats, strings, f-strings, `None`, lists, slices, comprehensions, functions and hooks.
 Type hints are optional, but checked. [Python](Docs/Specs/Python.md) lists what is supported and each difference.
 
+## Packages
+
+| Package       | Content                                                               |
+|---------------|-----------------------------------------------------------------------|
+| `Cryptex`     | The runtime, for applications                                         |
+| `Cryptex.Cli` | The command line tool `cryptex`, a `dotnet` tool with all front ends |
+
+[Distribution](Docs/Specs/Distribution.md) tells how to install them.
+
 ## CI / Workflows
 
 | Workflow                                                                | Trigger | What it does                                                             |
@@ -96,7 +105,8 @@ Type hints are optional, but checked. [Python](Docs/Specs/Python.md) lists what 
 | [.NET Core Build](.github/workflows/dotnet-build.yml)                   | Push    | Restore → Build → Unit tests                                             |
 | [Stress Tests & Benchmarks](.github/workflows/stress-and-benchmark.yml) | Push    | Stress tests + BenchmarkDotNet benchmarks; results uploaded as artifacts |
 | [Native AOT](.github/workflows/aot.yml)                                 | Push    | AOT build of the library and front ends on four platforms, then runs it  |
-| [Publish](.github/workflows/publish-cryptex-lib.yml)                    | Manual  | AOT publish for win-x64, linux-x64, osx-arm64, osx-x64                   |
+| [Packages](.github/workflows/packages.yml)                              | Push    | Builds the NuGet packages, installs and uses them on Windows and Linux   |
+| [Publish](.github/workflows/publish-cryptex-lib.yml)                    | Manual  | AOT publish for four platforms, and the NuGet packages                   |
 
 ## Stress Tests
 
@@ -143,3 +153,7 @@ dotnet restore
 dotnet build --configuration Release
 dotnet test --configuration Release
 ```
+
+## Licence
+
+[MIT](LICENSE)

@@ -39,11 +39,40 @@ flowchart TD
     NATIVE --> B["C, C++, Python, Rust and others"]
 ```
 
-### .NET: NuGet package [Planned]
+### .NET: NuGet packages [Built]
 
-- One managed library, marked `IsAotCompatible`, for normal and AOT applications.
-- No precompiled native files in it [Proposed]. When an application is published with AOT, its compiler compiles the managed library into it. A native DLL would offer no .NET API and would carry a second runtime.
-- Front ends are separate packages [Proposed].
+| Package | Content |
+|---|---|
+| `Cryptex` | The runtime: loads, validates and runs scripts. Depends only on MessagePack. |
+| `Cryptex.Cli` | The [command line tool](CommandLine.md) `cryptex`, as a `dotnet` tool. Contains all front ends. |
+
+There are no others. An application loads scripts that the tool has compiled, so it does not carry a compiler.
+
+- `Cryptex` is one managed library, marked `IsAotCompatible`, for normal and AOT applications.
+- It has no precompiled native files. When an application is published with AOT, its compiler compiles the managed library into it. A native DLL would offer no .NET API and would carry a second runtime.
+- `Cryptex.Cli` is one package for all platforms, and runs on the installed .NET 10. Only the [parser of Python](Python.md#the-parser) is native. The package has it for `win-x64` and for `linux-x64` with glibc. On other platforms, a Python script is refused with a message.
+- The licence is MIT. `THIRD-PARTY-NOTICES.txt` in `Cryptex.Cli` names the software of others in it.
+
+**Version.** The package `1.0.x` contains the VM `1.0`: major and minor are the same, and the third number is for fixes. Both packages always have the same version. `Directory.Build.props` holds it for local builds, and a release takes it from its tag.
+
+**Debug symbols.** The packages of a pre-release contain them. Those of any other release do not.
+
+**Installing.** The packages are in the GitHub Packages of the organization. That feed needs a GitHub token with `read:packages`, also for public packages:
+
+```bash
+dotnet nuget add source https://nuget.pkg.github.com/Pixel-Fire-Organization/index.json --name cryptex --username <user> --password <token>
+dotnet add package Cryptex
+dotnet tool install --global Cryptex.Cli
+```
+
+Use [package source mapping](https://learn.microsoft.com/nuget/consume-packages/package-source-mapping) for `Cryptex` and `Cryptex.*`, so that a package with the same name on nuget.org is never taken instead.
+
+**Test.** On every push, the workflow `packages.yml` builds both packages. On Windows and Linux it then installs the tool, compiles one script of each language, and runs them in `Cryptex.PackageTest`, an AOT program that only references the package.
+
+```bash
+bash .github/scripts/pack.sh "$PWD/packages" false     # true: with debug symbols
+bash .github/scripts/test-packages.sh packages false
+```
 
 ### Other languages: C bindings [Proposed]
 
@@ -74,10 +103,12 @@ Open questions: names and exact signatures, who frees returned text, and which t
 
 The workflow `publish-cryptex-lib.yml` is started by hand with a tag name.
 
-1. Inspect the code with ReSharper.
-2. Create a GitHub release for the tag, unless it exists.
-3. Publish `Cryptex` with AOT for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, with warnings as errors.
-4. Attach the four files to the release.
-5. If publishing fails, delete a release that this run created.
+1. Read the version from the tag, such as `v1.0.0`, or `v1.1.0-beta.1` for a pre-release. Other tags are refused, and so is a version that does not fit the VM.
+2. Inspect the code with ReSharper, and build and test the packages.
+3. Create a GitHub release for the tag, unless it exists.
+4. Publish `Cryptex` with AOT for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, with warnings as errors.
+5. Attach the four files to the release.
+6. Attach the packages, and push them to GitHub Packages.
+7. If publishing fails, delete a release that this run created.
 
-The files are named `MyLibrary-<platform>`, which looks like a placeholder that was never changed. They export no functions, so they cannot be used yet ([G16](ImplementationGaps.md)).
+The native files are named `MyLibrary-<platform>`, which looks like a placeholder that was never changed. They export no functions, so they cannot be used yet ([G16](ImplementationGaps.md)).

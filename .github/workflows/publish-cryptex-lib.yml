@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release-tag-name:
-        description: 'Tag name for the release (e.g., v1.0.0)'
+        description: 'Tag name for the release (e.g., v1.0.0, or v1.1.0-beta.1 for a pre-release)'
         required: true
         type: string
       is-prerelease:
@@ -19,6 +19,39 @@ permissions:
   actions: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    name: Read the version
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - name: Read the version from the tag name
+        id: read
+        env:
+          TAG: ${{ inputs.release-tag-name }}
+          IS_PRERELEASE: ${{ inputs.is-prerelease }}
+        shell: bash
+        run: |
+          version="${TAG#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$TAG' is not a version such as v1.0.0 or v1.1.0-beta.1."; exit 1
+          fi
+          # NuGet knows a pre-release only by its version.
+          if [[ "$version" == *-* ]]; then has_suffix=true; else has_suffix=false; fi
+          if [ "$has_suffix" != "$IS_PRERELEASE" ]; then
+            echo "::error::A pre-release needs a version such as v1.1.0-beta.1, and any other release one such as v1.1.0."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  packages:
+    name: Packages
+    needs: version
+    uses: ./.github/workflows/packages.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      # Only a pre-release has them.
+      debug-symbols: ${{ inputs.is-prerelease }}
+
   pre-publish:
     runs-on: ubuntu-latest
     name: Pre-publish
@@ -41,7 +74,7 @@ jobs:
   create-release-tag:
     runs-on: ubuntu-latest
     name: Create release tag
-    needs: pre-publish
+    needs: [ pre-publish, packages ]
     outputs:
       release_created: ${{ steps.create_release.outputs.created_new }}
     
@@ -126,10 +159,43 @@ jobs:
         run: |
           gh release upload ${{ inputs.release-tag-name }} "./publish-folder/out/MyLibrary-${{ matrix.rid }}${{ matrix.ext }}" --clobber
 
+  # Last, because a feed keeps a version for good.
+  publish-packages:
+    runs-on: ubuntu-latest
+    name: Publish packages
+    needs: publish-aot
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Download the packages
+        uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.release-tag-name }}
+        run: gh release upload "$TAG" packages/*.nupkg --clobber
+
+      - name: Push to GitHub Packages
+        env:
+          TOKEN: ${{ github.token }}
+          FEED: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+        run: dotnet nuget push "packages/*.nupkg" --source "$FEED" --api-key "$TOKEN" --skip-duplicate
+
   cleanup-failed-release:
     runs-on: ubuntu-latest
     name: Cleanup on Failure
-    needs: [ create-release-tag, publish-aot ]
+    needs: [ create-release-tag, publish-aot, publish-packages ]
     if: ${{ failure() && needs.create-release-tag.result == 'success' && needs.create-release-tag.outputs.release_created == 'true' }}
     
     steps:

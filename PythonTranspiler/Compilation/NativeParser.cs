@@ -56,7 +56,22 @@ internal static unsafe partial class NativeParser
     /// <param name="source">What is parsed. Has the same length.</param>
     /// <param name="failure">What is wrong.</param>
     /// <returns>The root of the tree, or <c>null</c> if the source is wrong.</returns>
+    /// <exception cref="PlatformNotSupportedException">There is no parser for this platform.</exception>
     internal static SyntaxNode? Parse(SourceText text, string source, out Failure failure)
+    {
+        try
+        {
+            return ParseNative(text, source, out failure);
+        }
+        // The first call can also be the one that fills the static fields.
+        catch (Exception ex) when (((ex as TypeInitializationException)?.InnerException ?? ex) is DllNotFoundException or BadImageFormatException)
+        {
+            throw new PlatformNotSupportedException(
+                $"Python scripts cannot be compiled on this platform ({RuntimeInformation.RuntimeIdentifier}), because its parser is missing.", ex);
+        }
+    }
+
+    private static SyntaxNode? ParseNative(SourceText text, string source, out Failure failure)
     {
         failure = default;
         fixed (char* characters = source)

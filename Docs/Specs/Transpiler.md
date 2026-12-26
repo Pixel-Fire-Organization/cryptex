@@ -158,7 +158,7 @@ label9:
 
 ## Next steps [Proposed]
 
-- **Separate packages** for front ends, so that the runtime stays small.
+- **No front end in the runtime package**, so that it stays small. The tool `Cryptex.Cli` contains them.
 
 ## Requirements for a front end
 
