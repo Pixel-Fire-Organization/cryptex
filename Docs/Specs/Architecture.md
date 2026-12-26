@@ -49,6 +49,7 @@ Two rules follow from the design:
 | `Cryptex.Test` | xUnit | Unit and stress tests of the VM |
 | `JavaScriptTranspiler.Tests` | xUnit | Tests of the front end |
 | `Cryptex.Benchmarks` | BenchmarkDotNet | Speed of each instruction |
+| `Cryptex.AotTest` | Console app | Built with Native AOT and run by CI |
 
 Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`) and Acornima 1.9.6 (`JavaScriptTranspiler`).
 

@@ -6,10 +6,10 @@ Tests, benchmarks and automation. Design section 14.4. [Built]
 
 | Project | Tests | Covers |
 |---|---:|---|
-| `Cryptex.Test` | 254 | Every built instruction (`mod` only in a stress test), memory, executor, loader, serializers, validator, stress |
-| `JavaScriptTranspiler.Tests` | 65 | Expressions, conditions, loops, scope, rejected code, positions, stress |
+| `Cryptex.Test` | 437 | Every built instruction (`mod` only in a stress test), memory, executor, loader, binary format, validator, stress |
+| `JavaScriptTranspiler.Tests` | 102 | Expressions, conditions, loops, scope, rejected code, positions, stress |
 
-All pass on `d52e7f4`.
+`Cryptex.AotTest` is not a test project but a small program. CI builds it with Native AOT on each platform and runs it, because the tests above run only on the normal runtime. See [Distribution](Distribution.md).
 
 ```bash
 dotnet test --configuration Release
@@ -27,16 +27,6 @@ The design requires point 2. The rest follows the contributor rules, except poin
 5. That a rejected instruction changed nothing.
 
 Build test scripts with the helpers in `Args` (`Mem`, `Const`, `Label`, `Build`).
-
-### Missing tests
-
-Existing defects passed all tests, which shows what is not covered:
-
-| Test | Would find |
-|---|---|
-| The transpiler as an AOT build in CI | Code that works only on the normal runtime. Checked by hand so far. |
-
-The numbers refer to [Design](Design.md), appendix A, and [Implementation gaps](ImplementationGaps.md).
 
 ### Stress tests
 

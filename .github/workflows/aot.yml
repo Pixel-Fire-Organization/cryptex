@@ -1,0 +1,43 @@
+name: Native AOT
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  aot:
+    name: Native AOT (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      # publish-cryptex-lib.yml also builds for osx-arm64 and osx-x64. They are left out here because the hosted macOS
+      # runners are expensive. Add them again with a self-hosted runner.
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Linux AOT dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      # The project treats every warning as an error.
+      - name: Publish with Native AOT
+        run: dotnet publish Cryptex.AotTest -c Release -r ${{ matrix.rid }} --output aot
+
+      - name: Run the checks
+        shell: bash
+        run: ./aot/Cryptex.AotTest

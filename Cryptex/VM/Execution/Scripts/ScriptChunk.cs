@@ -1,10 +1,8 @@
 ﻿using Cryptex.Exceptions;
 using Cryptex.VM.Execution.OperationCodes;
-using MessagePack;
 
 namespace Cryptex.VM.Execution.Scripts;
 
-[MessagePackObject(true)]
 public sealed class ScriptChunk
 {
     public ScriptChunk(string chunkName, ScriptInstruction[] instructions)

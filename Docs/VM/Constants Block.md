@@ -91,6 +91,6 @@ for (var i = 0; i < composer.ConstantCount; i++)
 
 As of `d52e7f4`:
 
-- `Script.ConstantsBlock` is marked `[IgnoreMember]`, so MessagePack skips it. The [binary format](../Specs/BinaryFormat.md) stores the constants next to the script. The JSON serializer does not, and loses them.
+- The [binary format](../Specs/BinaryFormat.md) stores the constants next to the script, not inside it.
 - An `Undefined` constant is accepted. Loading it empties the slot.
 - The block is not checked for duplicates. The JavaScript compiler removes them itself.

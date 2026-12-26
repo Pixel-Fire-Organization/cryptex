@@ -105,9 +105,10 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void Deserialize_FallsBackToLegacyFormat()
     {
-        // Simulate a file written by the old ScriptFileLoader (raw MessagePack, no magic, no constants).
+        // A file written by the old ScriptFileLoader: raw MessagePack, no magic, no constants.
         var original = EmptyScript();
-        var legacyBytes = MessagePackSerializer.Serialize(original);
+        var legacyBytes = MessagePackSerializer.ConvertFromJson(
+            """{"VMVersion":1,"ScriptName":"empty_script","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""");
 
         var loaded = BinaryScriptSerializer.Deserialize(legacyBytes, out _);
 
@@ -123,5 +124,36 @@ public sealed class BinaryScriptSerializerTest
         byte[] corrupt = [0x43, 0x52, 0x58, 0x42, 0xFF, 0xFE, 0xFD];
 
         Assert.Null(BinaryScriptSerializer.Deserialize(corrupt, out _));
+    }
+
+    // Written by the MessagePack formatters that Cryptex used before it wrote the fields itself.
+    private const string SAVED_FILE =
+        "4352584282A653637269707484A9564D56657273696F6E01AA5363726970744E616D65A464656D6FAE456E747279506F696E" +
+        "744E616D65A46D61696EA64368756E6B739282AC496E737472756374696F6E739382A4436F64652AA4417267739282A55661" +
+        "6C7565CCC8A4547970650282A556616C756500A4547970650182A4436F64653FA4417267739282A556616C7565FFA4547970" +
+        "650282A556616C7565CE00011170A4547970650382A4436F646501A44172677390A94368756E6B4E616D65A46D61696E82AC" +
+        "496E737472756374696F6E7390A94368756E6B4E616D65A5C3BC6EC3AFA9436F6E7374616E74739482A44B696E6401A55661" +
+        "6C7565A42D33303082A44B696E6402A556616C7565A4312E353082A44B696E6403A556616C7565A574C3AB787482A44B696E" +
+        "6400A556616C7565A0";
+
+    [Fact]
+    public void SavedBytes_DoNotChange()
+    {
+        var script = new Script("demo",
+        [
+            new ScriptChunk("main",
+            [
+                new ScriptInstruction(OpCodes.Load, [Args.Mem(200), Args.Const(0)]),
+                new ScriptInstruction(OpCodes.ShrMem, [Args.Mem(-1), Args.Label(70_000)]),
+                new ScriptInstruction(OpCodes.Nop)
+            ]),
+            new ScriptChunk("ünï", [])
+        ], [VMValue.FromInteger(-300), VMValue.FromFloat(1.50m), VMValue.FromString("tëxt"), VMValue.Undefined]);
+
+        Assert.Equal(SAVED_FILE, Convert.ToHexString(BinaryScriptSerializer.Serialize(script)));
+
+        var loaded = BinaryScriptSerializer.Deserialize(Convert.FromHexString(SAVED_FILE), out _);
+        Assert.NotNull(loaded);
+        Assert.Equal(SAVED_FILE, Convert.ToHexString(BinaryScriptSerializer.Serialize(loaded)));
     }
 }
