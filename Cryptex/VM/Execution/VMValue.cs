@@ -179,8 +179,14 @@ public readonly struct VMValue : IEquatable<VMValue>
         };
 
     /// <inheritdoc cref="Equals(VMValue)" />
-    public static bool operator ==(VMValue left, VMValue right) => left.Equals(right);
+    public static bool operator ==(VMValue left, VMValue right)
+    {
+        return left.Equals(right);
+    }
 
     /// <inheritdoc cref="Equals(VMValue)" />
-    public static bool operator !=(VMValue left, VMValue right) => !left.Equals(right);
+    public static bool operator !=(VMValue left, VMValue right)
+    {
+        return !left.Equals(right);
+    }
 }

@@ -40,7 +40,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | Both operands are MemoryAddress | `VM2003` | Built |
 | Slots are in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
 | Both slots are filled with numbers of the same kind | `VM2011` | Built |
-| A jump follows | Validation error, code not assigned | Missing. The check is [Proposed] for the validator. |
+| Each conditional jump has its comparison | Validation error `MissingComparison` | Built |
 
 ## Flags
 

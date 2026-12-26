@@ -6,7 +6,7 @@ The sandbox limits what a script can do **through Cryptex**. It cannot make an u
 
 ## Gates
 
-An untrusted file passes these in order. Attach is [Proposed]. Each assumes that the one before it may have missed something.
+An untrusted file passes these in order. Each assumes that the one before it may have missed something.
 
 | Gate | Stops | Spec |
 |---|---|---|
@@ -23,7 +23,7 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 |---|---|
 | No access to raw memory. Scripts name slots only. | [Built] |
 | Byte limit on memory | [Built] |
-| Every instruction checks its inputs | [Planned], partly built |
+| Every instruction checks its inputs | [Built] |
 | Altered release files are noticed | [Built] |
 | Instruction budget and cancellation | [Built] |
 | Cap on the wait of `nop` | [Built] |
@@ -31,7 +31,7 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 | Cap on the highest slot number | [Built] |
 | No exception escapes the executor | [Built] |
 | Console only if the host enables it | [Built] |
-| Patched serialization library | [Proposed] |
+| Patched serialization library | [Built] |
 
 > [!WARNING]
 > The instruction budget is off by default. Set one, or cancel the run, before you run untrusted scripts.

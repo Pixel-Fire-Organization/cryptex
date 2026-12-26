@@ -58,7 +58,7 @@ flowchart TD
 
 The next instruction is the following one, unless the instruction chooses another: a jump inside the chunk, or `call` and `ret` in another chunk. The executor checks the target. One loop runs all chunks, see [Functions](Functions.md). An instruction that fails leaves the changes of earlier instructions in place; there is no rollback.
 
-## Checks in every instruction [Planned, partly built]
+## Checks in every instruction [Built]
 
 Each instruction checks its inputs in this order before it changes anything:
 

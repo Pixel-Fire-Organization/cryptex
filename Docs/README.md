@@ -34,23 +34,23 @@ A page may explain a consequence of the design in more detail than the design do
 | Page | Contents | Status |
 |---|---|---|
 | [Design](Specs/Design.md) | The main design document | |
-| [Architecture](Specs/Architecture.md) | Components, projects and the life of a script | Built, parts planned |
-| [Values](Specs/Values.md) | Integers, floats, strings, empty slots | Built, small integers planned |
-| [Memory](Specs/Memory.md) | Slots, pages and limits | Slots built, limits planned |
+| [Architecture](Specs/Architecture.md) | Components, projects and the life of a script | Built |
+| [Values](Specs/Values.md) | Integers, floats, strings, empty slots | Built |
+| [Memory](Specs/Memory.md) | Slots, pages and limits | Built |
 | [Script model](Specs/ScriptModel.md) | Script, chunk, instruction, operand | Built |
 | [Composer](Specs/Composer.md) | Building and editing scripts in code | Built |
-| [Binary format](Specs/BinaryFormat.md) | The bytes of a script file | Built, header additions proposed |
+| [Binary format](Specs/BinaryFormat.md) | The bytes of a script file | Built |
 | [Loading](Specs/Loading.md) | Reading and saving scripts | Built |
-| [Validation](Specs/Validation.md) | Checks before a script runs | Built, partial |
-| [Execution](Specs/Execution.md) | The executor, the run loop, rules for instructions | Built, partial |
-| [Errors](Specs/Errors.md) | Fatal and recoverable errors | Built, partial |
-| [Console input and output](Specs/ConsoleIO.md) | Printing, reading and messages | Built, switch proposed |
-| [Functions](Specs/Functions.md) | Calls, arguments, results | Planned |
+| [Validation](Specs/Validation.md) | Checks before a script runs | Built |
+| [Execution](Specs/Execution.md) | The executor, the run loop, rules for instructions | Built |
+| [Errors](Specs/Errors.md) | Fatal and recoverable errors | Built |
+| [Console input and output](Specs/ConsoleIO.md) | Printing, reading and messages | Built |
+| [Functions](Specs/Functions.md) | Calls, arguments, results | Built |
 | [Arrays and strings](Specs/ArraysAndStrings.md) | Values with parts | Built |
 | [Hooks](Specs/Hooks.md) | Functions the application offers to scripts | Built |
-| [Sandbox](Specs/Sandbox.md) | Limits on untrusted scripts | Mostly planned |
+| [Sandbox](Specs/Sandbox.md) | Limits on untrusted scripts | Built |
 | [Text assembly](Specs/Assembly.md) | Writing scripts by hand | Built |
-| [Builds and signing](Specs/Builds.md) | Debug and release scripts | Planned |
+| [Builds and signing](Specs/Builds.md) | Debug and release scripts | Built |
 | [Transpiler](Specs/Transpiler.md) | What all front ends share, and JavaScript | JavaScript subset built |
 | [C#](Specs/CSharp.md) | The C# front end | C# subset built |
 | [Lua](Specs/Lua.md) | The Lua front end | Lua 5.4 subset built |

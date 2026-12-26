@@ -9,7 +9,7 @@ namespace Cryptex.VM.Execution.Scripts.Loaders;
 /// </summary>
 internal readonly record struct ScriptHeader(VMVersion VMVersion, ScriptBuildType BuildType, int SignatureLength)
 {
-    internal const ushort FORMAT_VERSION = 1;
+    private const ushort FORMAT_VERSION = 1;
 
     /// <summary>The size without the signature, which follows directly.</summary>
     internal const int SIZE = 18;

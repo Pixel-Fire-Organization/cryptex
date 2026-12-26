@@ -60,15 +60,13 @@ internal readonly struct OpCodeInfo
 
     private static readonly VMVersion s_firstVersion = new(0, 1);
 
-    // Instructions hold no state, so all executors can share one table. Creating them for each executed instruction
-    // would allocate in the run loop.
-    private static readonly OpCodeInfo[] s_table = CreateTable();
-
     /// <summary>
     ///     One entry for each value of a byte. A VM knows only the latest behaviour of an instruction. Otherwise a
     ///     script could ask for an old weakness by naming an old version.
     /// </summary>
-    internal static OpCodeInfo[] Table => s_table;
+    // Instructions hold no state, so all executors can share one table. Creating them for each executed instruction
+    // would allocate in the run loop.
+    internal static OpCodeInfo[] Table { get; } = CreateTable();
 
     private static OpCodeInfo[] CreateTable()
     {

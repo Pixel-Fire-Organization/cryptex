@@ -9,8 +9,4 @@ internal sealed class TerminateInstructionFoundException : Exception
         : base(MESSAGE)
     {
     }
-
-    public TerminateInstructionFoundException(Exception? innerException) : base(MESSAGE, innerException)
-    {
-    }
 }

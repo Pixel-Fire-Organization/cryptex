@@ -373,7 +373,7 @@ dotnet_naming_rule.private_constants_rule.import_to_resharper = True
 dotnet_naming_rule.private_constants_rule.resharper_description = Constant fields (private)
 dotnet_naming_rule.private_constants_rule.resharper_guid = 236f7aa5-7b06-43ca-bf2a-9b31bfcff09a
 dotnet_naming_rule.private_constants_rule.severity = warning
-dotnet_naming_rule.private_constants_rule.style = upper_camel_case_style
+dotnet_naming_rule.private_constants_rule.style = all_upper_style
 dotnet_naming_rule.private_constants_rule.symbols = private_constants_symbols
 dotnet_naming_rule.private_instance_fields_rule.import_to_resharper = True
 dotnet_naming_rule.private_instance_fields_rule.resharper_description = Instance fields (private)
@@ -387,13 +387,13 @@ dotnet_naming_rule.private_static_fields_rule.resharper_description = Static fie
 dotnet_naming_rule.private_static_fields_rule.resharper_exclusive_prefixes_suffixes = true
 dotnet_naming_rule.private_static_fields_rule.resharper_guid = f9fce829-e6f4-4cb2-80f1-5497c44f51df
 dotnet_naming_rule.private_static_fields_rule.severity = warning
-dotnet_naming_rule.private_static_fields_rule.style = m_lower_camel_case_style
+dotnet_naming_rule.private_static_fields_rule.style = s_lower_camel_case_style
 dotnet_naming_rule.private_static_fields_rule.symbols = private_static_fields_symbols
 dotnet_naming_rule.private_static_readonly_rule.import_to_resharper = True
 dotnet_naming_rule.private_static_readonly_rule.resharper_description = Static readonly fields (private)
 dotnet_naming_rule.private_static_readonly_rule.resharper_guid = 15b5b1f1-457c-4ca6-b278-5615aedc07d3
 dotnet_naming_rule.private_static_readonly_rule.severity = warning
-dotnet_naming_rule.private_static_readonly_rule.style = upper_camel_case_style
+dotnet_naming_rule.private_static_readonly_rule.style = s_lower_camel_case_style
 dotnet_naming_rule.private_static_readonly_rule.symbols = private_static_readonly_symbols
 dotnet_naming_rule.property_rule.import_to_resharper = True
 dotnet_naming_rule.property_rule.resharper_description = Properties
@@ -445,6 +445,8 @@ dotnet_naming_style.i_upper_camel_case_style.required_prefix = I
 dotnet_naming_style.lower_camel_case_style.capitalization = camel_case
 dotnet_naming_style.m_lower_camel_case_style.capitalization = camel_case
 dotnet_naming_style.m_lower_camel_case_style.required_prefix = m_
+dotnet_naming_style.s_lower_camel_case_style.capitalization = camel_case
+dotnet_naming_style.s_lower_camel_case_style.required_prefix = s_
 dotnet_naming_style.t_upper_camel_case_style.capitalization = pascal_case
 dotnet_naming_style.t_upper_camel_case_style.required_prefix = T
 dotnet_naming_style.upper_camel_case_style.capitalization = pascal_case
@@ -4228,3 +4230,20 @@ tab_width = 4
 [*.yml]
 indent_size = 2
 indent_style = space
+
+# Names that differ from the rules on purpose: "VM" in capitals, error codes with their number, and VM_VERSION.
+# ReSharper cannot except single names here, only whole files.
+[Cryptex/{ErrorCodes,Exceptions/VM*,VM/Execution/VM*,VM/Execution/Executor,VM/Execution/Scripts/Script,VM/Execution/Scripts/Loaders/ScriptHeader,VM/Execution/OperationCodes/OpCodes,VM/Execution/Instructions/MathInstructions/IToFInstruction}.cs]
+resharper_inconsistent_naming_highlighting = none
+
+# Applications use this API. The inspection sees only the library, so it calls whatever the library itself does not
+# need unused, or too visible.
+[Cryptex/VM/{Composition/**,Hooks/**,Execution/Scripts/**,Execution/ExecutorLimits,Execution/ConstantsBlock,Execution/Instructions/IInstruction}.cs]
+resharper_auto_property_can_be_made_get_only_global_highlighting = none
+resharper_member_can_be_private_global_highlighting = none
+resharper_property_can_be_made_init_only_global_highlighting = none
+resharper_unused_auto_property_accessor_global_highlighting = none
+resharper_unused_member_global_highlighting = none
+resharper_unused_method_return_value_global_highlighting = none
+resharper_unused_parameter_global_highlighting = none
+resharper_unused_type_global_highlighting = none

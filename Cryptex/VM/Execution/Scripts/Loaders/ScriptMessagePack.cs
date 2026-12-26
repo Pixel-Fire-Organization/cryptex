@@ -48,7 +48,6 @@ internal static class ScriptMessagePack
         var debugData = new DebugData(null, []);
 
         if (!reader.TryReadNil())
-        {
             for (var left = reader.ReadMapHeader(); left > 0; left--)
             {
                 var key = CodeGenHelpers.ReadStringSpan(ref reader);
@@ -61,7 +60,6 @@ internal static class ScriptMessagePack
                 else
                     reader.Skip();
             }
-        }
 
         CheckEnd(reader, data);
         if (script is not var (entryPoint, chunks, hooks))

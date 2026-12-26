@@ -1,9 +1,7 @@
-using Cryptex.VM.Execution.Instructions;
 using Cryptex.VM.Execution.OperationCodes;
 
 // A file or code without nullable checks can put null where the annotations do not allow it.
 // ReSharper disable ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-// ReSharper disable NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
 namespace Cryptex.VM.Execution.Scripts.Validation;
 
 /// <summary>
@@ -208,20 +206,16 @@ public static class ScriptValidator
             }
 
             if (arg.Type is InstructionArgumentType.MemoryAddress && (uint)arg.Value > (uint)limits.HighestSlot)
-            {
                 errors.Add(new ScriptValidationError(
                     ScriptValidationErrorCode.SlotOutOfRange,
                     $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk {chunk} names slot {arg.Value}, but slots go from 0 to {limits.HighestSlot}.",
                     chunk, index));
-            }
 
             if (arg.Type is InstructionArgumentType.External && (uint)arg.Value >= (uint)script.Hooks.Count)
-            {
                 errors.Add(new ScriptValidationError(
                     ScriptValidationErrorCode.UndeclaredHook,
                     $"'{instruction.Code}' at instruction {index} in chunk {chunk} names hook {arg.Value}, but the script declares {script.Hooks.Count}.",
                     chunk, index));
-            }
 
             if (arg.Type is InstructionArgumentType.Constant)
                 ValidateConstant(instruction.Code, arg.Value, j, index, chunk, script.ConstantsBlock, errors);
@@ -267,19 +261,15 @@ public static class ScriptValidator
 
         var value = constants.Get(constantIndex);
         if (!value.IsInteger)
-        {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.InvalidConstantKind,
                 $"'{code}' at instruction {index} in chunk {chunk} needs an integer constant, but constant {constantIndex} is of kind {value.Kind}.",
                 chunk, index));
-        }
         else if (ConstantRules.FindProblem(code, value.AsInteger()) is { } problem)
-        {
             errors.Add(new ScriptValidationError(
                 ScriptValidationErrorCode.InvalidConstantValue,
                 $"'{code}' at instruction {index} in chunk {chunk} cannot use constant {constantIndex}: {problem}.",
                 chunk, index));
-        }
     }
 
     private static void ValidateJumps(ScriptInstruction[] instructions, ChunkPosition chunk, List<ScriptValidationError> errors)
