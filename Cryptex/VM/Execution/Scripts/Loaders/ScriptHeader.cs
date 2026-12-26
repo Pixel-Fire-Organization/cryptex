@@ -7,7 +7,7 @@ namespace Cryptex.VM.Execution.Scripts.Loaders;
 ///     The start of a script file: everything needed to refuse it before its content is read.
 ///     All numbers are little-endian. The layout is described in Docs/Specs/BinaryFormat.md.
 /// </summary>
-internal readonly record struct ScriptHeader(int VMMajor, ushort VMMinor, ScriptBuildType BuildType, int SignatureLength)
+internal readonly record struct ScriptHeader(VMVersion VMVersion, ScriptBuildType BuildType, int SignatureLength)
 {
     internal const ushort FORMAT_VERSION = 1;
 
@@ -20,8 +20,8 @@ internal readonly record struct ScriptHeader(int VMMajor, ushort VMMinor, Script
     {
         Magic.CopyTo(target);
         BinaryPrimitives.WriteUInt16LittleEndian(target[4..], FORMAT_VERSION);
-        BinaryPrimitives.WriteInt32LittleEndian(target[6..], VMMajor);
-        BinaryPrimitives.WriteUInt16LittleEndian(target[10..], VMMinor);
+        BinaryPrimitives.WriteInt32LittleEndian(target[6..], VMVersion.Major);
+        BinaryPrimitives.WriteUInt16LittleEndian(target[10..], VMVersion.Minor);
         target[12] = (byte)BuildType;
         target[13] = 0;
         BinaryPrimitives.WriteInt32LittleEndian(target[14..], SignatureLength);
@@ -44,13 +44,10 @@ internal readonly record struct ScriptHeader(int VMMajor, ushort VMMinor, Script
             throw Refused("The header is not complete.");
 
         var header = new ScriptHeader(
-            BinaryPrimitives.ReadInt32LittleEndian(data[6..]),
-            BinaryPrimitives.ReadUInt16LittleEndian(data[10..]),
+            new VMVersion(BinaryPrimitives.ReadInt32LittleEndian(data[6..]), BinaryPrimitives.ReadUInt16LittleEndian(data[10..])),
             (ScriptBuildType)data[12],
             BinaryPrimitives.ReadInt32LittleEndian(data[14..]));
 
-        if (header.VMMinor != 0)
-            throw Refused($"It needs VM version {header.VMMajor}.{header.VMMinor}, but this VM has no minor versions.");
         // Nothing can verify a signature yet, and a file that claims to have one must not pass unverified.
         if (header.BuildType != ScriptBuildType.Debug || header.SignatureLength != 0)
             throw Refused("Release builds and signatures are not supported yet.");

@@ -27,7 +27,7 @@ A page may explain a consequence of the design in more detail than the design do
 | [Error codes](ErrorCodes.md) | Runtime and validation codes |
 | [VM Flags](VM/VM%20Flags.md) | The `Compare` and `Error` flags |
 | [Constants Block](VM/Constants%20Block.md) | The script's table of constants |
-| [Compatibility Mode](VM/Compatibility%20Mode.md) | Versions, and which scripts run where |
+| [Versions](VM/Versions.md) | Versions, and which scripts run where |
 
 ## Specifications
 

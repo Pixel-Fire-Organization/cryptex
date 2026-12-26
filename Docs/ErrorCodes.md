@@ -31,6 +31,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2018 | `VM2018_UnexpectedInternalError` | An unexpected error occurred inside the VM. | Any .NET exception that the VM did not expect. It stops the script and does not reach the host. |
 | 2019 | `VM2019_NegativeShiftAmount` | An integer cannot be shifted by a negative number of bits. | `shl`, `shr`, `shlmem` or `shrmem` with a negative amount |
 | 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
+| 2021 | `VM2021_IncompatibleScriptVersion` | The script was made for a VM version that this VM cannot run. | Running a script that was not validated. See [Versions](VM/Versions.md). |
 
 Two rules would keep codes stable [Suggested]:
 
@@ -63,6 +64,7 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `MissingComparison` | A conditional jump does not directly follow a `cmp`, or another jump leads to it |
 | `DuplicateChunkName` | A second chunk has the same name |
 | `TermNotAllowed` | The script contains `term` |
+| `IncompatibleVersion` | The script was made for another major or a newer minor version |
 | `FileTooLarge` | The file has more bytes than `ExecutorLimits.MaxFileSize` |
 
-`ScriptValidationWarningCode` has one member, `CompatibilityModeActive`: the script targets a newer VM. By the versioning rule in the design, that case becomes an error. See [Compatibility Mode](VM/Compatibility%20Mode.md).
+`ScriptValidationWarningCode` has no members at present.

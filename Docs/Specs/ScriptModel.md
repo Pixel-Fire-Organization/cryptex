@@ -6,7 +6,7 @@ A script as data: what it contains and which rules it must meet. Design section 
 classDiagram
     class Script {
         string ScriptName
-        int VMVersion
+        VMVersion VMVersion
         string EntryPointName
     }
     class ScriptChunk {
@@ -33,7 +33,7 @@ classDiagram
 | Member | Meaning | Default |
 |---|---|---|
 | `ScriptName` | A name for messages. It need not be unique. | `DEFAULT_SCRIPT` |
-| `VMVersion` | The VM version the script was made for. See [Compatibility Mode](../VM/Compatibility%20Mode.md). | The current version |
+| `VMVersion` | The VM version the script was made for. See [Versions](../VM/Versions.md). | The current version |
 | `EntryPointName` | The chunk where the script starts | `main` |
 | `Chunks` | The code | Empty |
 | Constants block | See [Constants Block](../VM/Constants%20Block.md) | Empty |

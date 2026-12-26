@@ -9,7 +9,7 @@ All text leaves the VM through four delegates in `PrintingDelegates`. The host c
 | Delegate | Receives | Default |
 |---|---|---|
 | `WriteMessage` | The text of [`print`](../OpCodes/IntegratedFunctions/Print.md) | Blue console line starting with `[MSG]` |
-| `WriteWarning` | The compatibility warning | Yellow, `[WRN]` |
+| `WriteWarning` | Nothing at present | Yellow, `[WRN]` |
 | `WriteError` | Runtime errors | Red, `[ERR]` |
 | `WriteException` | Exceptions while loading | Red, `[EXC]` |
 

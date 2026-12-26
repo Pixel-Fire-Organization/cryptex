@@ -7,9 +7,6 @@ namespace Cryptex.VM.Execution.Instructions.VMControlInstructions;
 internal sealed class CrashInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.Crash;
-    public int ScriptVersion { get; }
-
-    internal CrashInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {

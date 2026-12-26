@@ -14,8 +14,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `GetExitCode()` | The exit code, a `BigInteger` |
 | `GetValueInMemory(slot)` | One slot, `Undefined` if it is empty |
 | `DumpMemory()` | All filled slots as text |
-| `IsInCompatibilityMode` | See [Compatibility Mode](../VM/Compatibility%20Mode.md) |
-| `VM_VERSION` | The version of this VM, 1 |
+| `VM_VERSION` | The version of this VM, 1.0. See [Versions](../VM/Versions.md). |
 
 ### Results of `ExecuteScript` and `ExecuteChunk`
 

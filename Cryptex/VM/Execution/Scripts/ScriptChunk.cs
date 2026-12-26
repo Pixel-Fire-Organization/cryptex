@@ -21,7 +21,7 @@ public sealed class ScriptChunk
 
     internal void Execute(Executor vm)
     {
-        var opCodes = vm.OpCodeTable;
+        var opCodes = OpCodeInfo.Table;
         var ip = 0;
         while (ip < Instructions.Length)
         {

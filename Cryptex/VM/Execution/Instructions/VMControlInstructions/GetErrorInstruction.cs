@@ -7,9 +7,6 @@ namespace Cryptex.VM.Execution.Instructions.VMControlInstructions;
 internal sealed class GetErrorInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.GetError;
-    public int ScriptVersion { get; }
-
-    internal GetErrorInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {

@@ -8,9 +8,6 @@ namespace Cryptex.VM.Execution.Instructions.IntegratedFunctionInstructions;
 internal sealed class RandomInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.Random;
-    public int ScriptVersion { get; }
-
-    internal RandomInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {

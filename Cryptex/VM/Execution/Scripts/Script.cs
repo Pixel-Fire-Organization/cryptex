@@ -24,7 +24,7 @@ public sealed class Script
     {
     }
 
-    public Script(string scriptName, int vmVersion, string entryPointName, ScriptChunk[] chunks, VMValue[] constants)
+    public Script(string scriptName, VMVersion vmVersion, string entryPointName, ScriptChunk[] chunks, VMValue[] constants)
     {
         ScriptName = scriptName;
         EntryPointName = entryPointName;
@@ -37,7 +37,7 @@ public sealed class Script
         ConstantsBlock = new ConstantsBlock(constants);
     }
 
-    public int VMVersion { get; set; }
+    public VMVersion VMVersion { get; set; }
     public string ScriptName { get; set; }
     public string EntryPointName { get; set; }
     public ScriptChunk[] Chunks { get; set; }

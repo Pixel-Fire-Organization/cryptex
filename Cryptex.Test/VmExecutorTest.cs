@@ -75,43 +75,6 @@ public sealed class VmExecutorTest
         Assert.Equal("<EMPTY>", new Executor(script).DumpMemory());
     }
 
-    [Fact]
-    public void IsInCompatibilityMode_WhenScriptVersionIsNewer_ReturnsTrue()
-    {
-        var script = new Script("compat", Executor.VM_VERSION + 1, "main",
-            [IntAddChunk()], Constants);
-        var executor = new Executor(script);
-
-        Assert.True(executor.IsInCompatibilityMode);
-    }
-
-    [Fact]
-    public void IsInCompatibilityMode_WhenScriptVersionMatchesCurrent_ReturnsFalse()
-    {
-        var script = new Script("script", [IntAddChunk()], Constants);
-
-        Assert.False(new Executor(script).IsInCompatibilityMode);
-    }
-
-    [Fact]
-    public void IsInCompatibilityMode_WhenScriptVersionIsOlder_ReturnsFalse()
-    {
-        var script = new Script("legacy", Executor.VM_VERSION - 1 < 1 ? 1 : Executor.VM_VERSION - 1,
-            "main", [IntAddChunk()], Constants);
-
-        Assert.False(new Executor(script).IsInCompatibilityMode);
-    }
-
-    [Fact]
-    public void ExecuteScript_NewerVersionScript_SucceedsInCompatibilityMode()
-    {
-        var script = new Script("compat", Executor.VM_VERSION + 1, "main",
-            [IntAddChunk()], Constants);
-        var executor = new Executor(script);
-
-        Assert.True(executor.ExecuteScript());
-    }
-
     // A chunk that stores its marker in slot 0.
     private static ScriptChunk MarkerChunk(string name, int constant) => new(name,
         [new ScriptInstruction(OpCodes.Load, [Args.Mem(0), Args.Const(constant)])]);
@@ -119,7 +82,7 @@ public sealed class VmExecutorTest
     [Fact]
     public void ExecuteScript_StartsAtTheEntryPoint_WithoutMainChunk()
     {
-        var executor = new Executor(new Script("entry", 1, "start", [MarkerChunk("start", 0)], Constants));
+        var executor = new Executor(new Script("entry", Executor.VM_VERSION, "start", [MarkerChunk("start", 0)], Constants));
 
         Assert.True(executor.ExecuteScript());
         Assert.Equal(Constants[0], executor.GetValueInMemory(0));
@@ -128,7 +91,7 @@ public sealed class VmExecutorTest
     [Fact]
     public void ExecuteScript_StartsAtTheEntryPoint_WithMainChunk()
     {
-        var executor = new Executor(new Script("entry", 1, "start",
+        var executor = new Executor(new Script("entry", Executor.VM_VERSION, "start",
             [MarkerChunk("main", 1), MarkerChunk("start", 0)], Constants));
 
         Assert.True(executor.ExecuteScript());
@@ -138,7 +101,7 @@ public sealed class VmExecutorTest
     [Fact]
     public void ExecuteScript_MissingEntryPoint_Fails()
     {
-        var executor = new Executor(new Script("entry", 1, "start", [MarkerChunk("main", 0)], Constants));
+        var executor = new Executor(new Script("entry", Executor.VM_VERSION, "start", [MarkerChunk("main", 0)], Constants));
 
         Assert.False(executor.ExecuteScript());
         Assert.Equal(-1, executor.GetExitCode());

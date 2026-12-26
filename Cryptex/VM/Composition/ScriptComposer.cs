@@ -7,7 +7,7 @@ public sealed class ScriptComposer
 {
     private string m_name;
     private string m_entryPoint;
-    private int m_vmVersion;
+    private VMVersion m_vmVersion;
     private readonly List<ScriptChunk> m_chunks;
     private readonly List<VMValue> m_constants;
 
@@ -52,7 +52,7 @@ public sealed class ScriptComposer
         return this;
     }
 
-    public ScriptComposer WithVmVersion(int version)
+    public ScriptComposer WithVmVersion(VMVersion version)
     {
         m_vmVersion = version;
         return this;

@@ -7,9 +7,6 @@ namespace Cryptex.VM.Execution.Instructions.BitwiseInstructions;
 internal sealed class ShrMemInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.ShrMem;
-    public int ScriptVersion { get; }
-
-    internal ShrMemInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {

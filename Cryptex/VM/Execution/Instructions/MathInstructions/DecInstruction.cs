@@ -7,9 +7,6 @@ namespace Cryptex.VM.Execution.Instructions.MathInstructions;
 internal sealed class DecInstruction : IInstruction
 {
     public OpCodes OpCode => OpCodes.Dec;
-    public int ScriptVersion { get; }
-
-    internal DecInstruction(int scriptVersion) => ScriptVersion = scriptVersion;
 
     public void Execute(ScriptInstruction c, Executor vm)
     {

@@ -3,7 +3,7 @@
 /// <summary>
 ///     The outcome of a <see cref="ScriptValidator.Validate" /> call.
 ///     <see cref="IsValid" /> is <c>true</c> when <see cref="Errors" /> is empty.
-///     A result may be valid yet still carry <see cref="Warnings" /> (e.g. compatibility mode active).
+///     A result may be valid yet still carry <see cref="Warnings" />.
 /// </summary>
 public readonly struct ScriptValidationResult
 {

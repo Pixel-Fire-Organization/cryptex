@@ -33,7 +33,7 @@ internal static class ScriptMessagePack
 
     /// <returns><c>null</c> when the data holds no script.</returns>
     /// <exception cref="MessagePackSerializationException">The data is damaged.</exception>
-    internal static Script? Read(ReadOnlyMemory<byte> data, int vmVersion)
+    internal static Script? Read(ReadOnlyMemory<byte> data, VMVersion vmVersion)
     {
         var reader = new MessagePackReader(data);
         Script? script = null;
@@ -117,7 +117,7 @@ internal static class ScriptMessagePack
         }
     }
 
-    private static Script? ReadScript(ref MessagePackReader reader, int vmVersion)
+    private static Script? ReadScript(ref MessagePackReader reader, VMVersion vmVersion)
     {
         if (reader.TryReadNil())
             return null;

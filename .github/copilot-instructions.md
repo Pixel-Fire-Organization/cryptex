@@ -25,7 +25,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
     - `ScriptInstructionArgument` — typed argument: `Value` (int) + `InstructionArgumentType` (`Empty`, `Constant`, `MemoryAddress`, `Label`)
     - `Loaders/ScriptLoader` — loads, validates and saves binary script files
     - `Validation/ScriptValidator` — finds all problems of a script before it runs
-- **`Execution/Instructions/`** — All instructions implement `IInstruction` (`OpCode`, `ScriptVersion` and `Execute(ScriptInstruction, Executor)`),
+- **`Execution/Instructions/`** — All instructions implement `IInstruction` (`OpCode` and `Execute(ScriptInstruction, Executor)`),
   grouped by category:
     - `MathInstructions/` — `Add`, `Sub`, `Mul`, `Div`, `Inc`, `Dec` (and float variants `AddF`, `SubF`, etc.; and immediate variants `AddImm`,
       `SubImm`, `MulImm`, `DivImm`, `Mod`, `ModImm`)

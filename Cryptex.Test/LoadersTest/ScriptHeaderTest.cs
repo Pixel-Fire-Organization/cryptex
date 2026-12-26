@@ -39,7 +39,6 @@ public sealed class ScriptHeaderTest : IDisposable
 
     [Theory]
     [InlineData(5, 1, "format version 257")]
-    [InlineData(10, 1, "1.1")]
     [InlineData(12, 1, "Release builds")]
     [InlineData(12, 9, "Release builds")]
     [InlineData(13, 1, "reserved")]
