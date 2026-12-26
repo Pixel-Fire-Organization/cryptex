@@ -175,7 +175,7 @@ public sealed class ExecutorMemory
     /// <summary>Gives back what <see cref="Hold" /> charged.</summary>
     internal void Drop(in VMValue value)
     {
-        Charge(-(long)value.ContentBytes);
+        Charge(-value.ContentBytes);
         if (value.IsArray)
             Release(value.ArrayContent);
     }
@@ -225,7 +225,7 @@ public sealed class ExecutorMemory
 
             foreach (ref readonly var item in released.Items.AsSpan())
             {
-                Charge(-(long)item.ContentBytes);
+                Charge(-item.ContentBytes);
                 if (item.IsArray && --item.ArrayContent.Holders == 0)
                     m_released.Push(item.ArrayContent);
             }
