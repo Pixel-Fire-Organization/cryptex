@@ -33,6 +33,12 @@ internal sealed class RuntimeLibrary
     /// <summary>Takes a list and a valid index, and moves the last element there.</summary>
     internal const string MOVE_LAST = "list move last";
 
+    /// <summary>Takes a list, a first index and the index after the last one, which are valid, and returns a new list.</summary>
+    internal const string PART = "list part";
+
+    /// <summary>Takes an index of <see cref="Tree.Slice" />, the length, and the index to use for <see cref="Tree.Nil" />.</summary>
+    internal const string SLICE_BOUND = "slice bound";
+
     /// <summary>Takes a string and two positions, see <see cref="Tree.TextPart" />.</summary>
     internal const string TEXT_PART = "text part";
 
@@ -167,6 +173,52 @@ internal sealed class RuntimeLibrary
             jmp next
         end:
             arrset $4, $2, $1
+            ret
+
+        .chunk "list part"
+            arraccess $3, $0, 0     ; the elements
+            load $4, $2
+            sub $4, $1              ; the new length
+            arrcreate $5, $4
+            load $6, 0
+        next:
+            cmp $6, $4
+            jge end
+            arraccess $7, $3, $1
+            arrset $7, $5, $6
+            inc $1
+            inc $6
+            jmp next
+        end:
+            arrcreate $6, 1
+            arrset $4, $6, 0
+            arrcreate $7, 2
+            arrset $5, $7, 0
+            arrset $6, $7, 1
+            res $7
+            ret
+
+        .chunk "slice bound"
+            type $3, $0
+            load $4, 0              ; also the kind of an empty slot
+            cmp $3, $4
+            jeq missing
+            cmp $0, $4
+            jge high
+            add $0, $1              ; from the end
+            cmp $0, $4
+            jge done
+            load $0, $4
+            jmp done
+        high:
+            cmp $0, $1
+            jle done
+            load $0, $1
+        done:
+            res $0
+            ret
+        missing:
+            res $2
             ret
 
         .chunk "text part"

@@ -13,6 +13,7 @@ using Cryptex.VM.Hooks;
 using CSharpTranspiler.Tests;
 using JavaScriptTranspiler.Compilation;
 using LuaTranspiler.Tests;
+using PythonTranspiler.Tests;
 using JavaScriptTranspiler.Tests;
 
 // Run as a Native AOT build by CI. The tests on the normal runtime do not find what is missing in such a build.
@@ -36,6 +37,7 @@ Check("text assembly is assembled, run and printed", Assembles());
 CheckScenarios<CSharpFrontEnd>();
 CheckScenarios<JavaScriptFrontEnd>();
 CheckScenarios<LuaFrontEnd>();
+CheckScenarios<PythonFrontEnd>();
 Check("JavaScript error with a position", RefusesJavaScript("let a = 1;\n  a?.b;", 2, 3));
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");

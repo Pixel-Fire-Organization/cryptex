@@ -12,6 +12,7 @@ Tests, benchmarks and automation. Design section 14.4. [Built]
 | `CSharpTranspiler.Tests` | The C# front end. The real compiler also has to accept every scenario. |
 | `JavaScriptTranspiler.Tests` | The JavaScript front end |
 | `LuaTranspiler.Tests` | The Lua front end. Every scenario also runs in the real Lua 5.4, from the package KeraLua. |
+| `PythonTranspiler.Tests` | The Python front end. Every scenario also runs in the real Python, so `python3` or `python` 3.10 or later must be installed. |
 | `Cryptex.TranspilerTesting` | No tests of its own, but the shared tests for every source language |
 
 `Cryptex.AotTest` is not a test project but a small program. CI builds it with Native AOT on each platform and runs it, because the tests above run only on the normal runtime. See [Distribution](Distribution.md).

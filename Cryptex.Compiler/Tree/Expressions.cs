@@ -20,6 +20,9 @@ public enum BinaryOperator
     ///     <see cref="Print" /> writes.
     /// </summary>
     AddOrJoin,
+
+    /// <summary>Like <see cref="Add" />, but it also joins two strings. Unlike <see cref="AddOrJoin" />, it takes no string and number.</summary>
+    AddOrConcatenate,
     Subtract,
     Multiply,
 
@@ -40,6 +43,9 @@ public enum BinaryOperator
 
     /// <summary>What <see cref="FloorDivide" /> leaves. It has the sign of the right side.</summary>
     FloorRemainder,
+
+    /// <summary>For integers. A negative exponent stops the script.</summary>
+    Power,
     And,
     Or,
     Xor,
@@ -89,10 +95,18 @@ public sealed record Logical(CodeLocation Location, bool IsAnd, Expression Left,
 ///     "And" or "or" with one of its sides as value. Only <see cref="Nil" /> and false count as false. The right side is
 ///     only evaluated if it is the value.
 /// </summary>
-public sealed record Choice(CodeLocation Location, bool IsAnd, Expression Left, Expression Right) : Expression(Location);
+public sealed record Choice(CodeLocation Location, bool IsAnd, Expression Left, Expression Right) : Expression(Location)
+{
+    /// <summary>Whether 0, an empty string and an empty list count as false too, as in Python.</summary>
+    public bool IsEmptyFalse { get; init; }
+}
 
 /// <summary>A condition that is true for everything but <see cref="Nil" /> and false, so also for 0.</summary>
-public sealed record IsTruthy(CodeLocation Location, Expression Value) : Expression(Location);
+public sealed record IsTruthy(CodeLocation Location, Expression Value) : Expression(Location)
+{
+    /// <inheritdoc cref="Choice.IsEmptyFalse" />
+    public bool IsEmptyFalse { get; init; }
+}
 
 public sealed record IsNil(CodeLocation Location, Expression Value) : Expression(Location);
 
@@ -130,6 +144,14 @@ public sealed record Text(CodeLocation Location, Expression Value, TextStyle Sty
 public sealed record TextPart(CodeLocation Location, Expression Value, Expression First, Expression Last) : Expression(Location);
 
 /// <summary>
+///     A new string or list with a part of another one. The first index is 0, and the last one is not included. An index
+///     counts from the end if it is negative, and one that is outside means the start or the end.
+/// </summary>
+/// <param name="First">If it is <see cref="Nil" />, the part begins at the start.</param>
+/// <param name="Last">If it is <see cref="Nil" />, the part goes to the end.</param>
+public sealed record Slice(CodeLocation Location, Expression Value, Expression First, Expression Last) : Expression(Location);
+
+/// <summary>
 ///     Keeps the lowest bits of an integer, as an integer type with a sign and a fixed size does. A float stays as it is.
 /// </summary>
 public sealed record Wrap(CodeLocation Location, Expression Value, int Bits) : Expression(Location);
@@ -139,6 +161,9 @@ public sealed record RangeCheck(CodeLocation Location, Expression Value, BigInte
 
 /// <summary>Evaluates several expressions and has the value of the last one.</summary>
 public sealed record Sequence(CodeLocation Location, IReadOnlyList<Expression> Effects, Expression Value) : Expression(Location);
+
+/// <summary>Runs statements, and then has a value. The statements may not leave the function or a loop around it.</summary>
+public sealed record Compound(CodeLocation Location, IReadOnlyList<Statement> Statements, Expression Value) : Expression(Location);
 
 /// <summary>Calls a function. The arguments are evaluated from left to right.</summary>
 public sealed record Call(CodeLocation Location, Function Function, IReadOnlyList<Expression> Arguments) : Expression(Location);

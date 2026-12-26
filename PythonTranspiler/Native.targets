@@ -1,0 +1,55 @@
+<Project>
+
+    <!--
+        Compiles the parser, which is written in C, for the computer that builds. Imported by PythonTranspiler, and by
+        every program that is published with Native AOT and uses it, because only the program can link it.
+    -->
+    <PropertyGroup>
+        <PythonParserSource>$(MSBuildThisFileDirectory)Native/</PythonParserSource>
+        <PythonParserPlatform>$(NETCoreSdkPortableRuntimeIdentifier)</PythonParserPlatform>
+        <PythonParserOutput>$(MSBuildThisFileDirectory)obj/native/$(PythonParserPlatform)/</PythonParserOutput>
+        <!-- Another compiler can be given with -p:PythonParserCompiler=gcc, if it takes the same arguments as clang. -->
+        <PythonParserCompiler Condition="'$(PythonParserCompiler)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">clang</PythonParserCompiler>
+        <PythonParserCompiler Condition="'$(PythonParserCompiler)' == ''">cc</PythonParserCompiler>
+        <PythonParserArguments>-O2 -std=c11 -DNDEBUG</PythonParserArguments>
+        <PythonParserArguments Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(PythonParserArguments) -D_CRT_SECURE_NO_WARNINGS</PythonParserArguments>
+        <PythonParserArguments Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(PythonParserArguments) -D_DEFAULT_SOURCE -fPIC -fvisibility=hidden</PythonParserArguments>
+        <PythonParserLibrary Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(PythonParserOutput)cryptex_python.dll</PythonParserLibrary>
+        <PythonParserLibrary Condition="$([MSBuild]::IsOSPlatform('Linux'))">$(PythonParserOutput)libcryptex_python.so</PythonParserLibrary>
+        <PythonParserLibrary Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(PythonParserOutput)libcryptex_python.dylib</PythonParserLibrary>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PythonParserInput Include="$(PythonParserSource)**/*.c;$(PythonParserSource)**/*.h;$(MSBuildThisFileFullPath)" />
+        <PythonParserObject Include="$(PythonParserOutput)cryptex_python.o;$(PythonParserOutput)parser.o;$(PythonParserOutput)scanner.o" />
+    </ItemGroup>
+
+    <Target Name="BuildPythonParser" Inputs="@(PythonParserInput)" Outputs="$(PythonParserLibrary);@(PythonParserObject)">
+        <Exec Command="$(PythonParserCompiler) --version" StandardOutputImportance="low" ContinueOnError="true" IgnoreExitCode="true" StandardErrorImportance="low" IgnoreStandardErrorWarningFormat="true">
+            <Output TaskParameter="ExitCode" PropertyName="PythonParserCompilerExitCode" />
+        </Exec>
+        <Error Condition="'$(PythonParserCompilerExitCode)' != '0'"
+               Text="The Python front end contains C code, and the compiler '$(PythonParserCompiler)' was not found. On Windows install LLVM (winget install LLVM.LLVM) and the C++ build tools of Visual Studio, on Linux the package gcc or clang, on macOS the Xcode command line tools." />
+
+        <MakeDir Directories="$(PythonParserOutput)" />
+        <Exec Command="$(PythonParserCompiler) $(PythonParserArguments) -I &quot;$(PythonParserSource)tree-sitter/lib/include&quot; -I &quot;$(PythonParserSource)tree-sitter/lib/src&quot; -c &quot;$(PythonParserSource)cryptex_python.c&quot; -o &quot;$(PythonParserOutput)cryptex_python.o&quot;" />
+        <Exec Command="$(PythonParserCompiler) $(PythonParserArguments) -I &quot;$(PythonParserSource)tree-sitter-python/src&quot; -c &quot;$(PythonParserSource)tree-sitter-python/src/parser.c&quot; -o &quot;$(PythonParserOutput)parser.o&quot;" />
+        <Exec Command="$(PythonParserCompiler) $(PythonParserArguments) -I &quot;$(PythonParserSource)tree-sitter-python/src&quot; -c &quot;$(PythonParserSource)tree-sitter-python/src/scanner.c&quot; -o &quot;$(PythonParserOutput)scanner.o&quot;" />
+        <Exec Command="$(PythonParserCompiler) -shared @(PythonParserObject->'&quot;%(Identity)&quot;', ' ') -o &quot;$(PythonParserLibrary)&quot;" StandardOutputImportance="low" />
+        <Touch Files="$(PythonParserLibrary);@(PythonParserObject)" />
+    </Target>
+
+    <!-- A program with Native AOT gets the parser linked into it. -->
+    <ItemGroup Condition="'$(PublishAot)' == 'true'">
+        <DirectPInvoke Include="cryptex_python" />
+        <NativeLibrary Include="@(PythonParserObject)" />
+    </ItemGroup>
+
+    <!-- So it needs no library next to it. -->
+    <Target Name="LeaveOutPythonParser" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishAot)' == 'true'">
+        <ItemGroup>
+            <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(Filename)').EndsWith('cryptex_python'))" />
+        </ItemGroup>
+    </Target>
+
+</Project>

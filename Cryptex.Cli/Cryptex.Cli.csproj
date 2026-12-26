@@ -20,7 +20,11 @@
         <ProjectReference Include="..\CSharpTranspiler\CSharpTranspiler.csproj" />
         <ProjectReference Include="..\JavaScriptTranspiler\JavaScriptTranspiler.csproj" />
         <ProjectReference Include="..\LuaTranspiler\LuaTranspiler.csproj" />
+        <ProjectReference Include="..\PythonTranspiler\PythonTranspiler.csproj" />
     </ItemGroup>
+
+    <!-- Links its parser into the native program. -->
+    <Import Project="..\PythonTranspiler\Native.targets" />
 
     <!--
         The program is called cryptex. The assembly cannot be, because cryptex.dll and Cryptex.dll are the same file on

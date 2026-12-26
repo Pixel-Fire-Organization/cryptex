@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsAotCompatible>true</IsAotCompatible>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
+        <ProjectReference Include="..\Cryptex.Compiler\Cryptex.Compiler.csproj" />
+    </ItemGroup>
+
+    <Import Project="Native.targets" />
+
+    <!-- The library goes next to the program that uses this project. A native program contains it, see Native.targets. -->
+    <Target Name="AddPythonParser" DependsOnTargets="BuildPythonParser" BeforeTargets="AssignTargetPaths">
+        <ItemGroup>
+            <None Include="$(PythonParserLibrary)" Link="$([System.IO.Path]::GetFileName('$(PythonParserLibrary)'))" CopyToOutputDirectory="PreserveNewest" />
+        </ItemGroup>
+    </Target>
+
+</Project>

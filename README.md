@@ -29,13 +29,15 @@ executed by a lightweight stack-less VM.
 | `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
 | `LuaTranspiler`      | Compiles a subset of Lua 5.4 into Cryptex scripts         |
 | `LuaTranspiler.Tests` | Its tests                                                |
+| `PythonTranspiler`   | Compiles a subset of Python 3 into Cryptex scripts        |
+| `PythonTranspiler.Tests` | Its tests                                             |
 | `Cryptex.TranspilerTesting` | Shared tests and scenarios for every source language  |
 | `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |
 
 ## Command line
 
 ```bash
-cryptex compile script.js     # also .cs, .lua and .casm, text assembly
+cryptex compile script.js     # also .cs, .lua, .py and .casm, text assembly
 cryptex run script.crx
 ```
 
@@ -77,6 +79,15 @@ Script script = LuaTranspiler.Compilation.ScriptCompiler.Compile(source);
 
 Lua 5.4 with numbers, strings, `nil`, lists, functions and hooks. Tables with keys are not supported, and a float is a
 `decimal`. [Lua](Docs/Specs/Lua.md) lists what is supported and each difference.
+
+## Python
+
+```csharp
+Script script = PythonTranspiler.Compilation.ScriptCompiler.Compile(source);
+```
+
+Python 3 with integers of any size, floats, strings, f-strings, `None`, lists, slices, comprehensions, functions and hooks.
+Type hints are optional, but checked. [Python](Docs/Specs/Python.md) lists what is supported and each difference.
 
 ## CI / Workflows
 
@@ -122,6 +133,10 @@ dotnet run --project Cryptex.Benchmarks --configuration Release -- --filter * --
 ```
 
 ## Build
+
+The parser of the Python front end is written in C, so the build needs a C compiler: on Windows LLVM
+(`winget install LLVM.LLVM`) and the C++ build tools of Visual Studio, on Linux `gcc` or `clang`. The tests also need Python
+3.10 or later.
 
 ```bash
 dotnet restore

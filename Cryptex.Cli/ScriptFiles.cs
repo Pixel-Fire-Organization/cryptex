@@ -20,7 +20,8 @@ internal static class ScriptFiles
         [".casm"] = Assemble,
         [".cs"] = CompileCSharp,
         [".js"] = CompileJavaScript,
-        [".lua"] = CompileLua
+        [".lua"] = CompileLua,
+        [".py"] = CompilePython
     };
 
     internal static bool IsSource(string path) => s_compilers.ContainsKey(Path.GetExtension(path));
@@ -107,6 +108,9 @@ internal static class ScriptFiles
 
     private static Script CompileLua(string source, string path, ExecutorLimits limits)
         => CompileWith(LuaTranspiler.Compilation.ScriptCompiler.Compile, source, path, limits);
+
+    private static Script CompilePython(string source, string path, ExecutorLimits limits)
+        => CompileWith(PythonTranspiler.Compilation.ScriptCompiler.Compile, source, path, limits);
 
     private static Script CompileWith(Func<string, string, ExecutorLimits?, Script> compile, string source, string path, ExecutorLimits limits)
     {

@@ -16,6 +16,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # The Python front end contains C code. Its tests compare with the real Python.
+      - name: Install the C compiler and Python
+        run: apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev python3
+
       - name: Cache dotnet packages
         uses: actions/cache@v4
         with:

@@ -1,0 +1,3 @@
+# Sources of others, which stay as they are.
+PythonTranspiler/Native/tree-sitter/** -text -whitespace linguist-vendored
+PythonTranspiler/Native/tree-sitter-python/** -text -whitespace linguist-vendored
