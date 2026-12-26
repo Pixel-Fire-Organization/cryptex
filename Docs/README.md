@@ -49,7 +49,7 @@ A page may explain a consequence of the design in more detail than the design do
 | [Arrays and strings](Specs/ArraysAndStrings.md) | Values with parts | Built |
 | [Hooks](Specs/Hooks.md) | Functions the application offers to scripts | Built |
 | [Sandbox](Specs/Sandbox.md) | Limits on untrusted scripts | Mostly planned |
-| [Text assembly](Specs/Assembly.md) | Writing scripts by hand | Planned |
+| [Text assembly](Specs/Assembly.md) | Writing scripts by hand | Built |
 | [Builds and signing](Specs/Builds.md) | Debug and release scripts | Planned |
 | [Transpiler](Specs/Transpiler.md) | JavaScript and later languages | JavaScript subset built |
 | [AOT and distribution](Specs/Distribution.md) | Native AOT, NuGet, C bindings | Partial |

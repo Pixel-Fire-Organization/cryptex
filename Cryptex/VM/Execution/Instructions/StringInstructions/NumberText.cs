@@ -7,6 +7,8 @@ namespace Cryptex.VM.Execution.Instructions.StringInstructions;
 /// <summary>Numbers as text: an optional sign, digits, and optionally a point with more digits.</summary>
 internal static class NumberText
 {
+    private static readonly BigInteger s_largestFloat = new(decimal.MaxValue);
+
     /// <returns>
     ///     A float if the text has a point, otherwise an integer. <see cref="VMValue.Undefined" /> if the text is not a
     ///     number, or a float that is too large.
@@ -32,6 +34,14 @@ internal static class NumberText
 
         var integer = BigInteger.Parse(digits.IsEmpty ? "0" : digits, NumberStyles.None, CultureInfo.InvariantCulture);
         return VMValue.FromInteger(text[0] == '-' ? -integer : integer);
+    }
+
+    /// <summary>Converts an integer to a float, if it is in the range. The result is exact.</summary>
+    internal static bool TryConvert(BigInteger number, out decimal result)
+    {
+        var fits = BigInteger.Abs(number) <= s_largestFloat;
+        result = fits ? (decimal)number : 0;
+        return fits;
     }
 
     private static bool IsDigits(ReadOnlySpan<char> text) => !text.IsEmpty && !text.ContainsAnyExceptInRange('0', '9');

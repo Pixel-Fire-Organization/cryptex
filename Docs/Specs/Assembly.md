@@ -1,8 +1,8 @@
 # Text assembly
 
-A readable form of Cryptex code, one instruction per line, in the style of 8086 assembly. For writing scripts by hand, for tests and for inspection. Design section 7. [Planned]: no assembler exists yet.
+A readable form of Cryptex code, one instruction per line, in the style of 8086 assembly. For writing scripts by hand, for tests and for inspection. Design section 7. [Built] Source files have the extension `.casm`.
 
-The syntax of instructions is the one used on the [opcode pages](../OpCodes/OpCodes.md). The `.chunk`, `.hook` and comment forms are [Proposed].
+The syntax of instructions is the one used on the [opcode pages](../OpCodes/OpCodes.md).
 
 ## Example
 
@@ -34,14 +34,30 @@ loop:
 | Instruction | `mnemonic operand, operand` | One per line. The first operand is usually the destination. |
 | Slot | `$0`, `$15` | A slot number |
 | Integer | `42`, `-7` | An integer constant |
-| Float | `1.5`, `10.0` | A float constant. The decimal point makes it a float. |
+| Float | `1.5`, `10.0`, `5.` | A float constant. The decimal point makes it a float. `5.` has no decimal places and prints as `5`. |
 | String | `"text"` | A string constant |
-| Label | `name:` | Names the next instruction |
+| Empty constant | `empty` | A constant that holds nothing |
+| Label | `name:` | Names the next instruction, on the same line or a later one |
 | Chunk | `.chunk name` | Starts a chunk, up to the next one |
-| Hook | `.hook Group::Name(types) -> type` | Declares a [hook](Hooks.md) |
+| Entry point | `.entry name` | The chunk where the script starts. Without it that is `main`. |
+| Hook | `.hook Group::Name(types) -> type` | Declares a [hook](Hooks.md). Must stand before its first use. |
 | Comment | `; text` | Up to the end of the line |
 
-Mnemonics are written in lower case, as in the design.
+- Mnemonics ignore case. The usual form is lower case.
+- All other names are case-sensitive.
+- The names of chunks and labels consist of ASCII letters, digits and `_`, and do not start with a digit. Any other name can be written as a string: `.chunk "heal once"`, `call $0, "heal once"`.
+
+### Strings
+
+| Escape | Character |
+|---|---|
+| `\"` | Quotation mark |
+| `\\` | Backslash |
+| `\n`, `\r`, `\t` | Line feed, carriage return, tab |
+| `\0` | The character 0 |
+| `\uXXXX` | A UTF-16 unit as four hexadecimal digits |
+
+Any other backslash is an error. With `\uXXXX` every possible string can be written.
 
 ## Translation
 
@@ -52,27 +68,38 @@ The assembler produces scripts through the [composer](Composer.md):
 | Slot `$n` | Operand `MemoryAddress` with value `n` |
 | Constant | An entry in the [constants block](../VM/Constants%20Block.md), and an operand `Constant` with its index |
 | Label in a jump | Operand `Label` with the index of the instruction after `name:` |
-| Hook name in `exec` | Operand of the planned external type |
+| Hook name in `exec` | Operand `External` with the index of the declaration |
 | Chunk name in `call` | Operand `Label` with the index of the chunk |
 
 The example's `loop:` stands before instruction 2, so `jls loop` becomes `Jls` with `Label 2`.
 
-- Labels belong to their chunk. [Suggested]: two chunks may use the same label name.
-- A label may be used before it is defined, so the assembler needs two passes, or has to fill in jumps later.
-- Every chunk ends with `ret`, so a label before it can always serve as the end. The assembler should report a label after the last instruction.
-- Equal constants can share an entry.
+- Labels belong to their chunk. Two chunks may use the same label name.
+- Labels and chunks may be used before they are defined.
+- Every chunk ends with `ret`, so a label before it can always serve as the end. A label after the last instruction is an error. The assembler does not add a `ret`.
+- Equal constants share an entry. `1.5` and `1.50` are two entries, because they print differently.
+- Line, column and label names are kept as debug data, so a runtime error names its line.
 
-## Errors
+## Use
 
-[Suggested]: the assembler reports all errors with line and column, and then runs the [validator](Validation.md) on the result.
+```csharp
+if (ScriptAssembler.TryAssemble(source, out var script, out var errors))
+    new Executor(script).ExecuteScript();
+else
+    foreach (var error in errors)
+        Console.Error.WriteLine(error); // (3,5): There is no instruction 'foo'.
+```
+
+The assembler reports all errors with line and column. If there are none, it runs the [validator](Validation.md) and gives its errors a place too. The resulting script is therefore already validated.
+
+Both classes are part of the `Cryptex` library, in `Cryptex.VM.Assembler`.
 
 ## Disassembly
 
-`inspect` in the [command line](CommandLine.md) prints a debug script in this syntax. [Suggested]: assembling the output gives an equal script. That needs label names, which only debug scripts contain; other output can use generated names.
+`ScriptDisassembler.Disassemble(script)` prints a script that passes the validator. Assembling the output gives a script that does the same:
 
-## Open questions
+- Constants that no instruction uses are not printed.
+- Missing names are replaced by new ones, such as `chunk1` and `label5`. Release scripts have no names at all.
+- Names of slots become comments: `; $0 is counter`.
+- Characters that are invisible, or that change the order of the text around them, are printed as `\uXXXX`.
 
-- Which escapes do strings support? At least `\"`, `\\` and `\n` are needed.
-- How is the entry point set, if it is not `main`?
-- Are mnemonics case-sensitive?
-- Which file extension do assembly files get?
+`inspect` in the [command line](CommandLine.md) will print a debug script this way.

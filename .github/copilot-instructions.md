@@ -37,6 +37,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
     - `IntegratedFunctionInstructions/` — `Print`, `Read`, `ReadLine`, `Random`, `RandomF`
     - `LogicInstructions/` — `Cmp`, `Jmp`, `Jeq`, `Jnq`, `Jls`, `Jgr`, `Jge`, `Jle`, `JErr`
 - **`Composition/`** — `ScriptComposer` and `ScriptChunkComposer`, which build scripts in code
+- **`Assembler/`** — `ScriptAssembler` and `ScriptDisassembler` for text assembly (`.casm`)
 - **`Hooks/`** — `Hook` and its typed variants, `HookRegistry`, `HookSignature`: functions of the host that scripts call with `exec`
 - **Argument notation** (used in opcode docs and assembly):
     - `X, Y, Z` — constants fetched from the **Constants Block** (integer index into the script's constant table)

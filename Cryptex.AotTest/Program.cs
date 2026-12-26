@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using Cryptex.VM.Assembler;
 using Cryptex.VM.Composition;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.OperationCodes;
@@ -24,6 +25,7 @@ Check("constants of every kind are saved", Run(BuildScriptWithConstants()) is (0
 Check("a damaged file is refused", RefusesDamagedFile());
 Check("a release file is signed and verified", VerifiesSignatures());
 Check("a script calls a hook", CallsHook());
+Check("text assembly is assembled, run and printed", Assembles());
 
 // One line for each front end.
 Check("JavaScript", Run(ScriptCompiler.Compile(
@@ -77,6 +79,18 @@ static bool VerifiesSignatures()
 
     data[^1] ^= 1;
     return accepted && ScriptLoader.Load(data, options) is null;
+}
+
+static bool Assembles()
+{
+    const string SOURCE = ".chunk main\n    load $0, 5\n    load $1, \"a\"\n    strlen $1, $1\n    add $0, $1\n    ret\n";
+    if (!ScriptAssembler.TryAssemble(SOURCE, out var script, out _))
+        return false;
+
+    var executor = new Executor(script);
+    return executor.ExecuteScript()
+           && executor.GetValueInMemory(0) == VMValue.FromInteger(6)
+           && ScriptDisassembler.Disassemble(script) == SOURCE;
 }
 
 static bool CallsHook()
