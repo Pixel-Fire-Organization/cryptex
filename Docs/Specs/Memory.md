@@ -19,6 +19,7 @@ Rules:
 
 - A new executor has no pages. Every slot is empty.
 - Writing to a slot creates all pages **up to** that slot. Reading never creates one.
+- The highest slot is 65,535 unless the host sets `ExecutorLimits.HighestSlot`. A script that names a higher or a negative slot fails before anything is allocated.
 - Reading a slot that was never written gives `Undefined`.
 - Pages are never given back while the executor lives, even when all their slots are emptied.
 
@@ -28,7 +29,7 @@ One page takes 48 KiB on a 64-bit system (1,024 values of 48 bytes).
 
 | Member | Slot below 0 | Slot on a missing page |
 |---|---|---|
-| `SetSlot(slot, value)` | Fails with `VM2007` | Creates the pages |
+| `SetSlot(slot, value)` | Fails with `VM2007` | Creates the pages, or fails with `VM2020` above the highest slot |
 | `GetSlot(slot)` | Returns `Undefined` | Returns `Undefined` |
 | `RemoveSlot(slot)` | Returns `Undefined` | Returns `Undefined` |
 | `DumpMemory()` | - | - |
@@ -49,7 +50,6 @@ One memory unit per executor owns **every** slot, string, array and call frame, 
 - [Suggested]: replacing or emptying a slot returns its charge.
 - A charge that would pass the limit fails, and the script stops. Limit violations are fatal [Proposed].
 - [Suggested]: the check comes before the allocation.
-- The highest slot number is capped too [Proposed]. Without a cap, one `load` into slot 10,000,000 allocates about 480 MB (defect A1 in [Design](Design.md)).
 
 What would be charged. The design names slots, strings, arrays and call frames; the amounts are [Suggested]:
 
@@ -64,7 +64,7 @@ What would be charged. The design names slots, strings, arrays and call frames; 
 
 ### Open questions
 
-- What are the default byte limit and the default highest slot?
+- What is the default byte limit?
 - `load` copies a value, but .NET shares the text of a string between copies. Is each copy charged in full? Charging in full is simpler and can only overcount.
 - Do constants count against the limit, or only against a limit on file size?
 

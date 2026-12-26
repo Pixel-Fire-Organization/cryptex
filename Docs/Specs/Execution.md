@@ -8,7 +8,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 
 | Member | Behaviour |
 |---|---|
-| `new Executor(script)` | Creates empty memory and cleared flags. Runs nothing. |
+| `new Executor(script, limits)` | Creates empty memory and cleared flags. Runs nothing. `limits` is optional, see [Sandbox](Sandbox.md). |
 | `ExecuteScript()` | Runs the script from its entry point |
 | `ExecuteChunk(name = "main")` | Runs one chunk. Returns `false` if it does not exist. |
 | `GetExitCode()` | The exit code, a `BigInteger` |
@@ -36,7 +36,9 @@ flowchart TD
     B -- "yes" --> Z["Chunk ends"]
     B -- "no" --> C["Look up the opcode"]
     C -- "not built" --> X["Error 2008"]
-    C --> D["Run the instruction"]
+    C --> S["Check slot numbers"]
+    S -- "check fails" --> Y
+    S --> D["Run the instruction"]
     D -- "check fails" --> Y["Script error"]
     D --> E{"Jump requested?"}
     E -- "no" --> F["Pointer + 1"]
@@ -55,7 +57,7 @@ Each instruction checks its inputs in this order before it changes anything:
 | Step | Check | State today |
 |---:|---|---|
 | 1 | Operand count and types | [Built] |
-| 2 | Slots in range and inside the region | Missing. Only writes to negative slots fail. |
+| 2 | Slots in range and inside the region | Range [Built]: the run loop checks all slot operands before it runs the instruction, so before step 1. Regions are missing. |
 | 3 | Kinds of the values | [Built] |
 | 4 | Limits of the values: zero, index, shift, size | Zero and 32-bit range only |
 | 5 | Memory limit and instruction budget | Missing |

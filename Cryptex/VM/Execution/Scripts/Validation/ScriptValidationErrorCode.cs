@@ -31,5 +31,8 @@ public enum ScriptValidationErrorCode
 
     /// <summary>A part that every script needs, such as a name or a list of arguments, is null.</summary>
     MissingData,
+
+    /// <summary>A slot number is negative or above <see cref="ExecutorLimits.HighestSlot" />.</summary>
+    SlotOutOfRange,
 }
 

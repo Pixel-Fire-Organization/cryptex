@@ -57,6 +57,9 @@ public sealed class OpCodeTableTest
         }
     }
 
+    internal static IEnumerable<ScriptInstructionArgument[]> ValidOperandLists(OpCodes code)
+        => OperandLists().Select(types => types.Select(Operand).ToArray()).Where(operands => !Errors(code, operands).Any());
+
     private static IEnumerable<ScriptValidationErrorCode> Errors(OpCodes code, ScriptInstructionArgument[] operands)
         => ScriptValidator.Validate(BuildScript(code, operands)).Errors.Select(e => e.Code);
 

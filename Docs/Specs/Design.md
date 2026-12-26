@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.7 (draft for review) |
+| Version | 0.8 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -145,7 +145,7 @@ flowchart LR
 
 ### 5.3 The memory unit [Planned]
 
-One memory unit per executor owns every slot, string, array and call frame, and charges each against a byte limit set by the app. Because integers and strings can grow without bound, the charge must follow their real size. [Proposed]: also cap the highest slot number (see A1).
+One memory unit per executor owns every slot, string, array and call frame, and charges each against a byte limit set by the app. Because integers and strings can grow without bound, the charge must follow their real size. The highest slot number is capped too. [Built]: 65,535 unless the host sets another limit.
 
 ### 5.4 Large integers
 
@@ -399,7 +399,7 @@ flowchart TD
     B & C & D & E & F -- "fails" --> X["Script error"]
 ```
 
-A new instruction is complete only when it has tests for each failing check. Today instructions check operand count, operand types and value kinds. Slot bounds, size limits and budgets are missing.
+A new instruction is complete only when it has tests for each failing check. Today instructions check operand count, operand types and value kinds. Slot bounds are checked by the run loop for all of them. Regions, size limits and budgets are missing.
 
 ### 9.3 Errors [Built]
 
@@ -641,8 +641,7 @@ All were reproduced on `d52e7f4`, where all tests pass. Fixed defects are remove
 
 | # | Defect | Effect |
 |---|---|---|
-| A1 | No upper bound on slot numbers | One `load` into slot 10,000,000 allocated about 480 MB |
-| A2 | Jump targets and negative slots are not validated | Such scripts pass validation and fail while running |
+| A2 | Jump targets are not validated | Such scripts pass validation and fail while running |
 | A4 | The JavaScript transpiler parses JSON by reflection, which AOT disables | The AOT-built transpiler crashes on its first script |
 
 ## Appendix B: Code changes this design requires
@@ -667,3 +666,4 @@ All were reproduced on `d52e7f4`, where all tests pass. Fixed defects are remove
 | 0.5 | 2026-12-25 | NuGet distribution of the managed library confirmed |
 | 0.6 | 2026-12-25 | Updated to `master` with the JavaScript compiler |
 | 0.7 | 2026-12-25 | Added `shlmem` and `shrmem`, defect A3 fixed |
+| 0.8 | 2026-12-25 | Highest slot decided: 65,535 by default, set per executor. Defect A1 fixed |

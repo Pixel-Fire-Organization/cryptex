@@ -17,7 +17,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2004 | `VM2004_MemoryArgumentIsNotANumber` | Instruction was supplied with memory argument that isn't a memory location! | Not raised |
 | 2005 | `VM2005_DecimalArgumentIsNotANumber` | Instruction was supplied with decimal argument that isn't a decimal number! | Not raised |
 | 2006 | `VM2006_ConstantsIndexOutOfRange` | A constant was being fetched with invalid index by an instruction! | A constant index is outside the constants block |
-| 2007 | `VM2007_InvalidMemoryLocationSpecifiedAsArgument` | Instruction was supplied with an argument that isn't a valid memory location! | Writing to a negative slot, or `free` or `print` on an empty slot |
+| 2007 | `VM2007_InvalidMemoryLocationSpecifiedAsArgument` | Instruction was supplied with an argument that isn't a valid memory location! | A negative slot, or `free` or `print` on an empty slot |
 | 2008 | `VM2008_InvalidInstructionFoundInScriptChunk` | Invalid instruction was found in a script chunk! | The opcode is unknown or not built |
 | 2009 | `VM2009_ArgumentsWithMismatchedTypesSpecified` | Arguments with mismatched types supplied to an instruction! | Not raised. `cmp` on two different kinds raises 2011. |
 | 2010 | `VM2010_HexArgumentCannotBeAFloatingPointNumber` | Floating numbers cannot be in hex format! | Not raised. Left over from hex constants, which no longer exist. |
@@ -30,6 +30,7 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2017 | `VM2017_IntegerTooLarge` | The result is too large for an integer. | `shl`, `shlmem`, `mul` or `mulimm` with a result that .NET cannot represent |
 | 2018 | `VM2018_UnexpectedInternalError` | An unexpected error occurred inside the VM. | Any .NET exception that the VM did not expect. It stops the script and does not reach the host. |
 | 2019 | `VM2019_NegativeShiftAmount` | An integer cannot be shifted by a negative number of bits. | `shl`, `shr`, `shlmem` or `shrmem` with a negative amount |
+| 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
 
 Two rules would keep codes stable [Suggested]:
 
@@ -38,7 +39,7 @@ Two rules would keep codes stable [Suggested]:
 
 ### Codes the design still needs
 
-The [design](Specs/Design.md) asks for checks that have no code yet: slot above the maximum, slot outside the region, memory limit, integer size limit, instruction budget, cancellation, call depth, too many arguments, `ret` without `call`, array or string index, unknown hook, hook signature, and an exception inside a hook. Their names and numbers are an open question.
+The [design](Specs/Design.md) asks for checks that have no code yet: slot outside the region, memory limit, integer size limit, instruction budget, cancellation, call depth, too many arguments, `ret` without `call`, array or string index, unknown hook, hook signature, and an exception inside a hook. Their names and numbers are an open question.
 
 ## Validation codes
 
@@ -55,5 +56,6 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `ConstantsIndexOutOfRange` | The constant index is outside the constants block |
 | `CouldNotLoad` | The data could not be read as a script |
 | `MissingData` | A name, chunk, instruction list, operand list or operand is null |
+| `SlotOutOfRange` | A slot number is negative or above the highest slot |
 
 `ScriptValidationWarningCode` has one member, `CompatibilityModeActive`: the script targets a newer VM. By the versioning rule in the design, that case becomes an error. See [Compatibility Mode](VM/Compatibility%20Mode.md).

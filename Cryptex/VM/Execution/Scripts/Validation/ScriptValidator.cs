@@ -15,7 +15,9 @@ namespace Cryptex.VM.Execution.Scripts.Validation;
 /// </summary>
 public static class ScriptValidator
 {
-    public static ScriptValidationResult Validate(Script script)
+    /// <param name="script">The script to check.</param>
+    /// <param name="limits">The limits of the executor that will run the script.</param>
+    public static ScriptValidationResult Validate(Script script, ExecutorLimits? limits = null)
     {
         var errors = new List<ScriptValidationError>();
         var warnings = new List<ScriptValidationWarning>();
@@ -24,7 +26,7 @@ public static class ScriptValidator
         if (ValidateChunks(script, errors))
         {
             ValidateEntryPoint(script, errors);
-            ValidateInstructions(script, errors);
+            ValidateInstructions(script, limits ?? ExecutorLimits.Default, errors);
         }
 
         return errors.Count == 0 && warnings.Count == 0
@@ -104,7 +106,7 @@ public static class ScriptValidator
         }
     }
 
-    private static void ValidateInstructions(Script script, List<ScriptValidationError> errors)
+    private static void ValidateInstructions(Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
         foreach (var chunk in script.Chunks)
         {
@@ -112,12 +114,12 @@ public static class ScriptValidator
                 continue;
 
             for (var i = 0; i < chunk.Instructions.Length; i++)
-                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, errors);
+                ValidateInstruction(chunk.Instructions[i], i, chunk.ChunkName ?? "", script, limits, errors);
         }
     }
 
     private static void ValidateInstruction(ScriptInstruction instruction, int index,
-        string chunkName, Script script, List<ScriptValidationError> errors)
+        string chunkName, Script script, ExecutorLimits limits, List<ScriptValidationError> errors)
     {
         if (!OpCodeInfo.IsKnownOpCode(instruction.Code))
         {
@@ -184,6 +186,14 @@ public static class ScriptValidator
                     $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk '{chunkName}' has invalid type '{arg.Type}'.",
                     chunkName, index));
                 continue;
+            }
+
+            if (arg.Type is InstructionArgumentType.MemoryAddress && (uint)arg.Value > (uint)limits.HighestSlot)
+            {
+                errors.Add(new ScriptValidationError(
+                    ScriptValidationErrorCode.SlotOutOfRange,
+                    $"Argument {j} of '{instruction.Code}' at instruction {index} in chunk '{chunkName}' names slot {arg.Value}, but slots go from 0 to {limits.HighestSlot}.",
+                    chunkName, index));
             }
 
             if (arg.Type is InstructionArgumentType.Constant &&

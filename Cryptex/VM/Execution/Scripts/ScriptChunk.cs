@@ -34,6 +34,7 @@ public sealed class ScriptChunk
             if (info.Instruction is null)
                 throw new VMRuntimeException(ErrorCodes.VM2008_InvalidInstructionFoundInScriptChunk);
 
+            CheckSlots(instruction, vm);
             info.Instruction.Execute(instruction, vm);
 
             if (vm.TryConsumeJump(out var target))
@@ -47,5 +48,13 @@ public sealed class ScriptChunk
                 ip++;
             }
         }
+    }
+
+    // Done here for every instruction, so that none can forget it and a rejected one has changed nothing.
+    private static void CheckSlots(ScriptInstruction instruction, Executor vm)
+    {
+        foreach (var arg in instruction.Args)
+            if (arg.Type == InstructionArgumentType.MemoryAddress)
+                vm.GetMemory().CheckSlot(arg.Value);
     }
 }

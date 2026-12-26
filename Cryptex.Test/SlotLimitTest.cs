@@ -1,0 +1,97 @@
+using Cryptex.VM.Execution.OperationCodes;
+using Cryptex.VM.Execution.Scripts.Loaders;
+using Cryptex.VM.Execution.Scripts.Validation;
+
+namespace Cryptex.Test;
+
+[Collection(ErrorOutput.NAME)]
+public sealed class SlotLimitTest
+{
+    private const int HIGHEST = ExecutorLimits.DEFAULT_HIGHEST_SLOT;
+
+    private static Script LoadInto(int slot) => Args.Build("slot", [VMValue.FromInteger(1)],
+        new ScriptInstruction(OpCodes.Load, [Args.Mem(slot), Args.Const(0)]));
+
+    [Fact]
+    public void HighestSlot_CanBeUsed()
+    {
+        var executor = new Executor(LoadInto(HIGHEST));
+
+        Assert.True(ScriptValidator.Validate(LoadInto(HIGHEST)).IsValid);
+        Assert.True(executor.ExecuteScript());
+        Assert.Equal(VMValue.FromInteger(1), executor.GetValueInMemory(HIGHEST));
+    }
+
+    [Theory]
+    [InlineData(10_000_000)]
+    [InlineData(int.MaxValue)]
+    public void SlotAboveMaximum_FailsWithoutAllocatingPages(int slot)
+    {
+        var executor = new Executor(LoadInto(slot));
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var error = ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript()));
+
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < 1_000_000);
+        Assert.Contains(" 2020 ", error);
+    }
+
+    [Theory]
+    [MemberData(nameof(OpCodeTableTest.BuiltOpCodes), MemberType = typeof(OpCodeTableTest))]
+    public void EveryInstruction_ChecksEverySlotOperand(OpCodes code)
+    {
+        foreach (var operands in OpCodeTableTest.ValidOperandLists(code))
+        {
+            for (var i = 0; i < operands.Length; i++)
+            {
+                if (operands[i].Type != InstructionArgumentType.MemoryAddress)
+                    continue;
+
+                AssertRejected(code, [.. operands[..i], Args.Mem(-1), .. operands[(i + 1)..]], 2007);
+                AssertRejected(code, [.. operands[..i], Args.Mem(HIGHEST + 1), .. operands[(i + 1)..]], 2020);
+            }
+        }
+    }
+
+    [Fact]
+    public void Host_CanChangeTheLimit()
+    {
+        var low = new ExecutorLimits { HighestSlot = 10 };
+        var high = new ExecutorLimits { HighestSlot = HIGHEST + 1 };
+
+        Assert.True(new Executor(LoadInto(10), low).ExecuteScript());
+        Assert.False(new Executor(LoadInto(11), low).ExecuteScript());
+        Assert.False(ScriptValidator.Validate(LoadInto(11), low).IsValid);
+
+        Assert.True(new Executor(LoadInto(HIGHEST + 1), high).ExecuteScript());
+        Assert.True(ScriptValidator.Validate(LoadInto(HIGHEST + 1), high).IsValid);
+    }
+
+    [Fact]
+    public void Loader_UsesTheLimit()
+    {
+        var data = ScriptLoader.Save(LoadInto(HIGHEST + 1));
+        var high = new ExecutorLimits { HighestSlot = HIGHEST + 1 };
+
+        Assert.Null(ScriptLoader.Load(data));
+        Assert.Null(ScriptLoader.LoadAndValidate(data, out _));
+        Assert.NotNull(ScriptLoader.Load(data, high));
+        Assert.NotNull(ScriptLoader.LoadAndValidate(data, out _, high));
+    }
+
+    [Fact]
+    public void NegativeLimit_IsRefused()
+        => Assert.Throws<ArgumentOutOfRangeException>(() => new ExecutorLimits { HighestSlot = -1 });
+
+    private static void AssertRejected(OpCodes code, ScriptInstructionArgument[] operands, int runtimeError)
+    {
+        var script = Args.Build("slot", [VMValue.FromInteger(0)], new ScriptInstruction(code, operands));
+        var executor = new Executor(script);
+
+        var error = Assert.Single(ScriptValidator.Validate(script).Errors);
+        Assert.Equal(ScriptValidationErrorCode.SlotOutOfRange, error.Code);
+        Assert.Equal(("main", 0), (error.ChunkName, error.InstructionIndex));
+        Assert.Contains($" {runtimeError} ", ErrorOutput.Capture(() => Assert.False(executor.ExecuteScript())));
+        Assert.Equal("<EMPTY>", executor.DumpMemory());
+    }
+}

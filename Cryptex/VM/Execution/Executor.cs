@@ -20,10 +20,10 @@ public sealed class Executor
     private int m_jumpTarget;
     private bool m_compatibilityWarningEmitted;
 
-    public Executor(Script script)
+    public Executor(Script script, ExecutorLimits? limits = null)
     {
         m_script = script;
-        m_memory = new ExecutorMemory();
+        m_memory = new ExecutorMemory((limits ?? ExecutorLimits.Default).HighestSlot);
     }
 
     /// <summary>

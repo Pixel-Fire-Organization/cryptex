@@ -28,7 +28,7 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 | Instruction budget and cancellation | [Proposed] |
 | Cap on the wait of `nop` | [Proposed] |
 | Cap on call depth | [Proposed] |
-| Cap on the highest slot number | [Proposed] |
+| Cap on the highest slot number | [Built] |
 | No exception escapes the executor | [Proposed] |
 | Console only if the host enables it | [Proposed] |
 | Patched serialization library | [Proposed] |
@@ -42,9 +42,9 @@ The host sets the limits for each executor. Passing one is a fatal error [Propos
 
 | Limit | Protects against | Without it today |
 |---|---|---|
-| Memory in bytes | Filling the memory | `load $10000000, 0` allocates about 480 MB |
+| Memory in bytes | Filling the memory | Strings and integers grow without limit |
 | Size of one integer | Numbers that grow without end | Repeated `mul $0, $0` doubles the number of digits each time |
-| Highest slot | Large allocations from one instruction | As the first row |
+| Highest slot | Large allocations from one instruction | Built: 65,535 by default, at most about 3 MB of pages |
 | Instruction budget | Endless loops | `jmp` to itself never ends |
 | Wait of `nop` | Blocking a thread | One `nop` can wait 24.8 days |
 | Call depth | Endless recursion | Calls do not exist yet |

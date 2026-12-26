@@ -6,7 +6,7 @@ Validation answers one question: is this script well formed? It cannot know what
 
 ## Behaviour [Built]
 
-- `ScriptValidator.Validate(script)` returns a `ScriptValidationResult`. It does not change the script.
+- `ScriptValidator.Validate(script, limits)` returns a `ScriptValidationResult`. It does not change the script.
 - It collects **all** problems and does not stop at the first.
 - For one instruction it stops at the first failed step of the table below, because later steps depend on earlier ones. Wrong operands are all reported.
 
@@ -30,12 +30,12 @@ Validation answers one question: is this script well formed? It cannot know what
 | 7 | The type of each operand | `InvalidArgumentType` | [Built] |
 | 8 | Constant indexes | `ConstantsIndexOutOfRange` | [Built] |
 | 9 | Jump targets are inside the chunk | - | [Proposed] |
-| 10 | Slot numbers are not negative and not above the maximum | - | [Proposed] |
+| 10 | Slot numbers are not negative and not above the maximum | `SlotOutOfRange` | [Built] |
 | 11 | Constants have the kind the instruction needs | - | [Proposed] |
 | 12 | A conditional jump has its `cmp` | - | [Proposed] |
 | 13 | Hooks used by `exec` are declared, and declarations match | - | [Proposed] |
 
-Checks 9 and 11 can be complete: everything they need is in the script. Check 10 needs to know the VM's maximum slot.
+Checks 9 and 11 can be complete: everything they need is in the script. Check 10 needs the highest slot that the host allows, so `Validate` takes the same `ExecutorLimits` as the executor.
 
 ### Notes for check 12
 
@@ -51,7 +51,7 @@ The table and the instruction class both state which operands are allowed. They 
 
 As of `d52e7f4`:
 
-- Negative slots, jumps out of the chunk, and constants of the wrong kind pass (A2 in [Design](Design.md)).
+- Jumps out of the chunk, and constants of the wrong kind pass (A2 in [Design](Design.md)).
 - Bytes 64 to 254 count as known but not built, so they give `UnsupportedOpCode`. Only 255 gives `InvalidOpCode`, because the last enum member is 254 ([G10](ImplementationGaps.md)).
 - Two chunks with the same name pass ([G8](ImplementationGaps.md)).
 - A script for a newer VM is valid with a warning. See [Compatibility Mode](../VM/Compatibility%20Mode.md).

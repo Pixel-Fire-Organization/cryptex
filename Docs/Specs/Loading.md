@@ -9,7 +9,7 @@
 | `Load(byte[])`, `Load(string path)` | The data cannot be read, or validation fails | no |
 | `LoadAndValidate(byte[], out result)`, `LoadAndValidate(string path, out result)` | Same | yes |
 
-Use `LoadAndValidate`. `Load` gives no reason for a failure.
+Use `LoadAndValidate`. `Load` gives no reason for a failure. All four take the `ExecutorLimits` of the executor as an optional last argument.
 
 Steps:
 

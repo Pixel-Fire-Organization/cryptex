@@ -37,7 +37,8 @@ Made in this order each time the instruction runs. A failed check stops the scri
 |---|---|---|
 | Exactly 2 operands | `VM2002` | Built |
 | `$A` is MemoryAddress, `X` is Constant | `VM2003` | Built |
-| Slot is in range and inside the chunk's region | Not assigned | Missing. A negative slot reads as empty and fails the next check; there is no upper bound. |
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Slot is inside the chunk's region | Not assigned | Missing. Regions are planned. |
 | `X` is an index into the constants block | `VM2006` | Built (validator and run time) |
 | `[$A]` is filled and both values are integers | `VM2011` | Built |
 | Result size is within the integer limit | Not assigned | Missing. Integers grow until the host runs out of memory. |
