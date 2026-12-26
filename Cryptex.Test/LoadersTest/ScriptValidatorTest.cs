@@ -34,7 +34,7 @@ public sealed class ScriptValidatorTest
     [Fact]
     public void Validate_VersionZero_ReportsInvalidVersion()
     {
-        var script = new Script("test", new VMVersion(0, 1), "main",
+        var script = new Script("test", new VMVersion(0, 0), "main",
             [Args.Chunk("main", [])], []);
 
         var result = ScriptValidator.Validate(script);

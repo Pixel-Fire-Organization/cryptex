@@ -49,6 +49,7 @@ public sealed class ScriptHeaderTest
     {
         var data = Sample();
         data[6] = 0;
+        data[10] = 0;
 
         Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug));
         Assert.Contains(result.Errors, e => e.Code == ScriptValidationErrorCode.InvalidVersion);

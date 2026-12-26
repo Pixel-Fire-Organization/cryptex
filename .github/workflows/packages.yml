@@ -1,0 +1,114 @@
+name: Packages
+
+# Builds the packages and tests them. publish-cryptex-lib.yml calls it for a release.
+on:
+  push:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version of the packages, without a "v"'
+        required: true
+        type: string
+      debug-symbols:
+        description: 'Whether the packages contain debug symbols'
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  DEBUG_SYMBOLS: ${{ inputs.debug-symbols || false }}
+
+jobs:
+  # The tool contains the parser for each platform. macOS is left out until there is a self-hosted runner.
+  windows-parser:
+    name: Python parser for Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build PythonTranspiler -c Release
+
+      - name: Upload the parser
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-parser
+          path: PythonTranspiler/obj/native/win-x64/cryptex_python.dll
+          if-no-files-found: error
+
+  pack:
+    name: Pack
+    runs-on: ubuntu-latest
+    needs: windows-parser
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Download the parser for Windows
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-parser
+          path: parsers
+
+      - name: Pack
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/pack.sh "$PWD/packages" "$DEBUG_SYMBOLS" "$VERSION" "$PWD/parsers"
+
+      # .NET 10 runs with glibc 2.27 and later, so the parser must not need a newer one.
+      - name: Check the parser for Linux
+        run: |
+          newest="$(objdump -T PythonTranspiler/obj/native/linux-x64/libcryptex_python.so | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1)"
+          echo "The parser needs $newest."
+          [ "$(printf '%s\n' "$newest" GLIBC_2.27 | sort -V | tail -1)" = GLIBC_2.27 ]
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: packages/*.nupkg
+          if-no-files-found: error
+
+  test:
+    name: Test packages (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, ubuntu-latest ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Linux AOT dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Download the packages
+        uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+
+      - name: Install the tool, compile scripts and run them in an AOT program
+        shell: bash
+        run: bash .github/scripts/test-packages.sh packages "$DEBUG_SYMBOLS"

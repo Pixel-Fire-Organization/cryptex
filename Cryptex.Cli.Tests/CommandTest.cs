@@ -333,6 +333,6 @@ public sealed class CommandTest : Tool
         Assert.StartsWith("Usage: cryptex <command>", nothing.Errors[0]);
         Assert.Equal(ExitCodes.WRONG_ARGUMENTS, nothing.ExitCode);
 
-        Prints("VM version 1.0\n", 0, "--version");
+        Prints($"VM version {Cryptex.VM.Execution.Executor.VM_VERSION}\n", 0, "--version");
     }
 }

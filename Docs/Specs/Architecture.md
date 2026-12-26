@@ -37,7 +37,7 @@ flowchart TD
 Two rules follow from the design:
 
 - **Every language becomes a script through the composer.** Front ends and the assembler do not write bytes themselves, so the format can change in one place.
-- **The runtime does not know about source languages.** Front ends are separate packages [Proposed], so an application that ships compiled scripts does not carry a JavaScript parser.
+- **The runtime does not know about source languages.** The package `Cryptex` contains only the runtime, so an application that ships compiled scripts does not carry a JavaScript parser.
 
 ## Projects
 
@@ -54,6 +54,7 @@ Two rules follow from the design:
 | `Cryptex.Test` | xUnit | Unit and stress tests of the VM |
 | `Cryptex.Cli.Tests`, `Cryptex.Compiler.Tests` | xUnit | Tests of the tool and of the shared code generation |
 | `Cryptex.TranspilerTesting` | Library | [Tests](Testing.md#source-languages) that every source language passes |
+| `Cryptex.PackageTest` | Console app, not in the solution | Uses the finished [packages](Distribution.md) |
 | `CSharpTranspiler.Tests`, `JavaScriptTranspiler.Tests`, `LuaTranspiler.Tests`, `PythonTranspiler.Tests` | xUnit | Tests of the front ends |
 | `Cryptex.Benchmarks` | BenchmarkDotNet | Speed of each instruction |
 | `Cryptex.AotTest` | Console app | Built with Native AOT and run by CI |
