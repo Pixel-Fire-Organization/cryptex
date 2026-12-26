@@ -1,6 +1,8 @@
 using Cryptex.VM.Execution.Instructions;
 using Cryptex.VM.Execution.OperationCodes;
 
+// A file or code without nullable checks can put null where the annotations do not allow it.
+// ReSharper disable ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
 namespace Cryptex.VM.Execution.Scripts.Validation;
 
 /// <summary>
