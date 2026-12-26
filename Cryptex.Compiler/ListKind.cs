@@ -10,9 +10,13 @@ internal sealed class ListKind(ValueKind? element = null) : ValueKind
 
     private ListKind? m_joined;
     private ValueKind? m_element = element;
+    private bool m_mayHoldNil;
 
     /// <summary><c>null</c> while it is not known.</summary>
     internal ValueKind? Element => Root.m_element;
+
+    /// <summary>Whether an element can be <see cref="Tree.Nil" />.</summary>
+    internal bool MayHoldNil => Root.m_mayHoldNil;
 
     private ListKind Root
     {
@@ -46,6 +50,13 @@ internal sealed class ListKind(ValueKind? element = null) : ValueKind
         return true;
     }
 
+    internal void AddNil(ref bool hasChanged)
+    {
+        var root = Root;
+        hasChanged |= !root.m_mayHoldNil;
+        root.m_mayHoldNil = true;
+    }
+
     /// <summary>Demands that two kinds are the same.</summary>
     /// <returns><c>false</c> if they cannot be. Nothing has changed then.</returns>
     internal static bool TryJoin(ValueKind left, ValueKind right, ref bool hasChanged)
@@ -77,6 +88,7 @@ internal sealed class ListKind(ValueKind? element = null) : ValueKind
         foreach (var (kept, joined) in pairs)
         {
             kept.m_element ??= joined.m_element;
+            kept.m_mayHoldNil |= joined.m_mayHoldNil;
             joined.m_joined = kept;
             hasChanged = true;
         }

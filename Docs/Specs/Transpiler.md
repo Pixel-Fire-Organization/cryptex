@@ -2,7 +2,7 @@
 
 Front ends turn source languages into Cryptex scripts. Design section 13.
 
-JavaScript, [C#](CSharp.md) and [Lua](Lua.md) support a subset today. Python and others are [Planned]. Each language gets its own front end, and all of them produce scripts through the [composer](Composer.md).
+JavaScript, [C#](CSharp.md), [Lua](Lua.md) and [Python](Python.md) support a subset today. Others are [Planned]. Each language gets its own front end, and all of them produce scripts through the [composer](Composer.md).
 
 ## Using the JavaScript front end [Built]
 
@@ -35,8 +35,8 @@ flowchart LR
 
 | Step | Where | Does |
 |---|---|---|
-| Parser | Each language | For C# that is [Roslyn](CSharp.md#the-parser), and for Lua [Loretta](Lua.md#the-parser). For JavaScript it is [Acornima](https://github.com/adams85/acornima), written in C#. It reads ECMAScript 2022, with `return` allowed at the top level. |
-| Front end | Each language | Resolves names and scopes, reads literals, refuses what the subset leaves out. `TreeBuilder` for JavaScript, `MethodBinder` for C#, another `TreeBuilder` for Lua. |
+| Parser | Each language | For C# that is [Roslyn](CSharp.md#the-parser), for Lua [Loretta](Lua.md#the-parser), and for Python [tree-sitter](Python.md#the-parser). For JavaScript it is [Acornima](https://github.com/adams85/acornima), written in C#. It reads ECMAScript 2022, with `return` allowed at the top level. |
+| Front end | Each language | Resolves names and scopes, reads literals, refuses what the subset leaves out. `TreeBuilder` for JavaScript, `MethodBinder` for C#, and one `TreeBuilder` each for Lua and Python. |
 | Kinds | `Cryptex.Compiler` | Works out whether each value is an integer, float, string or boolean |
 | Code generator | `Cryptex.Compiler` | Slots, jumps, constants and debug data, through the [composer](Composer.md) |
 

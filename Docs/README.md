@@ -54,6 +54,7 @@ A page may explain a consequence of the design in more detail than the design do
 | [Transpiler](Specs/Transpiler.md) | What all front ends share, and JavaScript | JavaScript subset built |
 | [C#](Specs/CSharp.md) | The C# front end | C# subset built |
 | [Lua](Specs/Lua.md) | The Lua front end | Lua 5.4 subset built |
+| [Python](Specs/Python.md) | The Python front end | Python 3 subset built |
 | [AOT and distribution](Specs/Distribution.md) | Native AOT, NuGet, C bindings | Partial |
 | [Command line](Specs/CommandLine.md) | `compile`, `check`, `run`, `inspect` | Built |
 | [Testing](Specs/Testing.md) | Tests, benchmarks and CI | Built |

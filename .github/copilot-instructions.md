@@ -11,6 +11,7 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 - **CSharpTranspiler** and **CSharpTranspiler.Tests** — compiles a subset of C# into scripts, and its tests. Rule: a script does what C# does, or it is refused.
 - **JavaScriptTranspiler** and **JavaScriptTranspiler.Tests** — compiles a subset of JavaScript into scripts, and its tests.
 - **LuaTranspiler** and **LuaTranspiler.Tests** — compiles a subset of Lua 5.4 into scripts, and its tests. Differences from Lua are listed in `Docs/Specs/Lua.md`.
+- **PythonTranspiler** and **PythonTranspiler.Tests** — compiles a subset of Python 3 into scripts, and its tests. Differences are listed in `Docs/Specs/Python.md`. `Native/` has C code that the build compiles, so a C compiler is needed.
 - **Cryptex.Cli** and **Cryptex.Cli.Tests** — the command line tool `cryptex`, and tests that start it as a process. `CRYPTEX_PROGRAM` names another program to test, such as the native one.
 - **Cryptex.TranspilerTesting** — shared tests that every source language passes, see `Docs/Specs/Testing.md`.
 - **Cryptex.AotTest** — small program that CI builds with Native AOT and runs.
