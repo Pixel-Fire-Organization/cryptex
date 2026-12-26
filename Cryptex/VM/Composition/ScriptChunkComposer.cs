@@ -47,9 +47,7 @@ public sealed class ScriptChunkComposer
     }
 
     public ScriptChunkComposer Emit(OpCodes opCode, params ScriptInstructionArgument[] args)
-    {
-        return Emit(new ScriptInstruction(opCode, args));
-    }
+        => Emit(new ScriptInstruction(opCode, args));
 
     /// <summary>
     ///     Emits a <c>call</c> to a chunk that may be added later. <see cref="ScriptComposer.Build" /> looks it up. If the
