@@ -113,8 +113,6 @@ See also the [jump overview](Logic/JumpInstructions.md).
 |---|---|---:|:---:|:---:|
 | [`load $A, $B`](Memory/Load.md) | Sets `$A` to the value of the second operand. | 42 | ✔ | 1 |
 | [`free $A`](Memory/Free.md) | Empties slot `$A`. | 43 | ✔ | 1 |
-| [`reg $A, $B`](Memory/Reg.md) | Limits the current chunk to the slots from `[$A]` to `[$B]`. | 44 | ✕ | - |
-| [`unreg`](Memory/UnReg.md) | Removes the region that the current chunk set with `reg`. | 45 | ✕ | - |
 | [`swap $A, $B`](Memory/Swap.md) | Exchanges the values of two slots. | - | ✕ | - |
 | [`type $A, $B`](Memory/Type.md) | Stores the kind of the value in `$B` in `$A`, so a script can check before it acts. | - | ✕ | - |
 

@@ -32,8 +32,9 @@ public enum ErrorCodes
     VM2020_SlotAboveMaximum,
     VM2021_IncompatibleScriptVersion,
     VM2022_ScriptNotValidated,
-    VM2023_SlotOutsideRegion,
-    VM2024_MemoryLimitExceeded,
+
+    // 2023 was planned for regions, which are not needed since each call has its own slots.
+    VM2024_MemoryLimitExceeded = 2024,
     VM2025_InstructionBudgetExceeded,
     VM2026_ExecutionCancelled,
     VM2027_CallDepthExceeded,
@@ -118,8 +119,6 @@ public static class ErrorCodesExtensions
                 return "The script was made for a VM version that this VM cannot run.";
             case ErrorCodes.VM2022_ScriptNotValidated:
                 return "The script has not passed validation, or was changed since.";
-            case ErrorCodes.VM2023_SlotOutsideRegion:
-                return "The slot is outside the region of the chunk.";
             case ErrorCodes.VM2024_MemoryLimitExceeded:
                 return "The script needs more memory than the host allows.";
             case ErrorCodes.VM2025_InstructionBudgetExceeded:

@@ -30,7 +30,7 @@ Converts the integer in `$A` to a float.
 
 Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
 
-- Slots are in range and in region
+- Slots are in range
 - `[$A]` is an integer
 - The integer fits in a float (about ±7.9 × 10^28)
 

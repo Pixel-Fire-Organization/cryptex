@@ -32,7 +32,7 @@ Raises the integer in `$A` to the power in `$B`. Stores the result in `$A`.
 
 Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
 
-- Slots are in range and in region
+- Slots are in range
 - Both are integers
 - The exponent is not negative
 - Result size

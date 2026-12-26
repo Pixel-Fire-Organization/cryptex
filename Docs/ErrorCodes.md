@@ -33,7 +33,6 @@ A script can raise any of these with [`crash`](OpCodes/VM/Crash.md). "Not raised
 | 2020 | `VM2020_SlotAboveMaximum` | A slot number is above the highest slot that the host allows. | Fatal | Any instruction with a slot above `ExecutorLimits.HighestSlot` |
 | 2021 | `VM2021_IncompatibleScriptVersion` | The script was made for a VM version that this VM cannot run. | Fatal | Running a script that was not validated. See [Versions](VM/Versions.md). |
 | 2022 | `VM2022_ScriptNotValidated` | The script has not passed validation, or was changed since. | Fatal | Running a script without a successful `ScriptValidator.Validate` |
-| 2023 | `VM2023_SlotOutsideRegion` | The slot is outside the region of the chunk. | Fatal | [Planned], #44: A chunk with a region uses a slot outside it |
 | 2024 | `VM2024_MemoryLimitExceeded` | The script needs more memory than the host allows. | Fatal | A value or a page of slots does not fit in `ExecutorLimits.MaxMemory`. Arrays and call frames will count too. |
 | 2025 | `VM2025_InstructionBudgetExceeded` | The script ran more instructions than the host allows. | Fatal | A run executes more than `ExecutorLimits.MaxInstructions` |
 | 2026 | `VM2026_ExecutionCancelled` | The host cancelled the script. | Fatal | The host cancels the token that it gave to the run |

@@ -26,7 +26,7 @@ Converts the float in `$A` to an integer.
 
 Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
 
-- Slots are in range and in region
+- Slots are in range
 - `[$A]` is a float
 - Result size
 
