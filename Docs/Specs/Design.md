@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.36 (draft for review) |
+| Version | 0.37 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -695,3 +695,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.34 | 2026-12-26 | NuGet packages `Cryptex` and `Cryptex.Cli`. The first version is 0.1; 1.0 follows after testing |
 | 0.35 | 2026-12-26 | Native library with C functions |
 | 0.36 | 2026-12-26 | CI compares benchmarks with an older commit |
+| 0.37 | 2026-12-26 | Projects are sorted into folders, and each type of test has its own project |

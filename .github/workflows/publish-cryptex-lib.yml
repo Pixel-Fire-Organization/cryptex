@@ -159,7 +159,7 @@ jobs:
       - name: Test it with a C program
         shell: bash
         run: |
-          dotnet publish Cryptex.Cli -c Release -r ${{ matrix.rid }} --output cli
+          dotnet publish CLI/Cryptex.Cli -c Release -r ${{ matrix.rid }} --output cli
           bash .github/scripts/test-native.sh native/cryptex-${{ matrix.rid }} "$(ls cli/cryptex cli/cryptex.exe 2> /dev/null | tail -1)"
 
       - name: Upload to GitHub Release

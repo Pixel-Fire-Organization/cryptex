@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Long and large scripts. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="8.0.0" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Xunit" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Cryptex\Cryptex\Cryptex.csproj" />
+        <ProjectReference Include="..\..\Transpilers\JavaScriptTranspiler\JavaScriptTranspiler.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Include="..\UnitTests\Cryptex\Args.cs;..\UnitTests\Cryptex\TestExecutor.cs;..\UnitTests\Cryptex\GlobalUsings.cs" LinkBase="Cryptex" />
+        <Content Include="..\..\Transpilers\JavaScriptTranspiler\Files\*.js" LinkBase="Files" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

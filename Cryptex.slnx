@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/CLI/">
+    <Project Path="CLI/Cryptex.Cli/Cryptex.Cli.csproj" />
+  </Folder>
+  <Folder Name="/Cryptex/">
+    <Project Path="Cryptex/Cryptex/Cryptex.csproj" />
+    <Project Path="Cryptex/Cryptex.Compiler/Cryptex.Compiler.csproj" />
+    <Project Path="Cryptex/Cryptex.Native/Cryptex.Native.csproj" />
+  </Folder>
+  <Folder Name="/Sandbox/">
+    <Project Path="Sandbox/CryptexTester/CryptexTester.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Cryptex.AotTest/Cryptex.AotTest.csproj" />
+    <Project Path="Tests/Cryptex.TranspilerTesting/Cryptex.TranspilerTesting.csproj" />
+    <Project Path="Tests/IntegrationTests/IntegrationTests.csproj" />
+    <Project Path="Tests/PerformanceTests/PerformanceTests.csproj" />
+    <Project Path="Tests/StressTests/StressTests.csproj" />
+    <Project Path="Tests/UnitTests/UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/Transpilers/">
+    <Project Path="Transpilers/CSharpTranspiler/CSharpTranspiler.csproj" />
+    <Project Path="Transpilers/JavaScriptTranspiler/JavaScriptTranspiler.csproj" />
+    <Project Path="Transpilers/LuaTranspiler/LuaTranspiler.csproj" />
+    <Project Path="Transpilers/PythonTranspiler/PythonTranspiler.csproj" />
+  </Folder>
+</Solution>

@@ -22,7 +22,7 @@ trap 'rm -rf "$folder"' EXIT
 # An empty cache, because it could have other packages with this version.
 export NUGET_PACKAGES="$folder/cache"
 if command -v cygpath > /dev/null; then NUGET_PACKAGES="$(cygpath -m "$NUGET_PACKAGES")"; fi
-cp -r "$repository/Cryptex.PackageTest" "$folder/app"
+cp -r "$repository/Tests/Cryptex.PackageTest" "$folder/app"
 rm -rf "$folder/app/bin" "$folder/app/obj"
 cat > "$folder/nuget.config" << EOF
 <configuration>

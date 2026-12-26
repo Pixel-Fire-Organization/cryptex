@@ -100,9 +100,9 @@ The kinds of arguments always fit the signature, because `cryptex_attach` compar
 
 ## In the code
 
-`Cryptex.Native` contains the header and the library. `Exports.cs` has one short method for each function, and `Host.cs` does the work. The library is a project of its own, so that the [NuGet package](Distribution.md) stays a normal .NET library.
+`Cryptex/Cryptex.Native` contains the header and the library. `Exports.cs` has one short method for each function, and `Host.cs` does the work. The library is a project of its own, so that the [NuGet package](Distribution.md) stays a normal .NET library.
 
-`Cryptex.Native.Tests` calls the same methods from .NET. In CI, on Windows and Linux, `C/test.c` also uses the finished library:
+`Tests/UnitTests/Native` calls the same methods from .NET. In CI, on Windows and Linux, `Tests/IntegrationTests/Native/test.c` also uses the finished library:
 
 ```bash
 bash .github/scripts/pack-native.sh linux-x64 native

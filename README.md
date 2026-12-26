@@ -13,28 +13,21 @@ executed by a lightweight stack-less VM.
 
 ## Projects
 
-| Project              | Description                                               |
-|----------------------|-----------------------------------------------------------|
-| `Cryptex`            | Core VM library — instruction set, executor, memory model |
-| `Cryptex.Test`       | xUnit unit and stress tests                               |
-| `Cryptex.Benchmarks` | BenchmarkDotNet benchmarks for every instruction          |
-| `Cryptex.Native`     | Native library for C, C++, Rust and others                |
-| `Cryptex.Native.Tests` | Its tests, and a C program that uses it                 |
-| `Cryptex.AotTest`    | Checks that CI builds with Native AOT and runs            |
-| `Cryptex.Cli`        | The command line tool `cryptex`                           |
-| `Cryptex.Cli.Tests`  | End-to-end tests of the tool                              |
-| `CryptexTester`      | Console app for manual testing                            |
-| `Cryptex.Compiler`   | Code generation that all source languages share           |
-| `Cryptex.Compiler.Tests` | Its tests, with a second small language               |
-| `CSharpTranspiler`   | Compiles a subset of C# into Cryptex scripts              |
-| `CSharpTranspiler.Tests` | Its tests                                             |
-| `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
-| `LuaTranspiler`      | Compiles a subset of Lua 5.4 into Cryptex scripts         |
-| `LuaTranspiler.Tests` | Its tests                                                |
-| `PythonTranspiler`   | Compiles a subset of Python 3 into Cryptex scripts        |
-| `PythonTranspiler.Tests` | Its tests                                             |
-| `Cryptex.TranspilerTesting` | Shared tests and scenarios for every source language  |
-| `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |
+| Folder         | Project                     | Description                                                       |
+|----------------|-----------------------------|-------------------------------------------------------------------|
+| `Cryptex/`     | `Cryptex`                   | Core VM library: instruction set, executor, memory model          |
+|                | `Cryptex.Compiler`          | Code generation that all source languages share                   |
+|                | `Cryptex.Native`            | Native library for C, C++, Rust and others                        |
+| `CLI/`         | `Cryptex.Cli`               | The command line tool `cryptex`                                   |
+| `Transpilers/` | `CSharpTranspiler`, `JavaScriptTranspiler`, `LuaTranspiler`, `PythonTranspiler` | Compile a subset of each language into Cryptex scripts |
+| `Tests/`       | `UnitTests`                 | Tests of single parts                                             |
+|                | `IntegrationTests`          | From source files to results, for each language, and the tool     |
+|                | `StressTests`               | Long and large scripts                                            |
+|                | `PerformanceTests`          | Benchmarks for every instruction                                  |
+|                | `Cryptex.TranspilerTesting` | Tests and scenarios that all source languages share               |
+|                | `Cryptex.AotTest`, `Cryptex.PackageTest` | Programs for CI: Native AOT, and the finished packages |
+| `Sandbox/`     | `CryptexTester`             | Console app for trying things by hand                             |
+| `Docs/`        |                             | [Documentation](Docs/README.md)                                   |
 
 ## Command line
 
@@ -52,7 +45,7 @@ Script script = ScriptCompiler.Compile(source);
 new Executor(script).ExecuteScript();
 ```
 
-Or run a file: `dotnet run --project Cryptex.Cli -- run script.js`. The [exit codes](Docs/Specs/CommandLine.md#errors-and-exit-codes) are the
+Or run a file: `dotnet run --project CLI/Cryptex.Cli -- run script.js`. The [exit codes](Docs/Specs/CommandLine.md#errors-and-exit-codes) are the
 script's `return` value, or 1 to 5 for a failure.
 
 Supported are variables, arithmetic, conditions, loops, functions, arrays, strings, `console.log`, and hooks, which are
@@ -106,7 +99,7 @@ Programs that are not written in .NET use the [native library](Docs/Specs/Native
 
 | Workflow                                                                | Trigger | What it does                                                             |
 |-------------------------------------------------------------------------|---------|--------------------------------------------------------------------------|
-| [.NET Core Build](.github/workflows/dotnet-build.yml)                   | Push    | Restore → Build → Unit tests                                             |
+| [.NET Core Build](.github/workflows/dotnet-build.yml)                   | Push    | Restore → Build → Unit and integration tests                             |
 | [Stress Tests & Benchmarks](.github/workflows/stress-and-benchmark.yml) | Push    | Stress tests, and benchmarks compared with an older commit                |
 | [Native AOT](.github/workflows/aot.yml)                                 | Push    | AOT build of the library and front ends on four platforms, then runs it  |
 | [Packages](.github/workflows/packages.yml)                              | Push    | Builds the NuGet packages, installs and uses them on Windows and Linux   |
@@ -114,7 +107,7 @@ Programs that are not written in .NET use the [native library](Docs/Specs/Native
 
 ## Stress Tests
 
-Stress tests live in `Cryptex.Test/StressTests/` and are tagged `[Trait("Category", "Stress")]`.  
+Stress tests are in `Tests/StressTests/`.  
 They verify that every instruction produces **consistent results** under extreme conditions:
 
 - Very large integer values (up to `BigInteger.Pow(2, 127)`)
@@ -124,24 +117,24 @@ They verify that every instruction produces **consistent results** under extreme
 Run locally:
 
 ```bash
-dotnet test --configuration Release --filter "Category=Stress"
+dotnet test Tests/StressTests --configuration Release
 ```
 
 ## Benchmarks
 
-Benchmarks are in `Cryptex.Benchmarks/` and use [BenchmarkDotNet](https://benchmarkdotnet.org/).  
+Benchmarks are in `Tests/PerformanceTests/` and use [BenchmarkDotNet](https://benchmarkdotnet.org/).  
 Each instruction has a dedicated `[Benchmark]` method. On every push, CI compares them with an older commit on the same computer, and fails if one got slower or allocates more. See [Testing](Docs/Specs/Testing.md#comparison-in-ci).
 
 Run locally (full precision):
 
 ```bash
-dotnet run --project Cryptex.Benchmarks --configuration Release -- --filter *
+dotnet run --project Tests/PerformanceTests --configuration Release -- --filter *
 ```
 
 Run quickly (dry mode):
 
 ```bash
-dotnet run --project Cryptex.Benchmarks --configuration Release -- --filter * --job dry
+dotnet run --project Tests/PerformanceTests --configuration Release -- --filter * --job dry
 ```
 
 ## Build
@@ -153,7 +146,8 @@ The parser of the Python front end is written in C, so the build needs a C compi
 ```bash
 dotnet restore
 dotnet build --configuration Release
-dotnet test --configuration Release
+dotnet test --configuration Release                       # unit, integration and stress tests
+dotnet test Tests/UnitTests --configuration Release       # one type of test
 ```
 
 ## Licence

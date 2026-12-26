@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <PublishAot>true</PublishAot>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <!-- Report each warning inside a package instead of one per package. -->
+        <TrimmerSingleWarn>false</TrimmerSingleWarn>
+        <!-- The front ends are programs too, and not published on their own here. -->
+        <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    </PropertyGroup>
+
+    <!-- Compile all of these, so that problems in code that the checks do not reach are reported as well. -->
+    <ItemGroup>
+        <TrimmerRootAssembly Include="Cryptex" />
+        <TrimmerRootAssembly Include="Cryptex.Compiler" />
+        <TrimmerRootAssembly Include="CSharpTranspiler" />
+        <TrimmerRootAssembly Include="LuaTranspiler" />
+        <TrimmerRootAssembly Include="JavaScriptTranspiler" />
+        <TrimmerRootAssembly Include="PythonTranspiler" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Cryptex\Cryptex\Cryptex.csproj" />
+        <ProjectReference Include="..\..\Transpilers\CSharpTranspiler\CSharpTranspiler.csproj" />
+        <ProjectReference Include="..\..\Transpilers\LuaTranspiler\LuaTranspiler.csproj" />
+        <ProjectReference Include="..\..\Transpilers\JavaScriptTranspiler\JavaScriptTranspiler.csproj" />
+        <ProjectReference Include="..\..\Transpilers\PythonTranspiler\PythonTranspiler.csproj" />
+        <ProjectReference Include="..\Cryptex.TranspilerTesting\Cryptex.TranspilerTesting.csproj" />
+    </ItemGroup>
+
+    <!-- Links the parser of Python into the native program. -->
+    <Import Project="..\..\Transpilers\PythonTranspiler\Native.targets" />
+
+    <!-- Each front end brings its scenarios. -->
+    <ItemGroup>
+        <Compile Include="..\IntegrationTests\*\*FrontEnd.cs" />
+        <Content Include="..\IntegrationTests\Sources\**" LinkBase="Sources" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

@@ -7,6 +7,6 @@ cd "$(dirname "$0")/../.."
 options=(-c Release -o "$1" "-p:IncludeDebugSymbols=$2")
 if [ -n "${3:-}" ]; then options+=("-p:Version=$3"); fi
 
-dotnet pack Cryptex "${options[@]}"
+dotnet pack Cryptex/Cryptex "${options[@]}"
 # The tool runs on the installed .NET, so that one package fits every platform.
-dotnet pack Cryptex.Cli "${options[@]}" -p:PublishAot=false -p:UseAppHost=false "-p:OtherPythonParsers=${4:-}"
+dotnet pack CLI/Cryptex.Cli "${options[@]}" -p:PublishAot=false -p:UseAppHost=false "-p:OtherPythonParsers=${4:-}"

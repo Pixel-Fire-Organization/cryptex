@@ -1,6 +1,6 @@
 ---
 name: write-unit-tests
-description: Guides writing xUnit unit tests for Cryptex VM instructions. Use when creating or updating test files in the Cryptex.Test project, or when asked to add tests for an instruction.
+description: Guides writing xUnit unit tests for Cryptex VM instructions. Use when creating or updating test files in Tests/UnitTests, or when asked to add tests for an instruction.
 metadata:
   author: Pixel-Fire-Organization
   version: "1.0"
@@ -8,7 +8,7 @@ metadata:
 
 # Write Unit Tests for Cryptex
 
-Follow this guide when writing or updating xUnit tests in the `Cryptex.Test` project.
+Follow this guide when writing or updating xUnit tests in `Tests/UnitTests`. Tests that take a source file to its result, start the tool or run for long belong to `IntegrationTests` or `StressTests`, see `Docs/Specs/Testing.md`.
 
 ## Test Framework
 
@@ -20,7 +20,7 @@ Follow this guide when writing or updating xUnit tests in the `Cryptex.Test` pro
 
 | Convention | Example |
 |-----------|---------|
-| Test file location | `Cryptex.Test/InstructionsTests/<Name>InstructionTest.cs` |
+| Test file location | `Tests/UnitTests/Cryptex/InstructionsTests/<Name>InstructionTest.cs` |
 | Test class name | `<Name>InstructionTest` (e.g., `AddInstructionTest`) |
 | Test class modifier | `public sealed class` |
 | Namespace | `Cryptex.Test.InstructionsTests` |
@@ -96,13 +96,16 @@ TestAdd_NoArguments
 
 ## GlobalUsings
 
-The `Cryptex.Test` project uses `GlobalUsings.cs` to import common namespaces. Check it before adding redundant `using` directives.
+`Tests/UnitTests/Cryptex` has a `GlobalUsings.cs` to import common namespaces. Check it before adding redundant `using` directives.
 
 ## Running Tests
 
 ```bash
 # Run all tests
 dotnet test --configuration Release
+
+# Run the unit tests
+dotnet test Tests/UnitTests --configuration Release
 
 # Run a specific test class
 dotnet test --configuration Release --filter "FullyQualifiedName~AddInstructionTest"

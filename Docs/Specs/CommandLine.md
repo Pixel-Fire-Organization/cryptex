@@ -9,7 +9,7 @@ cryptex run heal.crx -p:MaxInstructions=1000000
 cryptex inspect heal.crx
 ```
 
-From the sources: `dotnet run --project Cryptex.Cli -- run heal.crx`. A native program is made with `dotnet publish Cryptex.Cli -c Release -r <rid>`.
+From the sources: `dotnet run --project CLI/Cryptex.Cli -- run heal.crx`. A native program is made with `dotnet publish CLI/Cryptex.Cli -c Release -r <rid>`.
 
 ## Commands
 

@@ -4233,12 +4233,15 @@ indent_style = space
 
 # Names that differ from the rules on purpose: "VM" in capitals, error codes with their number, and VM_VERSION.
 # ReSharper cannot except single names here, only whole files.
-[Cryptex/{ErrorCodes,Exceptions/VM*,VM/Execution/VM*,VM/Execution/Executor,VM/Execution/Scripts/Script,VM/Execution/Scripts/Loaders/ScriptHeader,VM/Execution/OperationCodes/OpCodes,VM/Execution/Instructions/MathInstructions/IToFInstruction}.cs]
+[Cryptex/Cryptex/{ErrorCodes,Exceptions/VM*,VM/Execution/VM*,VM/Execution/Executor,VM/Execution/Scripts/Script,VM/Execution/Scripts/Loaders/ScriptHeader,VM/Execution/OperationCodes/OpCodes,VM/Execution/Instructions/MathInstructions/IToFInstruction}.cs]
 resharper_inconsistent_naming_highlighting = none
 
 # Applications use this API. The inspection sees only the library, so it calls whatever the library itself does not
 # need unused, or too visible.
-[Cryptex/VM/{Composition/**,Hooks/**,Execution/Scripts/**,Execution/ExecutorLimits,Execution/ConstantsBlock,Execution/Instructions/IInstruction}.cs]
+[Cryptex/Cryptex.Compiler/ScriptCompileException.cs]
+resharper_member_can_be_private_global_highlighting = none
+
+[Cryptex/Cryptex/VM/{Composition/**,Hooks/**,Execution/Scripts/**,Execution/ExecutorLimits,Execution/ConstantsBlock,Execution/Instructions/IInstruction}.cs]
 resharper_auto_property_can_be_made_get_only_global_highlighting = none
 resharper_member_can_be_private_global_highlighting = none
 resharper_property_can_be_made_init_only_global_highlighting = none

@@ -4,25 +4,25 @@
 
 Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written in C#. The main projects are:
 
-- **Cryptex** — Core class library implementing the VM execution engine, instruction set, memory model, and data types. Targets `net10.0` with AOT (
+- **Cryptex/Cryptex** — Core class library implementing the VM execution engine, instruction set, memory model, and data types. Targets `net10.0` with AOT (
   Ahead-of-Time) compilation support.
-- **Cryptex.Test** — xUnit unit test project covering all instructions and VM components.
-- **Cryptex.Compiler** and **Cryptex.Compiler.Tests** — the shared form of a program (`Tree/`), `KindResolver` and `CodeGenerator` for all source languages.
-- **CSharpTranspiler** and **CSharpTranspiler.Tests** — compiles a subset of C# into scripts, and its tests. Rule: a script does what C# does, or it is refused.
-- **JavaScriptTranspiler** and **JavaScriptTranspiler.Tests** — compiles a subset of JavaScript into scripts, and its tests.
-- **LuaTranspiler** and **LuaTranspiler.Tests** — compiles a subset of Lua 5.4 into scripts, and its tests. Differences from Lua are listed in `Docs/Specs/Lua.md`.
-- **PythonTranspiler** and **PythonTranspiler.Tests** — compiles a subset of Python 3 into scripts, and its tests. Differences are listed in `Docs/Specs/Python.md`. `Native/` has C code that the build compiles, so a C compiler is needed.
-- **Cryptex.Cli** and **Cryptex.Cli.Tests** — the command line tool `cryptex`, and tests that start it as a process. `CRYPTEX_PROGRAM` names another program to test, such as the native one.
-- **Cryptex.TranspilerTesting** — shared tests that every source language passes, see `Docs/Specs/Testing.md`.
-- **Cryptex.Native** — native library with C functions (`cryptex.h`), built with Native AOT. `Cryptex.Native.Tests` tests it, also with a C program.
-- **Cryptex.PackageTest** — small program that CI builds against the finished packages `Cryptex` and `Cryptex.Cli`. Not in the solution.
-- **Cryptex.AotTest** — small program that CI builds with Native AOT and runs.
-- **Cryptex.Benchmarks** — BenchmarkDotNet benchmarks for every instruction.
-- **CryptexTester** — Console application for manually exercising the library.
+- **Cryptex/Cryptex.Compiler** — the shared form of a program (`Tree/`), `KindResolver` and `CodeGenerator` for all source languages.
+- **Cryptex/Cryptex.Native** — native library with C functions (`cryptex.h`), built with Native AOT.
+- **CLI/Cryptex.Cli** — the command line tool `cryptex`.
+- **Transpilers/CSharpTranspiler** — compiles a subset of C# into scripts. Rule: a script does what C# does, or it is refused.
+- **Transpilers/JavaScriptTranspiler** — compiles a subset of JavaScript into scripts.
+- **Transpilers/LuaTranspiler** — compiles a subset of Lua 5.4 into scripts. Differences from Lua are listed in `Docs/Specs/Lua.md`.
+- **Transpilers/PythonTranspiler** — compiles a subset of Python 3 into scripts. Differences are listed in `Docs/Specs/Python.md`. `Native/` has C code that the build compiles, so a C compiler is needed.
+- **Tests/** — one project for each type of test: `UnitTests`, `IntegrationTests`, `StressTests` and `PerformanceTests` (BenchmarkDotNet). `Docs/Specs/Testing.md` tells what belongs where. A new test goes into the project of its type, never into a project for one component.
+- **Tests/Cryptex.TranspilerTesting** — shared tests that every source language passes. `IntegrationTests` runs them.
+- **Tests/Cryptex.AotTest** — small program that CI builds with Native AOT and runs.
+- **Tests/Cryptex.PackageTest** — small program that CI builds against the finished packages `Cryptex` and `Cryptex.Cli`. Not in the solution.
+- **Sandbox/CryptexTester** — Console application for manually exercising the library.
+- In the integration tests of the tool, `CRYPTEX_PROGRAM` names another program to test, such as the native one.
 
 ## Architecture
 
-### Core VM (`Cryptex/VM/`)
+### Core VM (`Cryptex/Cryptex/VM/`)
 
 - **`Execution/`** — `Executor`, `ExecutorLimits`, `ExecutorMemory`, `ConstantsBlock`, `VMValue`
 - **`Execution/OperationCodes/`** — `OpCodes` and `OpCodeInfo`, the table of operand types and implementations
@@ -153,7 +153,7 @@ Instructions execute on every VM tick and lie in the hot path. Follow these rule
 
 | Workflow                                    | Trigger             | Purpose                                              |
 |---------------------------------------------|---------------------|------------------------------------------------------|
-| `.github/workflows/dotnet-build.yml`        | Push                | Restore, build (`Release`), and test                 |
+| `.github/workflows/dotnet-build.yml`        | Push                | Restore, build (`Release`), unit and integration tests |
 | `.github/workflows/inspect-code.yml`        | Push                | Run ReSharper InspectCode; upload SARIF              |
 | `.github/workflows/aot.yml`                 | Push                | Publish `Cryptex.AotTest`, `Cryptex.Cli` and `Cryptex.Native` with Native AOT, and test them |
 | `.github/workflows/stress-and-benchmark.yml` | Push               | Stress tests, and benchmarks compared with the commit in `.github/benchmarks/baseline.json` |
@@ -165,7 +165,7 @@ Instructions execute on every VM tick and lie in the hot path. Follow these rule
 
 ## Testing Conventions
 
-- Every instruction (opcode) has a dedicated test class in `Cryptex.Test/InstructionsTests/`.
+- Every instruction (opcode) has a dedicated test class in `Tests/UnitTests/Cryptex/InstructionsTests/`.
 - Test class naming: `<Instruction>InstructionTest` (e.g., `AddInstructionTest`).
 - Tests construct `ScriptInstruction[]` (with `ScriptInstructionArgument[]`), build a `ScriptChunk` and `Script`, create an `Executor`, call
   `ExecuteScript()`, and assert on memory slot values via `GetValueInMemory(int)`.

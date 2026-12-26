@@ -57,7 +57,7 @@ Always cache NuGet packages to reduce build times:
   uses: actions/cache@v4
   with:
     path: ~/.nuget/packages
-    key: ${{ runner.os }}-dotnet-${{ hashFiles('**/*.csproj', '**/*.sln') }}
+    key: ${{ runner.os }}-dotnet-${{ hashFiles('**/*.csproj', '**/*.slnx') }}
     restore-keys: |
       ${{ runner.os }}-dotnet-
 ```
