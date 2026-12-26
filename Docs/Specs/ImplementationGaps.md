@@ -14,7 +14,6 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G4 | The entry point is ignored | The wrong chunk runs |
 | G5 | `exit` cannot be undone on an executor | Later runs do nothing |
 | G6 | The host cannot read the error code | Only text |
-| G7 | Null operands make the validator throw | A file can crash the host |
 | G8 | Duplicate chunk names are accepted | A chunk never runs |
 | G9 | Public methods throw an internal exception type | Hosts cannot catch it by type |
 | G10 | Unknown opcode bytes are reported as unsupported | Misleading message |
@@ -26,7 +25,7 @@ When an entry is fixed, delete it here and remove the note from the page that li
 | G16 | Release files cannot be used | Wrong name, no exports |
 | G17 | Leftovers of removed features | Misleading for contributors |
 
-G4 and G7 look the most urgent. G7 lets a file crash a host that does not catch the exception. G4 runs the wrong code without a sign.
+G4 looks the most urgent. It runs the wrong code without a sign.
 
 ## Running
 
@@ -56,10 +55,6 @@ The code of a runtime error or `crash` appears only in the text given to `Printi
 `OpCodeInfo.Get` creates the instruction object, and an array of operand types where there are operands, each time an instruction runs. That is 56 bytes for `inc`. The project's own rules for contributors forbid allocations in this path. A table built once per executor avoids it.
 
 ## Loading and validating
-
-### G7: null operands make the validator throw
-
-MessagePack accepts null where an array or object is expected. A file whose instruction has `Args` null, or a null entry in `Args`, loads, and then `ScriptValidator` throws `NullReferenceException` out of `ScriptLoader.LoadAndValidate`.
 
 ### G8: duplicate chunk names
 

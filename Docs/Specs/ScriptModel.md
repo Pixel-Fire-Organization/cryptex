@@ -50,7 +50,7 @@ Chunk names are case-sensitive. They should be unique: `GetChunk` returns the fi
 
 ## ScriptInstruction
 
-An [opcode](../OpCodes/OpCodes.md) and its operands. `new ScriptInstruction()` gives `Crash` without operands, which fails the operand check. `default(ScriptInstruction)`, such as an unset array entry, is `Term` with a null operand list, so it stops the script but makes the validator throw ([G7](ImplementationGaps.md)).
+An [opcode](../OpCodes/OpCodes.md) and its operands. `new ScriptInstruction()` gives `Crash` without operands, which fails the operand check. `default(ScriptInstruction)`, such as an unset array entry, is `Term` with a null operand list, so it stops the script, and the validator reports `MissingData`.
 
 ## ScriptInstructionArgument
 

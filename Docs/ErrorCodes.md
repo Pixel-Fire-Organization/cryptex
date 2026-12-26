@@ -53,5 +53,6 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `InvalidArgumentType` | The operand type is not allowed at that position |
 | `ConstantsIndexOutOfRange` | The constant index is outside the constants block |
 | `CouldNotLoad` | The data could not be read as a script |
+| `MissingData` | A name, chunk, instruction list, operand list or operand is null |
 
 `ScriptValidationWarningCode` has one member, `CompatibilityModeActive`: the script targets a newer VM. By the versioning rule in the design, that case becomes an error. See [Compatibility Mode](VM/Compatibility%20Mode.md).

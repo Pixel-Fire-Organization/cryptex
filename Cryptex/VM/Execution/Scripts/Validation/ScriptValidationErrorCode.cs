@@ -28,5 +28,8 @@ public enum ScriptValidationErrorCode
 
     /// <summary>The raw script data could not be deserialized.</summary>
     CouldNotLoad,
+
+    /// <summary>A part that every script needs, such as a name or a list of arguments, is null.</summary>
+    MissingData,
 }
 
