@@ -28,8 +28,13 @@ public sealed class NestingTest
     [InlineData("x = ", "f'{", "1", "}'")]
     [InlineData("", "'''", "'''", "")]
     [InlineData("", "'\n", "", "")]
-    public void DeepNesting_IsRefused(string start, string open, string middle, string close)
-        => Assert.Throws<ScriptCompileException>(() => ScriptCompiler.Compile(start + Repeat(open, 20_000) + middle + Repeat(close, 20_000)));
+    public void DeepNesting_DoesNotEndTheProcess(string start, string open, string middle, string close)
+    {
+        var failure = Record.Exception(() => ScriptCompiler.Compile(start + Repeat(open, 20_000) + middle + Repeat(close, 20_000)));
+
+        // What fits depends on the size of the stack.
+        Assert.True(failure is null or ScriptCompileException, failure?.ToString());
+    }
 
     [Fact]
     public void Blocks_CanBeNested100LevelsDeep()
