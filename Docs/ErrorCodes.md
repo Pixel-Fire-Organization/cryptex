@@ -54,7 +54,7 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `ArgumentCountMismatch` | Too few or too many operands |
 | `InvalidArgumentType` | The operand type is not allowed at that position |
 | `ConstantsIndexOutOfRange` | The constant index is outside the constants block |
-| `CouldNotLoad` | The data could not be read as a script |
+| `CouldNotLoad` | The file does not exist, or its data could not be read as a script. The message says why. |
 | `MissingData` | A name, chunk, instruction list, operand list or operand is null |
 | `SlotOutOfRange` | A slot number is negative or above the highest slot |
 | `InvalidJumpTarget` | A jump leads out of its chunk |
@@ -63,5 +63,6 @@ The [validator](Specs/Validation.md) reports members of `ScriptValidationErrorCo
 | `MissingComparison` | A conditional jump does not directly follow a `cmp`, or another jump leads to it |
 | `DuplicateChunkName` | A second chunk has the same name |
 | `TermNotAllowed` | The script contains `term` |
+| `FileTooLarge` | The file has more bytes than `ExecutorLimits.MaxFileSize` |
 
 `ScriptValidationWarningCode` has one member, `CompatibilityModeActive`: the script targets a newer VM. By the versioning rule in the design, that case becomes an error. See [Compatibility Mode](VM/Compatibility%20Mode.md).

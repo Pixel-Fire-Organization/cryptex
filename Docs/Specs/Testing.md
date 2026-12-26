@@ -34,7 +34,6 @@ Existing defects passed all tests, which shows what is not covered:
 
 | Test | Would find |
 |---|---|
-| Random bytes and damaged files into the loader | G12, G13 |
 | The transpiler as an AOT build | A4 |
 
 The numbers refer to [Design](Design.md), appendix A, and [Implementation gaps](ImplementationGaps.md).

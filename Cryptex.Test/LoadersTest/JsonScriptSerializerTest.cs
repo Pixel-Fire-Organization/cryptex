@@ -28,7 +28,7 @@ public sealed class JsonScriptSerializerTest
         var original = new Script("my_script", Executor.VM_VERSION, "entry",
             [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
 
-        var loaded = Serializer.Deserialize(Serializer.Serialize(original));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(original), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal("my_script",          loaded.ScriptName);
@@ -44,7 +44,7 @@ public sealed class JsonScriptSerializerTest
             new ScriptChunk("helper", [new ScriptInstruction(OpCodes.Nop), new ScriptInstruction(OpCodes.Nop)])
         ], []);
 
-        var loaded = Serializer.Deserialize(Serializer.Serialize(original));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(original), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal(2,        loaded.Chunks.Length);
@@ -64,7 +64,7 @@ public sealed class JsonScriptSerializerTest
             ])
         ], []);
 
-        var loaded = Serializer.Deserialize(Serializer.Serialize(original));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(original), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal(OpCodes.Nop, loaded.Chunks[0].Instructions[0].Code);
@@ -74,7 +74,7 @@ public sealed class JsonScriptSerializerTest
     [Fact]
     public void RoundTrip_ExecutesCorrectly()
     {
-        var loaded = Serializer.Deserialize(Serializer.Serialize(EmptyScript()));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(EmptyScript()), out _);
 
         Assert.NotNull(loaded);
         Assert.True(new Executor(loaded).ExecuteScript());
@@ -85,7 +85,7 @@ public sealed class JsonScriptSerializerTest
     {
         var corrupt = "{not: valid json!!!"u8.ToArray();
 
-        Assert.Null(Serializer.Deserialize(corrupt));
+        Assert.Null(Serializer.Deserialize(corrupt, out _));
     }
 
     [Fact]

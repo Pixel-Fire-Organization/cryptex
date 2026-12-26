@@ -10,30 +10,26 @@ public static class ScriptLoader
         new BinaryScriptSerializer(),
     ];
 
-    public static Script? Load(byte[] data, ExecutorLimits? limits = null)
-    {
-        var script = Deserialize(data);
-        if (script is null)
-            return null;
+    public static Script? Load(byte[] data, ExecutorLimits? limits = null) => LoadAndValidate(data, out _, limits);
 
-        var result = ScriptValidator.Validate(script, limits);
-        return result.IsValid ? script : null;
-    }
-
-    public static Script? Load(string path, ExecutorLimits? limits = null)
-    {
-        if (string.IsNullOrEmpty(path) || !File.Exists(path))
-            return null;
-        return Load(File.ReadAllBytes(path), limits);
-    }
+    public static Script? Load(string path, ExecutorLimits? limits = null) => LoadAndValidate(path, out _, limits);
 
     public static Script? LoadAndValidate(byte[] data, out ScriptValidationResult validationResult,
         ExecutorLimits? limits = null)
     {
-        var script = Deserialize(data);
+        if (IsTooLarge(data.LongLength, limits, out validationResult))
+            return null;
+
+        if (Serializers.FirstOrDefault(x => x.CanDeserialize(data)) is not { } serializer)
+        {
+            validationResult = CouldNotLoad("The data is empty.");
+            return null;
+        }
+
+        var script = serializer.Deserialize(data, out var problem);
         if (script is null)
         {
-            validationResult = ScriptValidationResult.Unloadable;
+            validationResult = CouldNotLoad($"The script data could not be read: {problem}");
             return null;
         }
 
@@ -46,15 +42,28 @@ public static class ScriptLoader
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path))
         {
-            validationResult = ScriptValidationResult.Unloadable;
+            validationResult = CouldNotLoad($"The file '{path}' does not exist.");
             return null;
         }
 
-        return LoadAndValidate(File.ReadAllBytes(path), out validationResult, limits);
+        // Checked before reading, so that a huge file does not fill the memory first.
+        return IsTooLarge(new FileInfo(path).Length, limits, out validationResult)
+            ? null
+            : LoadAndValidate(File.ReadAllBytes(path), out validationResult, limits);
     }
 
-    private static Script? Deserialize(byte[] data) =>
-        Serializers.FirstOrDefault(x => x.CanDeserialize(data.AsSpan()))?.Deserialize(data) ?? null;
+    private static bool IsTooLarge(long size, ExecutorLimits? limits, out ScriptValidationResult result)
+    {
+        var maximum = (limits ?? ExecutorLimits.Default).MaxFileSize;
+        result = size > maximum
+            ? ScriptValidationResult.Failed(ScriptValidationErrorCode.FileTooLarge,
+                $"The script has {size} bytes, but at most {maximum} are allowed.")
+            : ScriptValidationResult.Valid;
+        return !result.IsValid;
+    }
+
+    private static ScriptValidationResult CouldNotLoad(string message) =>
+        ScriptValidationResult.Failed(ScriptValidationErrorCode.CouldNotLoad, message);
 
     public static byte[] Save(Script script, ScriptFormat format = ScriptFormat.Binary)
         => GetSerializer(format).Serialize(script);

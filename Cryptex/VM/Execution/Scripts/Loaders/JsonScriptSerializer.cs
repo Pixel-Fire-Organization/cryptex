@@ -16,17 +16,7 @@ public sealed class JsonScriptSerializer : IScriptSerializer
         return Encoding.UTF8.GetBytes(MessagePackSerializer.ConvertToJson(msgpackBytes));
     }
 
-    public Script? Deserialize(byte[] data)
-    {
-        try
-        {
-            var msgpackBytes = MessagePackSerializer.ConvertFromJson(Encoding.UTF8.GetString(data));
-            return MessagePackSerializer.Deserialize<Script>(msgpackBytes);
-        }
-        catch (Exception ex)
-        {
-            PrintingDelegates.WriteException(ex);
-            return null;
-        }
-    }
+    public Script? Deserialize(byte[] data, out string? problem) => ScriptReader.TryRead(
+        () => ScriptReader.Read<Script?>(MessagePackSerializer.ConvertFromJson(Encoding.UTF8.GetString(data))),
+        out problem);
 }

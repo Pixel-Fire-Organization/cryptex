@@ -44,7 +44,7 @@ public sealed class BinaryScriptSerializerTest
         var original = new Script("my_script", Executor.VM_VERSION, "entry",
             [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
 
-        var loaded = Serializer.Deserialize(Serializer.Serialize(original));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(original), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal("my_script",           loaded.ScriptName);
@@ -60,7 +60,7 @@ public sealed class BinaryScriptSerializerTest
             new ScriptChunk("helper", [new ScriptInstruction(OpCodes.Nop), new ScriptInstruction(OpCodes.Nop)])
         ], []);
 
-        var loaded = Serializer.Deserialize(Serializer.Serialize(original));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(original), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal(2,        loaded.Chunks.Length);
@@ -73,7 +73,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_PreservesInstructionCodes()
     {
-        var loaded = Serializer.Deserialize(Serializer.Serialize(AddScript()));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(AddScript()), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal(OpCodes.Load, loaded.Chunks[0].Instructions[0].Code);
@@ -84,7 +84,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_WithIntegerConstants_ExecutesCorrectly()
     {
-        var loaded = Serializer.Deserialize(Serializer.Serialize(AddScript()));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(AddScript()), out _);
 
         Assert.NotNull(loaded);
         var executor = new Executor(loaded);
@@ -96,7 +96,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_WithFloatConstants_ExecutesCorrectly()
     {
-        var loaded = Serializer.Deserialize(Serializer.Serialize(FloatScript()));
+        var loaded = Serializer.Deserialize(Serializer.Serialize(FloatScript()), out _);
 
         Assert.NotNull(loaded);
         var executor = new Executor(loaded);
@@ -111,7 +111,7 @@ public sealed class BinaryScriptSerializerTest
         var original = EmptyScript();
         var legacyBytes = MessagePackSerializer.Serialize(original);
 
-        var loaded = Serializer.Deserialize(legacyBytes);
+        var loaded = Serializer.Deserialize(legacyBytes, out _);
 
         Assert.NotNull(loaded);
         Assert.Equal(original.ScriptName, loaded.ScriptName);
@@ -124,7 +124,7 @@ public sealed class BinaryScriptSerializerTest
         // Valid magic header, but the payload after it is garbage.
         byte[] corrupt = [0x43, 0x52, 0x58, 0x42, 0xFF, 0xFE, 0xFD];
 
-        Assert.Null(Serializer.Deserialize(corrupt));
+        Assert.Null(Serializer.Deserialize(corrupt, out _));
     }
 
     [Fact]

@@ -7,12 +7,6 @@
 /// </summary>
 public readonly struct ScriptValidationResult
 {
-    private static readonly ScriptValidationError[] s_unloadableErrors =
-    [
-        new ScriptValidationError(ScriptValidationErrorCode.CouldNotLoad,
-            "The script data could not be deserialized."),
-    ];
-
     internal ScriptValidationResult(ScriptValidationError[] errors, ScriptValidationWarning[] warnings)
     {
         Errors = errors;
@@ -27,9 +21,7 @@ public readonly struct ScriptValidationResult
 
     public static ScriptValidationResult Valid { get; } = new([], []);
 
-    /// <summary>Returned by <c>LoadAndValidate</c> when the raw data cannot be deserialized at all.</summary>
-    public static ScriptValidationResult Unloadable { get; } = new(s_unloadableErrors, []);
+    /// <summary>The result for data that could not be read, so that there was nothing to validate.</summary>
+    internal static ScriptValidationResult Failed(ScriptValidationErrorCode code, string message) =>
+        new([new ScriptValidationError(code, message)], []);
 }
-
-
-

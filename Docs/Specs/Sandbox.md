@@ -44,6 +44,7 @@ The host sets the limits for each executor. Passing one is a fatal error [Propos
 |---|---|---|
 | Memory in bytes | Filling the memory | Strings and integers grow without limit |
 | Size of one integer | Numbers that grow without end | Repeated `mul $0, $0` doubles the number of digits each time |
+| Size of a file | Filling the memory while loading | Built: 16 MiB by default |
 | Highest slot | Large allocations from one instruction | Built: 65,535 by default, at most about 3 MB of pages |
 | Instruction budget | Endless loops | `jmp` to itself never ends |
 | Wait of `nop` | Blocking a thread | One `nop` can wait 24.8 days |

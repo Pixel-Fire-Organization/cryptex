@@ -15,10 +15,10 @@ public sealed class MissingDataTest
     private static string ScriptJson(string chunks, string name = "\"a\"", string entryPoint = "\"main\"") =>
         $$"""{"VMVersion":1,"ScriptName":{{name}},"EntryPointName":{{entryPoint}},"Chunks":{{chunks}}}""";
 
-    private static string Main(string instructions) => $$"""[{"Instructions":{{instructions}},"ChunkName":"main"}]""";
+    private static string MainChunk(string instructions) => $$"""[{"Instructions":{{instructions}},"ChunkName":"main"}]""";
 
     [Fact]
-    public void Load_CompleteFile_Succeeds() => Assert.NotNull(ScriptLoader.Load(File(ScriptJson(Main($"[{INC}]")))));
+    public void Load_CompleteFile_Succeeds() => Assert.NotNull(ScriptLoader.Load(File(ScriptJson(MainChunk($"[{INC}]")))));
 
     [Theory]
     [InlineData("""{"Code":6,"Args":null}""")]
@@ -27,7 +27,7 @@ public sealed class MissingDataTest
     [InlineData("""{"Code":1,"Args":null}""")]
     public void Load_NullOperands_ReportsPosition(string instruction)
     {
-        var data = File(ScriptJson(Main($"[{INC},{instruction}]")));
+        var data = File(ScriptJson(MainChunk($"[{INC},{instruction}]")));
 
         Assert.Null(ScriptLoader.Load(data));
         Assert.Null(ScriptLoader.LoadAndValidate(data, out var result));

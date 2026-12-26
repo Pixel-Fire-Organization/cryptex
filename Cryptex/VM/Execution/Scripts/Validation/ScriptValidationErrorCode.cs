@@ -52,5 +52,8 @@ public enum ScriptValidationErrorCode
 
     /// <summary>The script contains <c>term</c>, which only marks corrupt data and is never written by authors.</summary>
     TermNotAllowed,
+
+    /// <summary>The file is larger than <see cref="ExecutorLimits.MaxFileSize" />.</summary>
+    FileTooLarge,
 }
 
