@@ -70,5 +70,11 @@ public enum ScriptValidationErrorCode
 
     /// <summary>A <c>call</c> names a chunk that does not exist.</summary>
     InvalidCallTarget,
+
+    /// <summary>An <c>exec</c> names a hook that the script does not declare.</summary>
+    UndeclaredHook,
+
+    /// <summary>The script declares two hooks with the same name.</summary>
+    DuplicateHook,
 }
 

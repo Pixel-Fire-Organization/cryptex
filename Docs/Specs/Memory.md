@@ -36,7 +36,7 @@ One page takes 40 KiB on a 64-bit system (1,024 values of 40 bytes).
 
 `RemoveSlot` returns the old value. `DumpMemory` lists all filled slots in order, one per line as ``[1]: `11` ``, or returns `<EMPTY>`.
 
-A host reads results through the executor: `GetValueInMemory(slot)` and `DumpMemory()`. It cannot write slots, so data goes into a script as constants or, later, through [hooks](Hooks.md).
+A host reads results through the executor: `GetValueInMemory(slot)` and `DumpMemory()`. It cannot write slots, so data goes into a script as constants or through [hooks](Hooks.md).
 
 ## Lifetime
 

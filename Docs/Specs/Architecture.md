@@ -12,7 +12,7 @@ The parts of Cryptex, how they depend on each other, and what happens to a scrip
 | Validator | Reject bad scripts before they run | [Built], partial | [Validation](Validation.md) |
 | Executor | Run chunks, hold the flags and the exit code | [Built] | [Execution](Execution.md) |
 | Memory | Slots in pages | [Built], no limits | [Memory](Memory.md) |
-| Hooks | Application functions that scripts can call | [Planned] | [Hooks](Hooks.md) |
+| Hooks | Application functions that scripts can call | [Built] | [Hooks](Hooks.md) |
 | Transpiler front ends | Source languages to Cryptex | JavaScript subset [Built] | [Transpiler](Transpiler.md) |
 | Assembler | Text assembly to Cryptex | [Planned] | [Text assembly](Assembly.md) |
 | Command line | Compile, check, run, inspect | [Planned] | [Command line](CommandLine.md) |
@@ -43,7 +43,7 @@ Two rules follow from the design:
 
 | Project | Kind | Contents |
 |---|---|---|
-| `Cryptex` | Library, `net10.0` | The VM: model, composer, loader, validator, executor, hook types |
+| `Cryptex` | Library, `net10.0` | The VM: model, composer, loader, validator, executor, hooks |
 | `JavaScriptTranspiler` | Console app, `net10.0` | JavaScript front end. Also runs a `.js` file. |
 | `CryptexTester` | Console app | Runs one fixed sample script, for trying things by hand |
 | `Cryptex.Test` | xUnit | Unit and stress tests of the VM |
@@ -59,7 +59,7 @@ Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`) and Acornima
 2. **Save** (optional). `ScriptLoader.Save` writes a debug file, `SaveRelease` a signed release file.
 3. **Load** (optional). `ScriptLoader.LoadAndValidate` verifies, reads and validates it.
 4. **Validate.** A script that was compiled at run time skips the file, so the application calls `ScriptValidator.Validate` itself. The executor refuses a script that has not passed validation.
-5. **Attach** [Proposed]. The script's declared [hooks](Hooks.md) are matched with the registered ones. If one is missing, nothing runs.
+5. **Attach**, if the script declares [hooks](Hooks.md). `Executor.Attach` matches them with the registered ones. If one is missing, nothing runs.
 6. **Run.** `new Executor(script).ExecuteScript()`.
 7. **Read the result.** The return value, the exit code and the slots.
 

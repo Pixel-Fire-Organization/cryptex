@@ -113,6 +113,7 @@ internal readonly struct OpCodeInfo
         OpCodes.Jge => new OpCodeInfo(s_version10, 1, new JgeInstruction(), AllowedArgTypes.Label),
         OpCodes.Jle => new OpCodeInfo(s_version10, 1, new JleInstruction(), AllowedArgTypes.Label),
         OpCodes.Arg => new OpCodeInfo(s_version10, 1, new ArgInstruction(), AllowedArgTypes.MemoryAddress),
+        OpCodes.Exec => new OpCodeInfo(s_version10, 2, new ExecInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.External),
         OpCodes.Call => new OpCodeInfo(s_version10, 2, new CallInstruction(), AllowedArgTypes.MemoryAddress, AllowedArgTypes.Label),
         OpCodes.Ret => new OpCodeInfo(s_version10, 0, new RetInstruction()),
         OpCodes.Res => new OpCodeInfo(s_version10, 1, new ResInstruction(), AllowedArgTypes.MemoryAddress),

@@ -39,9 +39,8 @@ classDiagram
 | `EntryPoint` | The index of the chunk where the script starts. A constructor also takes its name. | The chunk `main` |
 | `BuildType` | The kind of [file](Builds.md) the script came from | `Debug` |
 | `Chunks` | The code | Empty |
+| `Hooks` | The [hooks](Hooks.md) that the script may call. `exec` names one by its index here. | Empty |
 | Constants block | See [Constants Block](../VM/Constants%20Block.md) | Empty |
-
-[Planned]: a script also carries its [declared hooks](Hooks.md).
 
 ## ScriptChunk
 
@@ -65,7 +64,7 @@ An [opcode](../OpCodes/OpCodes.md) and its operands. `new ScriptInstruction()` g
 | `Constant` | 1 | An index into the constants block |
 | `MemoryAddress` | 2 | A slot number |
 | `Label` | 3 | The index of an instruction in the same chunk. In `call` the index of a chunk. |
-| External | - | A hook [Planned]. Not in the code yet. |
+| `External` | 4 | The index of a hook in `Script.Hooks` |
 
 `Value` is a 32-bit integer. The numbers are stored in script files, so they must not change.
 

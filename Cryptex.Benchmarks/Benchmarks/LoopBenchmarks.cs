@@ -1,5 +1,6 @@
 using System.Numerics;
 using Cryptex.VM.Execution.OperationCodes;
+using Cryptex.VM.Hooks;
 
 namespace Cryptex.Benchmarks.Benchmarks;
 
@@ -15,6 +16,7 @@ public class LoopBenchmarks
     private Script m_largeMathScript = null!;
     private Script m_callScript = null!;
     private Script m_argumentScript = null!;
+    private Executor m_hookExecutor = null!;
 
     [GlobalSetup]
     public void Setup()
@@ -25,6 +27,17 @@ public class LoopBenchmarks
         m_argumentScript = BuildCalls(
             [new ScriptInstruction(OpCodes.Arg, [Mem(0)])],
             [new ScriptInstruction(OpCodes.Res, [Mem(0)])]);
+        m_hookExecutor = new Executor(Validate(new Script("hooks",
+        [
+            Chunk("main",
+                new ScriptInstruction(OpCodes.Load, [Mem(0), Const(0)]),
+                new ScriptInstruction(OpCodes.Load, [Mem(1), Const(1)]),
+                new ScriptInstruction(OpCodes.Arg, [Mem(0)]),
+                new ScriptInstruction(OpCodes.Exec, [Mem(0), new ScriptInstructionArgument(0, InstructionArgumentType.External)]),
+                new ScriptInstruction(OpCodes.Cmp, [Mem(0), Mem(1)]),
+                new ScriptInstruction(OpCodes.Jls, [Label(2)]))
+        ], [VMValue.FromInteger(0), VMValue.FromInteger(10_000)]) { Hooks = [HookSignature.Parse("Test::Next(int) -> int")] }));
+        m_hookExecutor.Attach(new HookRegistry().Register(new NextHook()));
         m_script = Build("loop", [VMValue.FromInteger(0), VMValue.FromInteger(10_000)],
         new ScriptInstruction(OpCodes.Load, [Mem(0), Const(0)]),
         new ScriptInstruction(OpCodes.Load, [Mem(1), Const(1)]),
@@ -68,6 +81,14 @@ public class LoopBenchmarks
 
     /// <summary>Adds <c>arg</c> and <c>res</c> to each round of <see cref="CallLoop" />.</summary>
     [Benchmark] public bool CallLoopWithArgument() => Run(m_argumentScript);
+
+    /// <summary>Like <see cref="IncLoop" />, but a hook adds 1, so each round has an <c>arg</c> and an <c>exec</c>.</summary>
+    [Benchmark] public bool HookLoop() => m_hookExecutor.ExecuteScript();
+
+    private sealed class NextHook() : Hook<long, long>("Test::Next")
+    {
+        protected override long Execute(long number, CancellationToken cancellationToken) => number + 1;
+    }
 
     [Benchmark] public bool IncLoop() => Run(m_script);
 

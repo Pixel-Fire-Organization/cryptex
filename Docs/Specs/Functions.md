@@ -1,6 +1,6 @@
 # Functions
 
-How a chunk calls another chunk. Design section 6.7. [Built], except for hooks.
+How a chunk calls another chunk. Design section 6.7. [Built]
 
 A function is a [chunk](ScriptModel.md). There is no separate kind of definition.
 
@@ -12,7 +12,7 @@ A function is a [chunk](ScriptModel.md). There is no separate kind of definition
 | [`call $A, L`](../OpCodes/Function/Call.md) | Runs chunk `L`, stores its result in `$A` |
 | [`res $A`](../OpCodes/Function/Res.md) | Sets the result of the current chunk |
 | [`ret`](../OpCodes/Function/Ret.md) | Returns to the caller and clears the chunk's slots |
-| [`exec $A, E`](../OpCodes/Function/Exec.md) | The same for a [hook](Hooks.md) [Planned] |
+| [`exec $A, E`](../OpCodes/Function/Exec.md) | The same for a [hook](Hooks.md) |
 
 ## Example
 
@@ -52,7 +52,7 @@ sequenceDiagram
 ## Rules
 
 - **Each call has its own slots**, numbered from 0 and empty except for the arguments. A called chunk can neither see nor change the slots of its caller, so a chunk can call itself.
-- **Arguments** are copies. They are in `$0`, `$1` and so on, in the order of their `arg` instructions. They belong to the next `call` only. A chunk that returns drops those that it did not use.
+- **Arguments** are copies. They are in `$0`, `$1` and so on, in the order of their `arg` instructions. They belong to the next `call` or `exec` only. A chunk that returns drops those that it did not use.
 - **The result** is a copy too. If `res` never ran, the caller gets an empty slot. If it ran twice, the last value counts.
 - **Every chunk ends with `ret`.** It marks where the chunk ends, so it has to be the last instruction, even behind an `exit` or a jump. A chunk may have more of them. The [validator](Validation.md) refuses other scripts.
 - **`ret` in the chunk where the run started** ends the script with exit code 0. `res` is an error there (`VM2029`), because nobody gets the result.

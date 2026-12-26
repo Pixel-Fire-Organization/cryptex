@@ -76,6 +76,6 @@ Everything except the signature itself: the whole header and the content. See [B
 | Chunk names | Debug data, a table of indexes and names |
 | Source positions, label names, variable names | Debug data, for each chunk |
 
-Names and signatures of [hooks](Hooks.md) will stay in both builds, because attaching compares them.
+Names and signatures of [hooks](Hooks.md) stay in both builds, because attaching compares them.
 
 Chunks are found by their **index** in both builds, so the VM never needs a name. The table in a debug file only serves to restore the functions of the source. In a release script `ExecuteChunk("main")` returns `false`. Use `ExecuteChunk(index)`.

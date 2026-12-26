@@ -10,14 +10,7 @@ When an entry is fixed, delete it here and remove the note from the page that li
 
 | # | Gap | Effect |
 |---|---|---|
-| G14 | The hook types do not fit the design | To be replaced |
 | G16 | Release files cannot be used | Wrong name, no exports |
-
-## Interfaces
-
-### G14: hook types
-
-`ExternalExecutor` drops results, ignores unknown names, and continues after an empty name. `ExternalRegister` is an empty static class, and the design rules out static registration. See [Hooks](Hooks.md).
 
 ## Tools
 

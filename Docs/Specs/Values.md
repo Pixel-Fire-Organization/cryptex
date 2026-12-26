@@ -13,7 +13,7 @@ Every slot and every constant holds one `VMValue`. Design sections 5.1 and 5.4.
 
 The number is stored in script files, so it must not change.
 
-[Proposed]: add `Array`, and `Object`, an opaque handle to something the application owns. See [Arrays and strings](ArraysAndStrings.md) and [Hooks](Hooks.md).
+[Proposed]: add `Array`. See [Arrays and strings](ArraysAndStrings.md). `Object`, a handle to something the application owns, is not part of version 1.
 
 There is no boolean kind. The JavaScript front end uses the integers 1 and 0.
 

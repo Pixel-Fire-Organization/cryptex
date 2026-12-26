@@ -1,9 +1,12 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using Cryptex.VM.Composition;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 using Cryptex.VM.Execution.Scripts.Loaders;
+using Cryptex.VM.Execution.Scripts.Validation;
+using Cryptex.VM.Hooks;
 using JavaScriptTranspiler.Compilation;
 
 // Run as a Native AOT build by CI. The tests on the normal runtime do not find what is missing in such a build.
@@ -20,6 +23,7 @@ Check("save, load, validate and run", Run(BuildScript()) is (3, ["42"]));
 Check("constants of every kind are saved", Run(BuildScriptWithConstants()) is (0, ["1.50", "text"]));
 Check("a damaged file is refused", RefusesDamagedFile());
 Check("a release file is signed and verified", VerifiesSignatures());
+Check("a script calls a hook", CallsHook());
 
 // One line for each front end.
 Check("JavaScript", Run(ScriptCompiler.Compile(
@@ -75,6 +79,27 @@ static bool VerifiesSignatures()
     return accepted && ScriptLoader.Load(data, options) is null;
 }
 
+static bool CallsHook()
+{
+    var composer = ScriptComposer.Create("hook");
+    var hook = composer.DeclareHook("Test::Repeat(string, int) -> string");
+    var text = composer.AddConstant(VMValue.FromString("ab"));
+    var count = composer.AddConstant(VMValue.FromInteger(3));
+    var script = composer.AddChunk("main", c => c
+        .Emit(OpCodes.Load, Slot(0), Constant(text))
+        .Emit(OpCodes.Load, Slot(1), Constant(count))
+        .Emit(OpCodes.Arg, Slot(0))
+        .Emit(OpCodes.Arg, Slot(1))
+        .EmitExec(2, hook)
+        .Emit(OpCodes.Ret)).Build();
+
+    var executor = new Executor(script);
+    return ScriptValidator.Validate(script).IsValid
+           && executor.Attach(new HookRegistry().Register(new RepeatHook())).Count == 0
+           && executor.ExecuteScript()
+           && executor.GetValueInMemory(2) == VMValue.FromString("ababab");
+}
+
 static bool RefusesJavaScript(string source, int line, int column)
 {
     try
@@ -117,3 +142,9 @@ static Script BuildScriptWithConstants() => new("constants",
 static ScriptInstructionArgument Slot(int slot) => new(slot, InstructionArgumentType.MemoryAddress);
 
 static ScriptInstructionArgument Constant(int index) => new(index, InstructionArgumentType.Constant);
+
+internal sealed class RepeatHook() : Hook<string, int, string>("Test::Repeat")
+{
+    protected override string Execute(string text, int count, CancellationToken cancellationToken)
+        => string.Concat(Enumerable.Repeat(text, count));
+}

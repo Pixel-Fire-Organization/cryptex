@@ -1,4 +1,5 @@
 using Cryptex.VM.Execution.Scripts.Loaders;
+using Cryptex.VM.Hooks;
 
 namespace Cryptex.VM.Execution.Scripts;
 
@@ -75,6 +76,20 @@ public sealed class Script
             IsValidated = false;
         }
     }
+
+    /// <summary>
+    ///     The hooks that the script may call. <c>exec</c> names one by its index in this list, so this is everything
+    ///     that a script can reach outside of the VM.
+    /// </summary>
+    public IReadOnlyList<HookSignature> Hooks
+    {
+        get;
+        set
+        {
+            field = [.. value];
+            IsValidated = false;
+        }
+    } = [];
 
     internal ConstantsBlock ConstantsBlock { get; }
 

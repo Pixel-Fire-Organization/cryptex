@@ -12,6 +12,7 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `ExecuteScript(token)` | Runs the script from its entry point. The token is optional. Clears the slots, the flags, the exit code and `LastError` of an earlier run first. |
 | `ExecuteChunk(name = "main", token)` | Runs the chunk with that name in the same way. Chunks of release scripts have no names. |
 | `ExecuteChunk(index, token)` | Runs one chunk in the same way |
+| `Attach(hooks)` | Connects the hooks that the script declares, and returns what is missing. See [Hooks](Hooks.md). |
 | `Console` | Where the script prints and reads. Off by default. See [Console input and output](ConsoleIO.md). |
 | `LastError` | Why the last run failed: code, message, chunk, instruction, source position and, for `VM2018`, the .NET exception. `null` if it did not fail. |
 | `PendingError` | An error that set the `Error` flag and that the script never read, or `null` |
@@ -29,13 +30,13 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | `exit X` | `true` | `X` |
 | Runtime error or `crash` | `false` | -1 |
 | `term` | `false` | -2 |
-| The script is not validated or has an incompatible version, or the chunk does not exist | `false` | -1. Nothing ran. |
+| The script is not validated or has an incompatible version, its hooks are not attached, or the chunk does not exist | `false` | -1. Nothing ran. |
 
 `false` means that a runtime error was thrown, and `LastError` says which. `true` means that there was none, not that the script reports success: `exit 1` also gives `true`.
 
-The executor runs only scripts that passed the [validator](Validation.md). Others fail with `VM2022`. Changing the version, the entry point or the chunks of a script means that it has to be validated again. The executor does not notice changes inside a chunk.
+The executor runs only scripts that passed the [validator](Validation.md). Others fail with `VM2022`. Changing the version, the entry point, the hooks or the chunks of a script means that it has to be validated again. The executor does not notice changes inside a chunk.
 
-No exception escapes a run, not even one from the application's own console. [Built]
+No exception escapes a run, not even one from the application's own console or hooks. Starting an executor that is already running is a mistake of the host and throws an `InvalidOperationException`. [Built]
 
 ## The run loop [Built]
 
@@ -70,7 +71,7 @@ Each instruction checks its inputs in this order before it changes anything:
 | 5 | Memory limit and instruction budget | [Built]. The loop checks the budget before step 1. |
 | 6 | Execute | |
 
-A failed check is a script error, not a .NET exception that reaches the host [Proposed].
+A failed check is a script error, not a .NET exception that reaches the host. [Built]
 
 ## Limits on running [Built]
 

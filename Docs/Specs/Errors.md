@@ -46,7 +46,7 @@ For a fatal error `ExecuteScript` returns `false` and the exit code is -1. `Exec
 2015 | Division by zero attempted. In chunk 'main' at instruction 2. Source: line 2, column 3.
 ```
 
-**No exception escapes the executor** [Built]. An application can run any script without wrapping the call in `try`. An unexpected .NET exception becomes the script error `VM2018`, with the exception in `LastError.Cause`.
+**No exception escapes the executor** [Built], except the `InvalidOperationException` for starting an executor that is already running. An application can run any script without wrapping the call in `try`. An unexpected .NET exception becomes the script error `VM2018`, with the exception in `LastError.Cause`.
 
 ```csharp
 if (!executor.ExecuteScript())

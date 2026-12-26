@@ -1,4 +1,5 @@
 using Cryptex.VM.Execution.Scripts.Validation;
+using Cryptex.VM.Hooks;
 
 namespace Cryptex.Test;
 
@@ -18,6 +19,17 @@ internal static class TestExecutor
 
         for (var i = 0; i < instructions.Length; i++)
             script.Chunks[i].Instructions = instructions[i];
-        return new Executor(script, limits) { Console = console };
+
+        var executor = new Executor(script, limits) { Console = console };
+        var hooks = new HookRegistry();
+        foreach (var hook in script.Hooks)
+            hooks.Register(new EmptyHook(hook));
+        Assert.Empty(executor.Attach(hooks));
+        return executor;
+    }
+
+    private sealed class EmptyHook(HookSignature signature) : Hook(signature)
+    {
+        protected override VMValue Execute(ReadOnlySpan<VMValue> arguments, CancellationToken cancellationToken) => VMValue.Undefined;
     }
 }

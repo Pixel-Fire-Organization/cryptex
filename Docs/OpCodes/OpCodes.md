@@ -11,7 +11,7 @@ Every Cryptex instruction, with its number and status. The rules shared by all i
 | `$A`, `$B`, `$C` | MemoryAddress | A slot number. `[$A]` is the value in the slot. |
 | `X`, `Y` | Constant | An index into the [constants block](../VM/Constants%20Block.md). Pages write the constant's value instead of the index. |
 | `L` | Label | A target in the script. For a jump it is the zero-based index of an instruction in the current chunk. |
-| `E` | External | A hook declared by the script. [Planned], not in the code yet. |
+| `E` | External | A hook declared by the script |
 
 There is no separate jump block or external block: labels and hooks are operands of the instruction.
 
@@ -73,7 +73,7 @@ The number is the byte stored in a [binary script](../Specs/BinaryFormat.md). It
 | Instruction | Effect | Number | Built | Since (VM version) |
 |---|---|---:|:---:|:---:|
 | [`arg $A`](Function/Arg.md) | Adds the value in `$A` to the arguments of the next `call` or `exec`. | 23 | ✔ | 1 |
-| [`exec $A, E`](Function/Exec.md) | Calls the hook `E`, a function the host application registered, and stores its result in `$A`. | 24 | ✕ | - |
+| [`exec $A, E`](Function/Exec.md) | Calls the hook `E`, a function the host application registered, and stores its result in `$A`. | 24 | ✔ | 1 |
 | [`call $A, L`](Function/Call.md) | Pauses the current chunk, runs the chunk `L`, and stores that chunk's result in `$A`. | 25 | ✔ | 1 |
 | [`ret`](Function/Ret.md) | Ends the current chunk and returns to the chunk that called it. | 26 | ✔ | 1 |
 | [`res $A`](Function/Res.md) | Sets the result of the current chunk to the value in `$A`. | 27 | ✔ | 1 |

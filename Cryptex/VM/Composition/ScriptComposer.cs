@@ -1,6 +1,7 @@
 ﻿using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
+using Cryptex.VM.Hooks;
 
 namespace Cryptex.VM.Composition;
 
@@ -14,6 +15,7 @@ public sealed class ScriptComposer
     private VMVersion m_vmVersion;
     private readonly List<ScriptChunk> m_chunks;
     private readonly List<VMValue> m_constants;
+    private readonly List<HookSignature> m_hooks = [];
 
     private ScriptComposer(string? name)
     {
@@ -41,6 +43,8 @@ public sealed class ScriptComposer
         var constantCount = script.ConstantsBlock.Count;
         for (var i = 0; i < constantCount; i++)
             composer.m_constants.Add(script.ConstantsBlock.Get(i));
+
+        composer.m_hooks.AddRange(script.Hooks);
 
         return composer;
     }
@@ -77,6 +81,24 @@ public sealed class ScriptComposer
     {
         m_constants.RemoveAt(index);
         return this;
+    }
+
+    /// <summary>
+    ///     Declares a hook, for example <c>Player::Heal(int) -> int</c>, unless the script already has the same declaration.
+    /// </summary>
+    /// <returns>The index of the hook, for <see cref="ScriptChunkComposer.EmitExec" />.</returns>
+    /// <exception cref="FormatException">The text is not a signature.</exception>
+    public int DeclareHook(string signature) => DeclareHook(HookSignature.Parse(signature));
+
+    /// <inheritdoc cref="DeclareHook(string)" />
+    public int DeclareHook(HookSignature signature)
+    {
+        var index = m_hooks.IndexOf(signature);
+        if (index >= 0)
+            return index;
+
+        m_hooks.Add(signature);
+        return m_hooks.Count - 1;
     }
 
     public bool HasChunk(string chunkName) => m_chunks.Any(chunk => chunk.ChunkName == chunkName);
@@ -143,8 +165,8 @@ public sealed class ScriptComposer
     {
         ScriptChunk[] chunks = [.. m_chunks.Select(ResolveCalls)];
         return m_entryPoint is null
-            ? new Script(m_name, m_vmVersion, m_entryPointIndex, chunks, [.. m_constants])
-            : new Script(m_name, m_vmVersion, m_entryPoint, chunks, [.. m_constants]);
+            ? new Script(m_name, m_vmVersion, m_entryPointIndex, chunks, [.. m_constants]) { Hooks = m_hooks }
+            : new Script(m_name, m_vmVersion, m_entryPoint, chunks, [.. m_constants]) { Hooks = m_hooks };
     }
 
     private ScriptChunk ResolveCalls(ScriptChunk chunk)

@@ -33,7 +33,7 @@ Validation answers one question: is this script well formed? It cannot know what
 | 10 | Slot numbers are not negative and not above the maximum | `SlotOutOfRange` | [Built] |
 | 11 | Constants have the kind the instruction needs, and a value that it can use | `InvalidConstantKind`, `InvalidConstantValue` | [Built] |
 | 12 | A conditional jump has its `cmp` | `MissingComparison` | [Built] |
-| 13 | Hooks used by `exec` are declared, and declarations match | - | [Proposed] |
+| 13 | Hooks used by `exec` are declared, and no name is declared twice | `UndeclaredHook`, `DuplicateHook` | [Built] |
 | 14 | Chunk names, if there are any, are unique | `DuplicateChunkName` | [Built] |
 | 15 | The script does not contain `term` | `TermNotAllowed` | [Built] |
 | 16 | Integer constants are within `ExecutorLimits.MaxIntegerSize` | `InvalidConstantValue` | [Built] |

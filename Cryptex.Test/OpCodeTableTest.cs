@@ -1,5 +1,6 @@
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts.Validation;
+using Cryptex.VM.Hooks;
 
 namespace Cryptex.Test;
 
@@ -62,7 +63,7 @@ public sealed class OpCodeTableTest
             Args.Chunk("main", [new ScriptInstruction(code, operands), new ScriptInstruction(OpCodes.Exit, [Args.Const(0)])]),
             Args.Chunk("other", [])
         ],
-        [ConstantFor(code)]);
+        [ConstantFor(code)]) { Hooks = [new HookSignature("Test::Hook", [])] };
 
     /// <summary>A constant that the opcode can use: 0 keeps `nop` short and is a known code for `crash`.</summary>
     internal static VMValue ConstantFor(OpCodes code)
