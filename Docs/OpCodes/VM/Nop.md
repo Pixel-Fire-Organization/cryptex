@@ -20,6 +20,7 @@ Waits for `X` milliseconds and does nothing else.
 
 - `X` is in the range 0 to 2^31 - 1 (2,147,483,647, about 24.8 days).
 - `nop 0` returns at once.
+- The wait blocks the thread of the host. Cancelling the run ends it early.
 
 ## Operands
 
@@ -38,13 +39,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `X` is an index into the constants block | `VM2006` | Built (validator and run time) |
 | `X` is an integer | `VM2011` | Built |
 | `X` is from 0 to 2^31 - 1 | `VM2012` | Built |
-| The wait is within the script's time limit | Not assigned | Missing. The cap is [Proposed]; see [Sandbox](../../Specs/Sandbox.md). |
-
-## Current implementation
-
-As of `d52e7f4`:
-
-- Uses `Thread.Sleep`, so the host thread is blocked for the whole wait and cannot cancel it.
+| All waits of the run stay within `ExecutorLimits.MaxWaitTime` | `VM2036` | Built. One minute by default. |
 
 ## Example
 

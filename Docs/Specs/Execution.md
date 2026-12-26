@@ -9,9 +9,9 @@ One `Executor` runs one script. It owns the [memory](Memory.md), the [flags](../
 | Member | Behaviour |
 |---|---|
 | `new Executor(script, limits)` | Creates empty memory and cleared flags. Runs nothing. `limits` is optional, see [Sandbox](Sandbox.md). |
-| `ExecuteScript()` | Runs the script from its entry point. Clears the slots, the flags, the exit code and `LastError` of an earlier run first. |
-| `ExecuteChunk(name = "main")` | Runs the chunk with that name in the same way. Chunks of release scripts have no names. |
-| `ExecuteChunk(index)` | Runs one chunk in the same way |
+| `ExecuteScript(token)` | Runs the script from its entry point. The token is optional. Clears the slots, the flags, the exit code and `LastError` of an earlier run first. |
+| `ExecuteChunk(name = "main", token)` | Runs the chunk with that name in the same way. Chunks of release scripts have no names. |
+| `ExecuteChunk(index, token)` | Runs one chunk in the same way |
 | `LastError` | Why the last run failed: code, message, chunk, instruction, source position and, for `VM2018`, the .NET exception. `null` if it did not fail. |
 | `PendingError` | An error that set the `Error` flag and that the script never read, or `null` |
 | `GetExitCode()` | The exit code, a `BigInteger` |
@@ -67,18 +67,27 @@ Each instruction checks its inputs in this order before it changes anything:
 | 1 | Operand count and types | [Built] |
 | 2 | Slots in range and inside the region | Range [Built]: the run loop checks all slot operands before it runs the instruction, so before step 1. Regions are missing. |
 | 3 | Kinds of the values | [Built] |
-| 4 | Limits of the values: zero, index, shift, size | Zero and 32-bit range only |
-| 5 | Memory limit and instruction budget | Missing |
+| 4 | Limits of the values: zero, index, shift, size | [Built] for the instructions that exist |
+| 5 | Memory limit and instruction budget | [Built]. The loop checks the budget before step 1. |
 | 6 | Execute | |
 
 A failed check is a script error, not a .NET exception that reaches the host [Proposed].
 
-## Limits on running [Proposed]
+## Limits on running [Built]
 
-- **Instruction budget:** the loop counts instructions and stops the script at the limit.
-- **Cancellation:** the host can stop a running script. The loop checks between instructions, and `nop` must end its wait early.
+Before each instruction the loop checks two things. Both stop the script with a fatal error, and each has its own code, so the host can tell them apart.
 
-Without them, `jmp` to itself runs forever and the host cannot stop it. See [Sandbox](Sandbox.md).
+- **Instruction budget:** a run may execute `ExecutorLimits.MaxInstructions`. The default is the largest `long`, so in practice there is no limit until the host sets one. Error `VM2025`.
+- **Cancellation:** `ExecuteScript` and `ExecuteChunk` take a `CancellationToken`. Error `VM2026`.
+
+All `nop` instructions of a run together may wait for `ExecutorLimits.MaxWaitTime`, by default one minute. One that would pass the limit fails at once with `VM2036`. Cancelling ends a wait early.
+
+Cancelling cannot interrupt a script that waits for console input. It stops when the input arrives.
+
+```csharp
+using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+bool finished = executor.ExecuteScript(timeout.Token);
+```
 
 ## Adding an instruction
 

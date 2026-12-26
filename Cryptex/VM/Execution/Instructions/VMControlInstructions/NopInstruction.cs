@@ -24,7 +24,7 @@ internal sealed class NopInstruction : IInstruction
         if (msValue < 0 || msValue > int.MaxValue)
             throw new VMRuntimeException(ErrorCodes.VM2012_InstructionArgumentIsOutOfRange);
 
-        Thread.Sleep((int)msValue);
+        vm.Wait((int)msValue);
     }
 }
 

@@ -33,7 +33,7 @@ public sealed class ScriptChunk
             if (vm.HasExitBeenCalled())
                 return;
 
-            vm.InstructionIndex = ip;
+            vm.BeginInstruction(ip);
             var instruction = Instructions[ip];
             var implementation = opCodes[(byte)instruction.Code].Instruction;
             if (implementation is null)

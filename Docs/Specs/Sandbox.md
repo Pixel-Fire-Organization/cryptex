@@ -25,8 +25,8 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 | Byte limit on memory | [Built] |
 | Every instruction checks its inputs | [Planned], partly built |
 | Altered release files are noticed | [Built] |
-| Instruction budget and cancellation | [Proposed] |
-| Cap on the wait of `nop` | [Proposed] |
+| Instruction budget and cancellation | [Built] |
+| Cap on the wait of `nop` | [Built] |
 | Cap on call depth | [Proposed] |
 | Cap on the highest slot number | [Built] |
 | No exception escapes the executor | [Built] |
@@ -46,8 +46,8 @@ The host sets the limits for each executor. Passing one is a fatal error, and a 
 | Size of one integer | Numbers that grow without end | Built: 8 KiB by default |
 | Size of a file | Filling the memory while loading | Built: 16 MiB by default |
 | Highest slot | Large allocations from one instruction | Built: 65,535 by default, at most about 3 MB of pages |
-| Instruction budget | Endless loops | `jmp` to itself never ends |
-| Wait of `nop` | Blocking a thread | One `nop` can wait 24.8 days |
+| Instruction budget | Endless loops | Built, but **off by default**: a host that sets no budget has to cancel the run |
+| Wait of `nop` | Blocking a thread | Built: one minute for each run by default |
 | Call depth | Endless recursion | Calls do not exist yet |
 | Length of `read` and `readline` | Very long input | Built: the memory that is left, or the size of one integer |
 | Time in hooks | Not covered | The hook's author sets a timeout |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.17 (draft for review) |
+| Version | 0.18 (draft for review) |
 | Date | 2026-12-25 |
 | Owner | boyan1742 |
 | Scope | The Cryptex language, virtual machine, tooling and integration model |
@@ -405,7 +405,7 @@ flowchart TD
     B & C & D & E & F -- "fails" --> X["Script error"]
 ```
 
-A new instruction is complete only when it has tests for each failing check. Today instructions check operand count, operand types and value kinds. Slot bounds are checked by the run loop for all of them. Regions, size limits and budgets are missing.
+A new instruction is complete only when it has tests for each failing check. Today instructions check operand count, operand types and value kinds. Slot bounds are checked by the run loop for all of them. Limits on memory, integer size and the number of instructions are checked too. Regions are missing.
 
 ### 9.3 Errors [Built]
 
@@ -504,8 +504,9 @@ flowchart TD
 | Byte limit on memory | [Built] |
 | Input checks in every instruction | [Planned], partly built |
 | Release files cannot be altered unnoticed | [Built]: signatures |
-| Instruction budget and cancellation | [Proposed] |
-| Cap on `nop` sleep and on call depth | [Proposed] |
+| Instruction budget and cancellation | [Built] |
+| Cap on `nop` sleep | [Built] |
+| Cap on call depth | [Proposed] |
 | No exception escapes the executor | [Built] |
 | Console input and output only if the app enables it | [Proposed] |
 | Patched serialization library | [Built]: MessagePack 3.1.9 has no known vulnerabilities. Only its reader and writer are used. |
@@ -670,3 +671,4 @@ None at present. Fixed defects are removed, and the numbers are not reused.
 | 0.15 | 2026-12-25 | `false` means a runtime error, with details in `LastError`. Each run resets everything. The executor refuses scripts that are not validated |
 | 0.16 | 2026-12-25 | Each error is fatal or recoverable, and the planned checks have codes. `free` on an empty slot does nothing |
 | 0.17 | 2026-12-25 | Memory unit with a byte limit, 64 MiB by default, and integers of at most 8 KiB by default |
+| 0.18 | 2026-12-25 | Instruction budget (off by default), cancellation, and one minute for all waits of a run |

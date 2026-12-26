@@ -10,6 +10,7 @@ public sealed class Executor
 
     private readonly ExecutorMemory m_memory;
     private readonly Script m_script;
+    private readonly ExecutorLimits m_limits;
     private BigInteger m_exitCode = 0;
     private bool m_vmExited;
 
@@ -19,27 +20,41 @@ public sealed class Executor
     private bool m_jumpPending;
     private int m_jumpTarget;
 
+    private int m_instructionIndex;
+    private long m_instructionsLeft;
+    private TimeSpan m_waitTimeLeft;
+    private CancellationToken m_cancellationToken;
+
     public Executor(Script script, ExecutorLimits? limits = null)
     {
         m_script = script;
-        m_memory = new ExecutorMemory(limits);
+        m_limits = limits ?? ExecutorLimits.Default;
+        m_memory = new ExecutorMemory(m_limits);
     }
 
     /// <summary>
     ///     Runs the script from its entry point. Every run starts from the beginning: slots, flags, exit code and
     ///     <see cref="LastError" /> of an earlier run are cleared first.
     /// </summary>
-    /// <returns><c>false</c> if the run failed with a runtime error, which is then in <see cref="LastError" />.</returns>
-    public bool ExecuteScript() => Run(m_script.EntryPoint);
+    /// <param name="cancellationToken">
+    ///     Stops the script between two instructions or during a <c>nop</c>. It cannot interrupt a script that waits
+    ///     for console input.
+    /// </param>
+    /// <returns>
+    ///     <c>false</c> if the run failed with a runtime error, which is then in <see cref="LastError" />. A cancelled
+    ///     run fails with <see cref="ErrorCodes.VM2026_ExecutionCancelled" />.
+    /// </returns>
+    public bool ExecuteScript(CancellationToken cancellationToken = default) => Run(m_script.EntryPoint, cancellationToken);
 
     /// <summary>
     ///     Runs one chunk, like <see cref="ExecuteScript" />. Works only while the script has names. Use the index for
     ///     scripts from release files.
     /// </summary>
-    public bool ExecuteChunk(string chunkName = "main") => Run(m_script.FindChunk(chunkName));
+    public bool ExecuteChunk(string chunkName = "main", CancellationToken cancellationToken = default)
+        => Run(m_script.FindChunk(chunkName), cancellationToken);
 
     /// <summary>Runs one chunk, like <see cref="ExecuteScript" />.</summary>
-    public bool ExecuteChunk(int index) => Run(index);
+    public bool ExecuteChunk(int index, CancellationToken cancellationToken = default) => Run(index, cancellationToken);
 
     /// <summary>Why the last run failed, or <c>null</c> if it did not.</summary>
     public ScriptRuntimeError? LastError { get; private set; }
@@ -49,8 +64,31 @@ public sealed class Executor
     /// </summary>
     public ErrorCodes? PendingError => m_hasError ? m_errorCode : null;
 
-    /// <summary>The instruction that is running, for the position of an error.</summary>
-    internal int InstructionIndex { private get; set; }
+    /// <summary>Notes the position for errors, and checks whether the script may go on.</summary>
+    internal void BeginInstruction(int index)
+    {
+        m_instructionIndex = index;
+
+        if (m_cancellationToken.IsCancellationRequested)
+            throw new VMRuntimeException(ErrorCodes.VM2026_ExecutionCancelled);
+        if (m_instructionsLeft == 0)
+            throw new VMRuntimeException(ErrorCodes.VM2025_InstructionBudgetExceeded);
+        m_instructionsLeft--;
+    }
+
+    /// <summary>Waits, unless that would pass the limit for all waits of this run.</summary>
+    internal void Wait(int milliseconds)
+    {
+        var time = TimeSpan.FromMilliseconds(milliseconds);
+        if (time > m_waitTimeLeft)
+            throw new VMRuntimeException(ErrorCodes.VM2036_WaitLimitExceeded);
+        m_waitTimeLeft -= time;
+
+        if (!m_cancellationToken.CanBeCanceled)
+            Thread.Sleep(milliseconds);
+        else if (m_cancellationToken.WaitHandle.WaitOne(milliseconds))
+            throw new VMRuntimeException(ErrorCodes.VM2026_ExecutionCancelled);
+    }
 
     internal ExecutorMemory GetMemory() => m_memory;
 
@@ -122,9 +160,10 @@ public sealed class Executor
     /// <summary>
     ///     Runs a chunk and turns every exception into a failed run, so that a script can never crash the host.
     /// </summary>
-    private bool Run(int chunk)
+    private bool Run(int chunk, CancellationToken cancellationToken)
     {
         Reset();
+        m_cancellationToken = cancellationToken;
         try
         {
             CheckRunnable(chunk);
@@ -159,7 +198,9 @@ public sealed class Executor
         m_hasError = false;
         m_errorCode = default;
         m_jumpPending = false;
-        InstructionIndex = -1;
+        m_instructionIndex = -1;
+        m_instructionsLeft = m_limits.MaxInstructions;
+        m_waitTimeLeft = m_limits.MaxWaitTime;
         LastError = null;
     }
 
@@ -175,15 +216,15 @@ public sealed class Executor
 
     private void Fail(ErrorCodes code, string message, int chunkIndex, Exception? cause = null)
     {
-        var chunk = InstructionIndex < 0 ? null : m_script.Chunks[chunkIndex];
+        var chunk = m_instructionIndex < 0 ? null : m_script.Chunks[chunkIndex];
         LastError = new ScriptRuntimeError
         {
             Code = code,
             Message = message,
             ChunkIndex = chunk is null ? -1 : chunkIndex,
             ChunkName = chunk?.ChunkName,
-            InstructionIndex = InstructionIndex,
-            Source = chunk?.FindSource(InstructionIndex),
+            InstructionIndex = m_instructionIndex,
+            Source = chunk?.FindSource(m_instructionIndex),
             Cause = cause
         };
 

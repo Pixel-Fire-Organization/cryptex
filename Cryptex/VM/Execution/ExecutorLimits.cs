@@ -11,6 +11,8 @@ public sealed record ExecutorLimits
     public const long DEFAULT_MAX_MEMORY = 64 * 1024 * 1024;
     public const int DEFAULT_MAX_INTEGER_SIZE = 8 * 1024;
 
+    public static readonly TimeSpan DefaultMaxWaitTime = TimeSpan.FromMinutes(1);
+
     // Every number that fits in a long has to work, whatever the host sets.
     private const int SMALLEST_MAX_INTEGER_SIZE = sizeof(long);
 
@@ -65,6 +67,31 @@ public sealed record ExecutorLimits
             field = value;
         }
     } = DEFAULT_MAX_INTEGER_SIZE;
+
+    /// <summary>
+    ///     The instructions that one run may execute. By default there is no limit in practice, so a host that runs
+    ///     untrusted scripts should set one, or cancel the run.
+    /// </summary>
+    public long MaxInstructions
+    {
+        get;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            field = value;
+        }
+    } = long.MaxValue;
+
+    /// <summary>The time that all <c>nop</c> instructions of one run may wait together.</summary>
+    public TimeSpan MaxWaitTime
+    {
+        get;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, TimeSpan.Zero);
+            field = value;
+        }
+    } = DefaultMaxWaitTime;
 
     /// <summary>
     ///     No integer within the limit has more characters, including the sign. Checked before text is parsed, because
