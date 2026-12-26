@@ -158,8 +158,9 @@ public sealed class ScriptValidatorChecksTest
         for (var value = (int)OpCodes.__LAST; value <= byte.MaxValue; value++)
             AssertError(ScriptValidationErrorCode.InvalidOpCode, 0, Errors(One, new ScriptInstruction((OpCodes)value)));
 
-        // In the enum, but not built.
-        AssertError(ScriptValidationErrorCode.UnsupportedOpCode, 0, Errors(One, new ScriptInstruction(OpCodes.StrNum)));
+        // Reserved numbers of instructions that were dropped.
+        foreach (var value in (int[])[44, 45])
+            AssertError(ScriptValidationErrorCode.UnsupportedOpCode, 0, Errors(One, new ScriptInstruction((OpCodes)value)));
     }
 
     [Fact]

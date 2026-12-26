@@ -14,15 +14,10 @@ internal sealed class ArrCreateInstruction : IInstruction
             throw new VMRuntimeException(ErrorCodes.VM2002_IncorrectAmountOfArgumentsSuppliedToInstruction);
 
         if (c.Args[0].Type != InstructionArgumentType.MemoryAddress ||
-            c.Args[1].Type is not (InstructionArgumentType.MemoryAddress or InstructionArgumentType.Constant))
+            !IntegerOperand.IsAllowed(c.Args[1]))
             throw new VMRuntimeException(ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
-        var length = ArrayOperands.GetInteger(vm, c.Args[1]);
-        if (length.Sign < 0)
-            throw new VMRuntimeException(ErrorCodes.VM2012_InstructionArgumentIsOutOfRange);
-        if (length > Array.MaxLength)
-            throw new VMRuntimeException(ErrorCodes.VM2024_MemoryLimitExceeded);
-
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromArray(vm.GetMemory().CreateArray((int)length)));
+        var length = IntegerOperand.GetLength(vm, c.Args[1], Array.MaxLength);
+        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromArray(vm.GetMemory().CreateArray(length)));
     }
 }

@@ -8,7 +8,7 @@ Carries the result of a comparison to a conditional jump.
 
 ### Set condition
 
-[`cmp`](../OpCodes/Logic/Cmp.md) sets the flag from the values of its two operands. [`strcmp`](../OpCodes/String/StrCmp.md) will do the same for strings [Planned].
+[`cmp`](../OpCodes/Logic/Cmp.md) sets the flag from the values of its two operands. [`strcmp`](../OpCodes/String/StrCmp.md) does the same for strings.
 
 ### Clear condition
 
@@ -41,8 +41,8 @@ An instruction sets the flag when it meets an error that the script can deal wit
 | Instruction | Code | Status |
 |---|---:|---|
 | [`read`](../OpCodes/IntegratedFunctions/Read.md) and [`readline`](../OpCodes/IntegratedFunctions/ReadLine.md) without input | 2037 | [Built] |
-| [`strnum`](../OpCodes/String/StrNum.md) with text that is not a number | 2032 | [Planned] |
-| [`strchar`](../OpCodes/String/StrChar.md) outside the string | 2031 | [Planned] |
+| [`strnum`](../OpCodes/String/StrNum.md) with text that is not a number | 2032 | [Built] |
+| [`strchar`](../OpCodes/String/StrChar.md) and [`strsub`](../OpCodes/String/StrSub.md) outside the string | 2031 | [Built] |
 
 All other errors stop the script and never reach the flag. See [Errors](../Specs/Errors.md).
 

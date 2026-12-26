@@ -71,7 +71,7 @@ public sealed class ScriptValidatorTest
     public void Validate_UnsupportedOpCode_ReportsUnsupportedOpCode()
     {
         var script = Args.Build("test", [],
-            new ScriptInstruction(OpCodes.StrNum));
+            new ScriptInstruction((OpCodes)44));
 
         var result = ScriptValidator.Validate(script);
 

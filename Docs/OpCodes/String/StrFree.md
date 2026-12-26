@@ -1,12 +1,9 @@
 ﻿# StrFree
 
-> [!IMPORTANT]
-> This API is still in the planning phase and may change in the future.
-
 | | |
 |---|---|
-| Status | [Planned] |
-| Opcode | 54 (`0x36`), reserved in the `OpCodes` enum |
+| Status | [Built], since VM version 1 |
+| Opcode | 54 (`0x36`) |
 | Category | [Strings](../OpCodes.md) |
 
 ## Signature
@@ -17,7 +14,12 @@ strfree $A
 
 ## Description
 
-Deletes the string in `$A`.
+Empties `$A`, which must hold a string.
+
+### Remarks
+
+- Works like [`free`](../Memory/Free.md), but refuses everything except a string.
+- See [Arrays and strings](../../Specs/ArraysAndStrings.md) for the rules of strings.
 
 ## Operands
 
@@ -27,19 +29,20 @@ Deletes the string in `$A`.
 
 ## Checks
 
-Required by the design. No error codes are assigned yet. The [common checks](../../Specs/Execution.md) on operand count and types also apply.
+Made in this order each time the instruction runs. A failed check stops the script, unless the table says that it sets the `Error` flag. See [Execution](../../Specs/Execution.md) and [error codes](../../ErrorCodes.md).
 
-- `$A` holds a string
+| Check | Error | State |
+|---|---|---|
+| Slot is in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
+| Exactly 1 operand | `VM2002` | Built |
+| The operand is MemoryAddress | `VM2003` | Built |
+| `$A` holds a string | `VM2011` | Built |
 
 ## Example
 
 ```asm
 strfree $0
 ```
-
-## Open questions
-
-- How does it differ from [`free`](../Memory/Free.md), which already empties a slot that holds a string?
 
 ## Related
 

@@ -29,7 +29,7 @@ The kind of a constant is fixed when it is created and is stored with it. In tex
 | [`exit`](../OpCodes/VM/Exit.md) | Integer | |
 | [`crash`](../OpCodes/VM/Crash.md) | Integer | A known error code |
 
-[Planned]: the array and string instructions take sizes and positions as integer constants.
+The array and string instructions take sizes and positions as integer constants.
 
 ## Checks
 

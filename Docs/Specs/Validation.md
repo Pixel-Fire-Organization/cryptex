@@ -44,7 +44,7 @@ Checks 9, 11, 17 and 18 can be complete: everything they need is in the script. 
 
 ### Notes for check 12
 
-The rule in the design is that a jump follows `cmp`. The instruction directly before a conditional jump must be a `cmp`, and no other jump may lead to the conditional jump, because it would arrive without a comparison.
+The rule in the design is that a jump follows a comparison. The instruction directly before a conditional jump must be a `cmp` or `strcmp`, and no other jump may lead to the conditional jump, because it would arrive without a comparison.
 
 ### Notes for check 11
 

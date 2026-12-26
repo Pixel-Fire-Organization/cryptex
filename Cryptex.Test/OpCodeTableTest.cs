@@ -10,7 +10,7 @@ namespace Cryptex.Test;
 /// </summary>
 public sealed class OpCodeTableTest
 {
-    private const int MAX_OPERANDS = 3;
+    private const int MAX_OPERANDS = 4;
 
     private static readonly InstructionArgumentType[] OperandTypes = Enum.GetValues<InstructionArgumentType>();
 

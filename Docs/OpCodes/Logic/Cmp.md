@@ -20,7 +20,7 @@ Compares two numbers and sets the `Compare` flag. It does not jump.
 
 - The flag becomes `Equals`, `Greater` or `Less`, read as `[$A]` compared with `[$B]`.
 - Follow `cmp` with a conditional jump. Each conditional jump clears the flag, so it needs its own `cmp`.
-- Integers compare with integers and floats with floats. Strings cannot be compared; [`strcmp`](../String/StrCmp.md) is planned.
+- Integers compare with integers and floats with floats. Strings cannot be compared; use [`strcmp`](../String/StrCmp.md).
 - Floats compare by value, so `1.50` equals `1.5`.
 
 ## Operands

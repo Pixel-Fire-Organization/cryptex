@@ -46,7 +46,7 @@ A page may explain a consequence of the design in more detail than the design do
 | [Errors](Specs/Errors.md) | Fatal and recoverable errors | Built, partial |
 | [Console input and output](Specs/ConsoleIO.md) | Printing, reading and messages | Built, switch proposed |
 | [Functions](Specs/Functions.md) | Calls, arguments, results | Planned |
-| [Arrays and strings](Specs/ArraysAndStrings.md) | Values with parts | Built, partial |
+| [Arrays and strings](Specs/ArraysAndStrings.md) | Values with parts | Built |
 | [Hooks](Specs/Hooks.md) | Functions the application offers to scripts | Built |
 | [Sandbox](Specs/Sandbox.md) | Limits on untrusted scripts | Mostly planned |
 | [Text assembly](Specs/Assembly.md) | Writing scripts by hand | Planned |
