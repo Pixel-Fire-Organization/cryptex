@@ -98,11 +98,8 @@ public sealed class ExecutorMemory
             m_usedSlots = slot + 1;
     }
 
-    public VMValue GetSlot(int slot)
-    {
-        // Also keeps a chunk away from the slots of its caller, which are the ones before slot 0.
-        return IsUsed(slot) ? At(m_firstSlot + slot) : VMValue.Undefined;
-    }
+    // The check also keeps a chunk away from the slots of its caller, which are the ones before slot 0.
+    public VMValue GetSlot(int slot) => IsUsed(slot) ? At(m_firstSlot + slot) : VMValue.Undefined;
 
     public VMValue RemoveSlot(int slot)
     {
