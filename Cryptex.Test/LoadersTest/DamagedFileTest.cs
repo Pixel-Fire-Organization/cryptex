@@ -9,7 +9,7 @@ namespace Cryptex.Test.LoadersTest;
 public sealed class DamagedFileTest : IDisposable
 {
     private const string EMPTY_SCRIPT =
-        """{"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}""";
+        """{"EntryPoint":0,"Chunks":[{"Instructions":[]}]}""";
 
     private readonly Action<Exception> m_writeException = PrintingDelegates.WriteException;
 
@@ -25,13 +25,13 @@ public sealed class DamagedFileTest : IDisposable
 
     private static ScriptValidationError AssertRefused(byte[] data, ExecutorLimits? limits = null)
     {
-        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, limits));
+        Assert.Null(ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug with { Limits = limits ?? ExecutorLimits.Default }));
         return Assert.Single(result.Errors);
     }
 
     private static void AssertNeverThrows(byte[] data)
     {
-        var script = ScriptLoader.LoadAndValidate(data, out var result);
+        var script = ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug);
 
         Assert.Equal(script is not null, result.IsValid);
         Assert.All(result.Errors, e => Assert.NotEmpty(e.Message));
@@ -62,7 +62,7 @@ public sealed class DamagedFileTest : IDisposable
 
     [Fact]
     public void UndefinedConstant_StillLoads()
-        => Assert.NotNull(ScriptLoader.Load(ScriptLoader.Save(Args.Build("a", [VMValue.Undefined]))));
+        => Assert.NotNull(ScriptLoader.Load(ScriptLoader.Save(Args.Build("a", [VMValue.Undefined])), FileBytes.AllowDebug));
 
     [Fact]
     public void FileAboveTheSizeLimit_IsRefused()
@@ -75,12 +75,12 @@ public sealed class DamagedFileTest : IDisposable
             File.WriteAllBytes(path, data);
 
             Assert.Equal(ScriptValidationErrorCode.FileTooLarge, AssertRefused(data, limits).Code);
-            Assert.Null(ScriptLoader.LoadAndValidate(path, out var result, limits));
+            Assert.Null(ScriptLoader.LoadAndValidate(path, out var result, FileBytes.AllowDebug with { Limits = limits }));
             Assert.Equal(ScriptValidationErrorCode.FileTooLarge, Assert.Single(result.Errors).Code);
 
             var enough = new ExecutorLimits { MaxFileSize = data.Length };
-            Assert.NotNull(ScriptLoader.Load(data, enough));
-            Assert.NotNull(ScriptLoader.Load(path, enough));
+            Assert.NotNull(ScriptLoader.Load(data, FileBytes.AllowDebug with { Limits = enough }));
+            Assert.NotNull(ScriptLoader.Load(path, FileBytes.AllowDebug with { Limits = enough }));
         }
         finally
         {
@@ -94,7 +94,7 @@ public sealed class DamagedFileTest : IDisposable
         var data = Sample();
         for (var length = 0; length < data.Length; length++)
         {
-            Assert.Null(ScriptLoader.LoadAndValidate(data[..length], out var result));
+            Assert.Null(ScriptLoader.LoadAndValidate(data[..length], out var result, FileBytes.AllowDebug));
             Assert.NotEmpty(result.Errors);
         }
     }

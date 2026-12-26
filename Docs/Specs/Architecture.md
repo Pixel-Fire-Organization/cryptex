@@ -56,8 +56,8 @@ Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`) and Acornima
 ## Life of a script
 
 1. **Create.** A front end, the assembler or the application builds a `Script` with the composer.
-2. **Save** (optional). `ScriptLoader.Save` writes the binary form.
-3. **Load** (optional). `ScriptLoader.LoadAndValidate` reads it and validates it.
+2. **Save** (optional). `ScriptLoader.Save` writes a debug file, `SaveRelease` a signed release file.
+3. **Load** (optional). `ScriptLoader.LoadAndValidate` verifies, reads and validates it.
 4. **Validate.** A script that was compiled at run time skips the file, so the application calls `ScriptValidator.Validate` itself. [Proposed]: the executor refuses a script that has not passed validation.
 5. **Attach** [Proposed]. The script's declared [hooks](Hooks.md) are matched with the registered ones. If one is missing, nothing runs.
 6. **Run.** `new Executor(script).ExecuteScript()`.
@@ -79,9 +79,9 @@ var script = composer
         .Emit(OpCodes.Exit, new ScriptInstructionArgument(zero, InstructionArgumentType.Constant)))
     .Build();
 
-byte[] file = ScriptLoader.Save(script);
+byte[] file = ScriptLoader.Save(script); // A debug file. See Builds and signing for release files.
 
-Script? loaded = ScriptLoader.LoadAndValidate(file, out var validation);
+Script? loaded = ScriptLoader.LoadAndValidate(file, out var validation, new ScriptLoadOptions { AllowDebugScripts = true });
 if (loaded is null)
 {
     foreach (var error in validation.Errors)

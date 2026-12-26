@@ -6,10 +6,13 @@ namespace Cryptex.VM.Composition;
 
 public sealed class ScriptChunkComposer
 {
-    private string m_name;
+    private string? m_name;
     private readonly List<ScriptInstruction> m_instructions;
+    private readonly List<SourcePosition> m_positions = [];
+    private readonly List<DebugName> m_labels = [];
+    private readonly List<DebugName> m_variables = [];
 
-    public ScriptChunkComposer(string chunkName)
+    public ScriptChunkComposer(string? chunkName)
     {
         m_name = chunkName;
         m_instructions = [];
@@ -20,6 +23,14 @@ public sealed class ScriptChunkComposer
         var composer = new ScriptChunkComposer(chunk.ChunkName);
         foreach (var instruction in chunk.Instructions)
             composer.m_instructions.Add(instruction);
+
+        if (chunk.DebugData is { } debugData)
+        {
+            composer.m_positions.AddRange(debugData.Positions);
+            composer.m_labels.AddRange(debugData.Labels);
+            composer.m_variables.AddRange(debugData.Variables);
+        }
+
         return composer;
     }
 
@@ -61,8 +72,37 @@ public sealed class ScriptChunkComposer
         return this;
     }
 
+    /// <summary>Says where in the source the following instructions come from. Only debug files keep this.</summary>
+    public ScriptChunkComposer MarkSource(int line, int column)
+    {
+        // A statement that starts with another one marks the same instruction twice. The inner place is more exact.
+        if (m_positions.Count > 0 && m_positions[^1].Instruction == Count)
+            m_positions.RemoveAt(m_positions.Count - 1);
+        m_positions.Add(new SourcePosition(Count, line, column));
+        return this;
+    }
+
+    /// <summary>Names the next instruction. Only debug files keep this.</summary>
+    public ScriptChunkComposer NameLabel(string name)
+    {
+        m_labels.Add(new DebugName(Count, name));
+        return this;
+    }
+
+    /// <summary>Names a slot. Only debug files keep this.</summary>
+    public ScriptChunkComposer NameVariable(int slot, string name)
+    {
+        m_variables.Add(new DebugName(slot, name));
+        return this;
+    }
+
     public ScriptInstruction this[int index] => m_instructions[index];
 
-    public ScriptChunk Build() => new(m_name, [.. m_instructions]);
+    public ScriptChunk Build() => new(m_name, [.. m_instructions])
+    {
+        DebugData = m_positions.Count + m_labels.Count + m_variables.Count == 0
+            ? null
+            : new ChunkDebugData { Positions = [.. m_positions], Labels = [.. m_labels], Variables = [.. m_variables] }
+    };
 }
 

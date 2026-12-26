@@ -26,6 +26,7 @@ Methods without another result return the composer, so calls can be chained.
 |---|---|
 | `Emit(code, operands...)`, `Emit(instruction)` | Adds an instruction at the end |
 | `InsertAt(index, instruction)`, `ReplaceAt(index, instruction)`, `RemoveAt(index)` | Edit by position |
+| `MarkSource(line, column)`, `NameLabel(name)`, `NameVariable(slot, name)` | Add debug data for the next instruction or a slot. See [Script model](ScriptModel.md). |
 | `Count` | Number of instructions, which is also the index of the **next** one |
 | `this[index]` | Reads an instruction |
 | `WithName(name)` | Renames the chunk |
@@ -40,7 +41,8 @@ Methods without another result return the composer, so calls can be chained.
 | Edit | What goes wrong |
 |---|---|
 | `RemoveConstant(i)` | Every later constant moves down by one. Instructions silently use the wrong constant. |
-| `InsertAt`, `RemoveAt` | Every later instruction moves. Jumps lead to the wrong place. |
+| `InsertAt`, `RemoveAt` | Every later instruction moves. Jumps lead to the wrong place, and debug data names the wrong instructions. |
+| `RemoveChunk` | Every later chunk moves down by one. The entry point is found again. |
 
 The validator finds only the cases that end up out of range. Prefer `ReplaceAt`, which moves nothing.
 

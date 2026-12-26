@@ -14,6 +14,8 @@ internal readonly record struct ScriptHeader(VMVersion VMVersion, ScriptBuildTyp
     /// <summary>The size without the signature, which follows directly.</summary>
     internal const int SIZE = 18;
 
+    internal int ContentStart => SIZE + SignatureLength;
+
     private static ReadOnlySpan<byte> Magic => "CRXB"u8;
 
     internal void Write(Span<byte> target)
@@ -48,9 +50,12 @@ internal readonly record struct ScriptHeader(VMVersion VMVersion, ScriptBuildTyp
             (ScriptBuildType)data[12],
             BinaryPrimitives.ReadInt32LittleEndian(data[14..]));
 
-        // Nothing can verify a signature yet, and a file that claims to have one must not pass unverified.
-        if (header.BuildType != ScriptBuildType.Debug || header.SignatureLength != 0)
-            throw Refused("Release builds and signatures are not supported yet.");
+        if (header.BuildType is not (ScriptBuildType.Debug or ScriptBuildType.Release))
+            throw Refused($"The build type {data[12]} is unknown.");
+        if (header.SignatureLength is not (0 or ScriptSignature.SIZE))
+            throw Refused($"A signature has {ScriptSignature.SIZE} bytes, not {header.SignatureLength}.");
+        if (data.Length < header.ContentStart)
+            throw Refused("The signature is not complete.");
         if (data[13] != 0)
             throw Refused("A reserved byte of the header is not zero.");
 

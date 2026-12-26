@@ -24,7 +24,7 @@ An untrusted file passes these in order. Attach is [Proposed]. Each assumes that
 | No access to raw memory. Scripts name slots only. | [Built] |
 | Byte limit on memory | [Planned] |
 | Every instruction checks its inputs | [Planned], partly built |
-| Altered release files are noticed | [Planned] |
+| Altered release files are noticed | [Built] |
 | Instruction budget and cancellation | [Proposed] |
 | Cap on the wait of `nop` | [Proposed] |
 | Cap on call depth | [Proposed] |

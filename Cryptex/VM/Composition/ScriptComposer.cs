@@ -5,13 +5,16 @@ namespace Cryptex.VM.Composition;
 
 public sealed class ScriptComposer
 {
-    private string m_name;
-    private string m_entryPoint;
+    private string? m_name;
+
+    // The name wins. It is looked up in Build, because chunks may still be added or removed.
+    private string? m_entryPoint;
+    private int m_entryPointIndex = -1;
     private VMVersion m_vmVersion;
     private readonly List<ScriptChunk> m_chunks;
     private readonly List<VMValue> m_constants;
 
-    private ScriptComposer(string name)
+    private ScriptComposer(string? name)
     {
         m_name = name;
         m_entryPoint = "main";
@@ -26,7 +29,8 @@ public sealed class ScriptComposer
     {
         var composer = new ScriptComposer(script.ScriptName)
         {
-            m_entryPoint = script.EntryPointName,
+            m_entryPoint = script.Chunks.ElementAtOrDefault(script.EntryPoint)?.ChunkName,
+            m_entryPointIndex = script.EntryPoint,
             m_vmVersion = script.VMVersion
         };
 
@@ -96,6 +100,10 @@ public sealed class ScriptComposer
         {
             if (m_chunks[i].ChunkName != chunkName) continue;
             m_chunks.RemoveAt(i);
+            if (i == m_entryPointIndex)
+                m_entryPointIndex = -1;
+            else if (i < m_entryPointIndex)
+                m_entryPointIndex--;
             return this;
         }
 
@@ -128,5 +136,7 @@ public sealed class ScriptComposer
         return this;
     }
 
-    public Script Build() => new(m_name, m_vmVersion, m_entryPoint, [.. m_chunks], [.. m_constants]);
+    public Script Build() => m_entryPoint is null
+        ? new Script(m_name, m_vmVersion, m_entryPointIndex, [.. m_chunks], [.. m_constants])
+        : new Script(m_name, m_vmVersion, m_entryPoint, [.. m_chunks], [.. m_constants]);
 }

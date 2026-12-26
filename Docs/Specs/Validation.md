@@ -13,14 +13,14 @@ Validation answers one question: is this script well formed? It cannot know what
 | Result member | Meaning |
 |---|---|
 | `IsValid` | There are no errors |
-| `Errors` | Each with `Code`, `Message`, `ChunkName` and `InstructionIndex`. The last two are empty and -1 for problems of the whole script. |
+| `Errors` | Each with `Code`, `Message`, `ChunkIndex`, `ChunkName` and `InstructionIndex`. For problems of the whole script the numbers are -1. The name is also empty in release scripts. |
 | `HasWarnings`, `Warnings` | Findings that do not prevent running |
 
 ## Checks
 
 | # | Check | Code | Status |
 |---:|---|---|---|
-| 0 | No name, chunk, instruction list, operand list or operand is null | `MissingData` | [Built] |
+| 0 | No chunk, instruction list, operand list or operand is null | `MissingData` | [Built] |
 | 1 | The major version is at least 1, and this VM can run the version | `InvalidVersion`, `IncompatibleVersion` | [Built]. Nothing else is checked after this error. |
 | 2 | The entry point exists | `InvalidEntryPoint` | [Built] |
 | 3 | The opcode is known | `InvalidOpCode` | [Built] |
@@ -34,7 +34,7 @@ Validation answers one question: is this script well formed? It cannot know what
 | 11 | Constants have the kind the instruction needs, and a value that it can use | `InvalidConstantKind`, `InvalidConstantValue` | [Built] |
 | 12 | A conditional jump has its `cmp` | `MissingComparison` | [Built] |
 | 13 | Hooks used by `exec` are declared, and declarations match | - | [Proposed] |
-| 14 | Chunk names are unique | `DuplicateChunkName` | [Built] |
+| 14 | Chunk names, if there are any, are unique | `DuplicateChunkName` | [Built] |
 | 15 | The script does not contain `term` | `TermNotAllowed` | [Built] |
 
 Checks 9 and 11 can be complete: everything they need is in the script. Check 10 needs the highest slot that the host allows, so `Validate` takes the same `ExecutorLimits` as the executor.

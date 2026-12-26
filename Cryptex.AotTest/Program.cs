@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 using Cryptex;
 using Cryptex.VM.Execution;
 using Cryptex.VM.Execution.OperationCodes;
@@ -8,6 +9,7 @@ using JavaScriptTranspiler.Compilation;
 
 // Run as a Native AOT build by CI. The tests on the normal runtime do not find what is missing in such a build.
 
+var allowDebug = new ScriptLoadOptions { AllowDebugScripts = true };
 List<string> output = [];
 PrintingDelegates.WriteMessage = output.Add;
 
@@ -19,6 +21,7 @@ Check("save, load, validate and run", Run(BuildScript()) is (3, ["42"]));
 
 Check("constants of every kind are saved", Run(BuildScriptWithConstants()) is (0, ["1.50", "text"]));
 Check("a damaged file is refused", RefusesDamagedFile());
+Check("a release file is signed and verified", VerifiesSignatures());
 
 // One line for each front end.
 Check("JavaScript", Run(ScriptCompiler.Compile(
@@ -45,7 +48,7 @@ void Check(string name, bool passed)
 (int ExitCode, List<string> Output) Run(Script script)
 {
     output.Clear();
-    var loaded = ScriptLoader.LoadAndValidate(ScriptLoader.Save(script), out var result);
+    var loaded = ScriptLoader.LoadAndValidate(ScriptLoader.Save(script), out var result, allowDebug);
     if (loaded is null)
     {
         Console.WriteLine(string.Join(Environment.NewLine, result.Errors.Select(e => e.Message)));
@@ -56,11 +59,23 @@ void Check(string name, bool passed)
     return executor.ExecuteScript() ? ((int)executor.GetExitCode(), output) : (-1, output);
 }
 
-static bool RefusesDamagedFile()
+bool RefusesDamagedFile()
 {
     PrintingDelegates.WriteException = _ => { };
     var data = ScriptLoader.Save(BuildScript());
-    return ScriptLoader.LoadAndValidate(data[..^1], out var result) is null && !result.IsValid;
+    return ScriptLoader.Load(data, allowDebug) is not null
+           && ScriptLoader.LoadAndValidate(data[..^1], out var result, allowDebug) is null && !result.IsValid;
+}
+
+static bool VerifiesSignatures()
+{
+    using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+    var data = ScriptLoader.SaveRelease(BuildScript(), key);
+    var options = new ScriptLoadOptions { PublicKeys = [ScriptPublicKey.Import(key.ExportSubjectPublicKeyInfo())] };
+    var accepted = ScriptLoader.Load(data, options) is not null;
+
+    data[^1] ^= 1;
+    return accepted && ScriptLoader.Load(data, options) is null;
 }
 
 static bool RefusesJavaScript(string source, int line, int column)

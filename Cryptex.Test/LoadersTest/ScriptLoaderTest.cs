@@ -32,7 +32,7 @@ public sealed class ScriptLoaderTest
         var original = AddScript();
         var data = ScriptLoader.Save(original);
 
-        var loaded = ScriptLoader.Load(data);
+        var loaded = ScriptLoader.Load(data, FileBytes.AllowDebug);
 
         Assert.NotNull(loaded);
         Assert.Equal(original.ScriptName, loaded.ScriptName);
@@ -46,14 +46,14 @@ public sealed class ScriptLoaderTest
     {
         var json = """{"VMVersion":1,"ScriptName":"a","EntryPointName":"main","Chunks":[{"Instructions":[],"ChunkName":"main"}]}"""u8;
 
-        Assert.Null(ScriptLoader.LoadAndValidate(json.ToArray(), out var result));
+        Assert.Null(ScriptLoader.LoadAndValidate(json.ToArray(), out var result, FileBytes.AllowDebug));
         Assert.Equal(ScriptValidationErrorCode.CouldNotLoad, Assert.Single(result.Errors).Code);
     }
 
     [Fact]
-    public void Load_ReturnsNull_ForEmptyData() => Assert.Null(ScriptLoader.Load([]));
+    public void Load_ReturnsNull_ForEmptyData() => Assert.Null(ScriptLoader.Load([], FileBytes.AllowDebug));
 
     [Fact]
     public void Load_ReturnsNull_ForNonExistentPath() =>
-        Assert.Null(ScriptLoader.Load(Path.Combine(Directory.GetCurrentDirectory(), "nonexistent.script")));
+        Assert.Null(ScriptLoader.Load(Path.Combine(Directory.GetCurrentDirectory(), "nonexistent.script"), FileBytes.AllowDebug));
 }

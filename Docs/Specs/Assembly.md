@@ -53,7 +53,7 @@ The assembler produces scripts through the [composer](Composer.md):
 | Constant | An entry in the [constants block](../VM/Constants%20Block.md), and an operand `Constant` with its index |
 | Label in a jump | Operand `Label` with the index of the instruction after `name:` |
 | Hook name in `exec` | Operand of the planned external type |
-| Chunk name in `call` | Open, see [Functions](Functions.md) |
+| Chunk name in `call` | The index of the chunk. The operand type is open, see [Functions](Functions.md). |
 
 The example's `loop:` stands before instruction 2, so `jls loop` becomes `Jls` with `Label 2`.
 

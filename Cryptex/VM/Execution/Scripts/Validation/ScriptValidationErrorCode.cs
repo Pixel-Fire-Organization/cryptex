@@ -58,5 +58,11 @@ public enum ScriptValidationErrorCode
 
     /// <summary>The script was made for another major version of the VM, or for a newer minor version.</summary>
     IncompatibleVersion,
+
+    /// <summary>The file is a debug script, and the host accepts only release scripts.</summary>
+    DebugNotAllowed,
+
+    /// <summary>A release script is not signed, or a signature fits none of the host's keys.</summary>
+    InvalidSignature,
 }
 

@@ -7,10 +7,12 @@ classDiagram
     class Script {
         string ScriptName
         VMVersion VMVersion
-        string EntryPointName
+        int EntryPoint
+        ScriptBuildType BuildType
     }
     class ScriptChunk {
         string ChunkName
+        ChunkDebugData DebugData
     }
     class ScriptInstruction {
         OpCodes Code
@@ -32,21 +34,24 @@ classDiagram
 
 | Member | Meaning | Default |
 |---|---|---|
-| `ScriptName` | A name for messages. It need not be unique. | `DEFAULT_SCRIPT` |
+| `ScriptName` | A name for messages. It need not be unique. `null` in a release script. | `DEFAULT_SCRIPT` |
 | `VMVersion` | The VM version the script was made for. See [Versions](../VM/Versions.md). | The current version |
-| `EntryPointName` | The chunk where the script starts | `main` |
+| `EntryPoint` | The index of the chunk where the script starts. A constructor also takes its name. | The chunk `main` |
+| `BuildType` | The kind of [file](Builds.md) the script came from | `Debug` |
 | `Chunks` | The code | Empty |
 | Constants block | See [Constants Block](../VM/Constants%20Block.md) | Empty |
 
-[Planned]: a script also carries its major and minor version, its build type and its [declared hooks](Hooks.md).
+[Planned]: a script also carries its [declared hooks](Hooks.md).
 
 ## ScriptChunk
 
-A named list of instructions, and the unit that [`call`](../OpCodes/Function/Call.md) will run. Instructions are numbered from 0. A label is such a number, and it is valid only inside its own chunk.
+A list of instructions, and the unit that [`call`](../OpCodes/Function/Call.md) will run. Instructions are numbered from 0. A label is such a number, and it is valid only inside its own chunk.
 
 Execution starts at instruction 0 and ends after the last one. An empty chunk is valid and does nothing.
 
-Chunk names are case-sensitive. They should be unique: `GetChunk` returns the first match, so a second chunk with the same name could never run. The validator refuses such a script.
+Chunks are found by their **index** in `Chunks`. Names are optional: scripts from release files have none. `FindChunk(name)` returns the index of a name, or -1. Names are case-sensitive, and the validator refuses a script in which two chunks have the same one.
+
+`DebugData` holds what the front end knows about the source: positions, label names and variable names. The VM does not use it, nothing checks it, and only debug files contain it.
 
 ## ScriptInstruction
 

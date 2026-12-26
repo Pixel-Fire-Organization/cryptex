@@ -42,7 +42,7 @@ public sealed class VMVersionTest
             [VMValue.FromInteger(1)]);
 
         AssertIncompatible(ScriptValidator.Validate(script));
-        Assert.Null(ScriptLoader.LoadAndValidate(ScriptLoader.Save(script), out var result));
+        Assert.Null(ScriptLoader.LoadAndValidate(ScriptLoader.Save(script), out var result, LoadersTest.FileBytes.AllowDebug));
         AssertIncompatible(result);
 
         var executor = new Executor(script);
@@ -58,7 +58,7 @@ public sealed class VMVersionTest
         var header = LoadersTest.FileBytes.Header.ToArray();
         header[6]++;
 
-        Assert.Null(ScriptLoader.LoadAndValidate(header, out var result));
+        Assert.Null(ScriptLoader.LoadAndValidate(header, out var result, LoadersTest.FileBytes.AllowDebug));
         AssertIncompatible(result);
     }
 

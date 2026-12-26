@@ -19,8 +19,8 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 - **`Execution/`** — `Executor`, `ExecutorLimits`, `ExecutorMemory`, `ConstantsBlock`, `VMValue`
 - **`Execution/OperationCodes/`** — `OpCodes` and `OpCodeInfo`, the table of operand types and implementations
 - **`Execution/Scripts/`** — Script model:
-    - `Script` — top-level container, holds `ScriptChunk[]`, `ScriptName`, `EntryPointName`, `VMVersion`
-    - `ScriptChunk` — named block of `ScriptInstruction[]`
+    - `Script` — top-level container, holds `ScriptChunk[]`, `ScriptName`, `EntryPoint` (a chunk index), `VMVersion`, `BuildType`
+    - `ScriptChunk` — block of `ScriptInstruction[]`, found by its index. The name is debug data and may be null.
     - `ScriptInstruction` — a single opcode + `ScriptInstructionArgument[]`
     - `ScriptInstructionArgument` — typed argument: `Value` (int) + `InstructionArgumentType` (`Empty`, `Constant`, `MemoryAddress`, `Label`)
     - `Loaders/ScriptLoader` — loads, validates and saves binary script files
@@ -49,7 +49,8 @@ Cryptex is a .NET 10.0 virtual machine (VM) and scripting engine library written
 - Script files are binary: a `CRXB` header, then **MessagePack** data. See `Docs/Specs/BinaryFormat.md`.
 - `ScriptMessagePack` reads and writes each field with `MessagePackReader` and `MessagePackWriter`. Do not use `MessagePackSerializer` or its
   attributes, because they cause AOT warnings.
-- Use `ScriptLoader.LoadAndValidate(...)` to load scripts and `ScriptLoader.Save(...)` to save them.
+- Use `ScriptLoader.LoadAndValidate(...)` to load scripts and `ScriptLoader.Save(...)` or `SaveRelease(...)` to save them. Loading refuses
+  unsigned debug files unless `ScriptLoadOptions.AllowDebugScripts` is set.
 
 ### Documentation
 

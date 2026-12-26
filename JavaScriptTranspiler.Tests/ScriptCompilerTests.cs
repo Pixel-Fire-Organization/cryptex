@@ -10,7 +10,7 @@ public class ScriptCompilerTests
     private static (List<string> Output, int ExitCode) Run(string source)
     {
         var bytes = ScriptLoader.Save(ScriptCompiler.Compile(source));
-        var script = ScriptLoader.LoadAndValidate(bytes, out var validation);
+        var script = ScriptLoader.LoadAndValidate(bytes, out var validation, new ScriptLoadOptions { AllowDebugScripts = true });
         Assert.True(validation.IsValid);
 
         var output = new List<string>();
@@ -174,6 +174,18 @@ public class ScriptCompilerTests
         var error = Assert.Throws<ScriptCompileException>(() =>
             ScriptCompiler.Compile(SOURCE, limits: new ExecutorLimits { HighestSlot = 2 }));
         Assert.Equal((2, 1), (error.Line, error.Column));
+    }
+
+    [Fact]
+    public void DebugData_NamesVariablesAndPositions()
+    {
+        var script = ScriptCompiler.Compile("let a = 1;\nwhile (a < 3) {\n  a++;\n}\nlet b = 2;");
+
+        var data = script.Chunks[0].DebugData!;
+        Assert.Equal(["a", "b"], data.Variables.Select(v => v.Name));
+        // The jump back to the start of the loop belongs to the loop again.
+        Assert.Equal([(1, 1), (2, 1), (3, 3), (2, 1), (5, 1)], data.Positions.Select(p => (p.Line, p.Column)));
+        Assert.Equal(data.Positions.OrderBy(p => p.Instruction), data.Positions);
     }
 
     [Fact]

@@ -73,10 +73,10 @@ public sealed class SlotLimitTest
         var data = ScriptLoader.Save(LoadInto(HIGHEST + 1));
         var high = new ExecutorLimits { HighestSlot = HIGHEST + 1 };
 
-        Assert.Null(ScriptLoader.Load(data));
-        Assert.Null(ScriptLoader.LoadAndValidate(data, out _));
-        Assert.NotNull(ScriptLoader.Load(data, high));
-        Assert.NotNull(ScriptLoader.LoadAndValidate(data, out _, high));
+        Assert.Null(ScriptLoader.Load(data, LoadersTest.FileBytes.AllowDebug));
+        Assert.Null(ScriptLoader.LoadAndValidate(data, out _, LoadersTest.FileBytes.AllowDebug));
+        Assert.NotNull(ScriptLoader.Load(data, LoadersTest.FileBytes.AllowDebug with { Limits = high }));
+        Assert.NotNull(ScriptLoader.LoadAndValidate(data, out _, LoadersTest.FileBytes.AllowDebug with { Limits = high }));
     }
 
     [Fact]

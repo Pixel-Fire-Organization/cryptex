@@ -39,13 +39,13 @@ public sealed class BinaryScriptSerializerTest
     public void RoundTrip_PreservesMetadata()
     {
         var original = new Script("my_script", Executor.VM_VERSION, "entry",
-            [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
+            [new ScriptChunk("other", []), new ScriptChunk("entry", [new ScriptInstruction(OpCodes.Nop)])], []);
 
-        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(original), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(original), out _, FileBytes.AllowDebug);
 
         Assert.NotNull(loaded);
         Assert.Equal("my_script",           loaded.ScriptName);
-        Assert.Equal("entry",               loaded.EntryPointName);
+        Assert.Equal(1,                     loaded.EntryPoint);
         Assert.Equal(Executor.VM_VERSION,   loaded.VMVersion);
     }
 
@@ -57,7 +57,7 @@ public sealed class BinaryScriptSerializerTest
             new ScriptChunk("helper", [new ScriptInstruction(OpCodes.Nop), new ScriptInstruction(OpCodes.Nop)])
         ], []);
 
-        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(original), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(original), out _, FileBytes.AllowDebug);
 
         Assert.NotNull(loaded);
         Assert.Equal(2,        loaded.Chunks.Length);
@@ -70,7 +70,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_PreservesInstructionCodes()
     {
-        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(AddScript()), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(AddScript()), out _, FileBytes.AllowDebug);
 
         Assert.NotNull(loaded);
         Assert.Equal(OpCodes.Load, loaded.Chunks[0].Instructions[0].Code);
@@ -81,7 +81,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_WithIntegerConstants_ExecutesCorrectly()
     {
-        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(AddScript()), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(AddScript()), out _, FileBytes.AllowDebug);
 
         Assert.NotNull(loaded);
         var executor = new Executor(loaded);
@@ -93,7 +93,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_WithFloatConstants_ExecutesCorrectly()
     {
-        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(FloatScript()), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(FloatScript()), out _, FileBytes.AllowDebug);
 
         Assert.NotNull(loaded);
         var executor = new Executor(loaded);
@@ -107,18 +107,21 @@ public sealed class BinaryScriptSerializerTest
         // Valid header, but the payload after it is garbage.
         byte[] corrupt = [.. FileBytes.Header, 0xFF, 0xFE, 0xFD];
 
-        Assert.Null(BinaryScriptSerializer.Deserialize(corrupt, out _));
+        Assert.Null(BinaryScriptSerializer.Deserialize(corrupt, out _, FileBytes.AllowDebug));
     }
 
     // If this has to change, files that people have saved can no longer be read. Raise the format version then.
     private const string SAVED_FILE =
-        "43525842010001000000000000000000000082A653637269707483AA5363726970744E616D65A464656D6FAE456E74727950" +
-        "6F696E744E616D65A46D61696EA64368756E6B739282AC496E737472756374696F6E739382A4436F64652AA4417267739282" +
-        "A556616C7565CCC8A4547970650282A556616C756500A4547970650182A4436F64653FA4417267739282A556616C7565FFA4" +
-        "547970650282A556616C7565CE00011170A4547970650382A4436F646501A44172677390A94368756E6B4E616D65A46D6169" +
-        "6E82AC496E737472756374696F6E7390A94368756E6B4E616D65A5C3BC6EC3AFA9436F6E7374616E74739482A44B696E6401" +
-        "A556616C7565A42D33303082A44B696E6402A556616C7565A4312E353082A44B696E6403A556616C7565A574C3AB787482A4" +
-        "4B696E6400A556616C7565A0";
+        "43525842010001000000000000000000000083A653637269707482AA456E747279506F696E7400A64368756E6B739281AC49" +
+        "6E737472756374696F6E739382A4436F64652AA4417267739282A556616C7565CCC8A4547970650282A556616C756500A454" +
+        "7970650182A4436F64653FA4417267739282A556616C7565FFA4547970650282A556616C7565CE00011170A4547970650382" +
+        "A4436F646501A4417267739081AC496E737472756374696F6E7390A9436F6E7374616E74739482A44B696E6401A556616C75" +
+        "65A42D33303082A44B696E6402A556616C7565A4312E353082A44B696E6403A556616C7565A574C3AB787482A44B696E6400" +
+        "A556616C7565A0A5446562756782AA5363726970744E616D65A464656D6FA64368756E6B739285A5496E64657800A44E616D" +
+        "65A46D61696EA9506F736974696F6E7390A64C6162656C7390A95661726961626C65739085A5496E64657801A44E616D65A5" +
+        "C3BC6EC3AFA9506F736974696F6E739183AB496E737472756374696F6E00A44C696E6501A6436F6C756D6ECD012CA64C6162" +
+        "656C739182A64E756D62657200A44E616D65A56CC3B66F70A95661726961626C65739182A64E756D62657202A44E616D65A1" +
+        "78";
 
     [Fact]
     public void SavedBytes_DoNotChange()
@@ -132,11 +135,17 @@ public sealed class BinaryScriptSerializerTest
                 new ScriptInstruction(OpCodes.Nop)
             ]),
             new ScriptChunk("ünï", [])
+            {
+                DebugData = new ChunkDebugData
+                {
+                    Positions = [new SourcePosition(0, 1, 300)], Labels = [new DebugName(0, "löop")], Variables = [new DebugName(2, "x")]
+                }
+            }
         ], [VMValue.FromInteger(-300), VMValue.FromFloat(1.50m), VMValue.FromString("tëxt"), VMValue.Undefined]);
 
         Assert.Equal(SAVED_FILE, Convert.ToHexString(BinaryScriptSerializer.Serialize(script)));
 
-        var loaded = BinaryScriptSerializer.Deserialize(Convert.FromHexString(SAVED_FILE), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(Convert.FromHexString(SAVED_FILE), out _, FileBytes.AllowDebug);
         Assert.NotNull(loaded);
         Assert.Equal(SAVED_FILE, Convert.ToHexString(BinaryScriptSerializer.Serialize(loaded)));
     }

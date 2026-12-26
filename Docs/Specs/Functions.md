@@ -58,7 +58,7 @@ The [memory unit](Memory.md) owns call frames and charges them to the limit [Pla
 ## Open questions
 
 1. **How does a chunk get its arguments?** Copied into its first slots, or read by a new instruction? This decides what calling code looks like, so it comes first.
-2. **How does `call` name a chunk?** `Label` holds an instruction index today. It could hold a chunk index in `call`, or a new operand type could be added.
+2. **Which operand type does `call` use?** It names a chunk by its index in both builds. `Label` holds an instruction index today. It could hold the chunk index in `call`, or a new operand type could be added.
 3. **What are "the slots the chunk used"?** If a called chunk writes to a slot of its caller, does `ret` clear it? Slots inside the chunk's region would be a clear definition.
 4. **What does `ret` do in the entry chunk?** End the script, or fail?
 5. **What if a called chunk ends without `ret`?** Treat it as `ret`, or fail?

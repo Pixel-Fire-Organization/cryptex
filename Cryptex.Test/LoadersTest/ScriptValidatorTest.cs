@@ -159,7 +159,7 @@ public sealed class ScriptValidatorTest
     {
         var data = ScriptLoader.Save(ValidScript());
 
-        var script = ScriptLoader.LoadAndValidate(data, out var result);
+        var script = ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug);
 
         Assert.NotNull(script);
         Assert.True(result.IsValid);
@@ -168,7 +168,7 @@ public sealed class ScriptValidatorTest
     [Fact]
     public void LoadAndValidate_EmptyData_ReturnsNullWithCouldNotLoad()
     {
-        var script = ScriptLoader.LoadAndValidate([], out var result);
+        var script = ScriptLoader.LoadAndValidate([], out var result, FileBytes.AllowDebug);
 
         Assert.Null(script);
         Assert.False(result.IsValid);
@@ -180,7 +180,7 @@ public sealed class ScriptValidatorTest
     {
         var path = Path.Combine(Directory.GetCurrentDirectory(), "nonexistent.script");
 
-        var script = ScriptLoader.LoadAndValidate(path, out var result);
+        var script = ScriptLoader.LoadAndValidate(path, out var result, FileBytes.AllowDebug);
 
         Assert.Null(script);
         Assert.False(result.IsValid);
@@ -270,7 +270,7 @@ public sealed class ScriptValidatorTest
         var invalid = Args.Build("test", [], new ScriptInstruction(OpCodes.Arg));
         var data = ScriptLoader.Save(invalid);
 
-        var loaded = ScriptLoader.LoadAndValidate(data, out var result);
+        var loaded = ScriptLoader.LoadAndValidate(data, out var result, FileBytes.AllowDebug);
 
         Assert.Null(loaded);
         Assert.False(result.IsValid);
