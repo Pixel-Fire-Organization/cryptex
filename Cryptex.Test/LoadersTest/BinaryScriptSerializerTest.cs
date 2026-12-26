@@ -6,8 +6,6 @@ namespace Cryptex.Test.LoadersTest;
 
 public sealed class BinaryScriptSerializerTest
 {
-    private static readonly BinaryScriptSerializer Serializer = new();
-
     private static Script AddScript() => Args.Build("add_script",
         [VMValue.FromInteger(5), VMValue.FromInteger(6)],
         new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Const(0)]),
@@ -30,7 +28,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void Serialize_ProducesMagicHeader()
     {
-        var data = Serializer.Serialize(NopScript());
+        var data = BinaryScriptSerializer.Serialize(NopScript());
 
         Assert.Equal(0x43, data[0]); // C
         Assert.Equal(0x52, data[1]); // R
@@ -44,7 +42,7 @@ public sealed class BinaryScriptSerializerTest
         var original = new Script("my_script", Executor.VM_VERSION, "entry",
             [new ScriptChunk("main", [new ScriptInstruction(OpCodes.Nop)])], []);
 
-        var loaded = Serializer.Deserialize(Serializer.Serialize(original), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(original), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal("my_script",           loaded.ScriptName);
@@ -60,7 +58,7 @@ public sealed class BinaryScriptSerializerTest
             new ScriptChunk("helper", [new ScriptInstruction(OpCodes.Nop), new ScriptInstruction(OpCodes.Nop)])
         ], []);
 
-        var loaded = Serializer.Deserialize(Serializer.Serialize(original), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(original), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal(2,        loaded.Chunks.Length);
@@ -73,7 +71,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_PreservesInstructionCodes()
     {
-        var loaded = Serializer.Deserialize(Serializer.Serialize(AddScript()), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(AddScript()), out _);
 
         Assert.NotNull(loaded);
         Assert.Equal(OpCodes.Load, loaded.Chunks[0].Instructions[0].Code);
@@ -84,7 +82,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_WithIntegerConstants_ExecutesCorrectly()
     {
-        var loaded = Serializer.Deserialize(Serializer.Serialize(AddScript()), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(AddScript()), out _);
 
         Assert.NotNull(loaded);
         var executor = new Executor(loaded);
@@ -96,7 +94,7 @@ public sealed class BinaryScriptSerializerTest
     [Fact]
     public void RoundTrip_WithFloatConstants_ExecutesCorrectly()
     {
-        var loaded = Serializer.Deserialize(Serializer.Serialize(FloatScript()), out _);
+        var loaded = BinaryScriptSerializer.Deserialize(BinaryScriptSerializer.Serialize(FloatScript()), out _);
 
         Assert.NotNull(loaded);
         var executor = new Executor(loaded);
@@ -111,7 +109,7 @@ public sealed class BinaryScriptSerializerTest
         var original = EmptyScript();
         var legacyBytes = MessagePackSerializer.Serialize(original);
 
-        var loaded = Serializer.Deserialize(legacyBytes, out _);
+        var loaded = BinaryScriptSerializer.Deserialize(legacyBytes, out _);
 
         Assert.NotNull(loaded);
         Assert.Equal(original.ScriptName, loaded.ScriptName);
@@ -124,22 +122,6 @@ public sealed class BinaryScriptSerializerTest
         // Valid magic header, but the payload after it is garbage.
         byte[] corrupt = [0x43, 0x52, 0x58, 0x42, 0xFF, 0xFE, 0xFD];
 
-        Assert.Null(Serializer.Deserialize(corrupt, out _));
+        Assert.Null(BinaryScriptSerializer.Deserialize(corrupt, out _));
     }
-
-    [Fact]
-    public void CanDeserialize_ReturnsTrue_ForBinaryData()
-    {
-        byte[] data = [0x43, 0x52, 0x58, 0x42, 0x00];
-        Assert.True(Serializer.CanDeserialize(data));
-    }
-
-    [Fact]
-    public void CanDeserialize_ReturnsFalse_ForJsonData() => Assert.False(Serializer.CanDeserialize("{}"u8));
-
-    [Fact]
-    public void CanDeserialize_ReturnsFalse_ForEmptyData() => Assert.False(Serializer.CanDeserialize(ReadOnlySpan<byte>.Empty));
 }
-
-
-

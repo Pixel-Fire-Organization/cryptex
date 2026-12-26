@@ -124,7 +124,6 @@ public sealed class DamagedFileTest : IDisposable
     [Theory]
     [InlineData("")]
     [InlineData("CRXB")]
-    [InlineData("{")]
     public void RandomBytes_NeverThrow(string prefix)
     {
         var random = new Random(28);
@@ -136,10 +135,6 @@ public sealed class DamagedFileTest : IDisposable
             AssertNeverThrows([.. start, .. bytes]);
         }
     }
-
-    [Fact]
-    public void DeeplyNestedJson_IsRefused()
-        => AssertRefused([.. "{\"x\":"u8, .. Enumerable.Repeat((byte)'[', 1_000_000)]);
 
     [Fact]
     public void DeeplyNestedData_IsRefused()

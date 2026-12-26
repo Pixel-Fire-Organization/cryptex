@@ -8,17 +8,12 @@ using MessagePack;
 // ReSharper disable ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
 namespace Cryptex.VM.Execution.Scripts.Loaders;
 
-public sealed class BinaryScriptSerializer : IScriptSerializer
+public static class BinaryScriptSerializer
 {
     // Magic header "CRXB" distinguishes the extended format (with constants) from the legacy raw MessagePack.
     private static ReadOnlySpan<byte> Magic => [0x43, 0x52, 0x58, 0x42];
 
-    public ScriptFormat Format => ScriptFormat.Binary;
-
-    public bool CanDeserialize(ReadOnlySpan<byte> data)
-        => data.Length > 0 && data[0] != (byte)'{';
-
-    public byte[] Serialize(Script script)
+    public static byte[] Serialize(Script script)
     {
         var envelope = BuildEnvelope(script);
         var serialized = MessagePackSerializer.Serialize(envelope);
@@ -28,7 +23,10 @@ public sealed class BinaryScriptSerializer : IScriptSerializer
         return result;
     }
 
-    public Script? Deserialize(byte[] data, out string? problem) => ScriptReader.TryRead(
+    /// <param name="data">The content of a script file, which may be damaged.</param>
+    /// <param name="problem">Why the data could not be read, or <c>null</c> when it was.</param>
+    /// <returns><c>null</c> when the data is damaged. Never throws because of the content.</returns>
+    public static Script? Deserialize(byte[] data, out string? problem) => ScriptReader.TryRead(
         () => data.AsSpan().StartsWith(Magic)
             ? ReadEnvelope(data.AsMemory(Magic.Length))
             : ScriptReader.Read<Script?>(data),
