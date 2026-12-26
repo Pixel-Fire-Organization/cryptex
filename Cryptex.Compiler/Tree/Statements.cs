@@ -1,4 +1,5 @@
 using System.Numerics;
+using Cryptex.VM.Execution;
 
 namespace Cryptex.Compiler.Tree;
 
@@ -32,6 +33,9 @@ public sealed record Print(CodeLocation Location, Expression Value) : Statement(
 /// <summary>Ends the function.</summary>
 /// <param name="Value">The result. Either all returns of a function have one, or none.</param>
 public sealed record Return(CodeLocation Location, Expression? Value) : Statement(Location);
+
+/// <summary>Stops the script with an error.</summary>
+public sealed record Fail(CodeLocation Location, ErrorCodes Error) : Statement(Location);
 
 /// <summary>Ends the script.</summary>
 public sealed record Exit(CodeLocation Location, BigInteger Code) : Statement(Location);

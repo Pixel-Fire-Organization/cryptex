@@ -24,6 +24,8 @@ executed by a lightweight stack-less VM.
 | `CryptexTester`      | Console app for manual testing                            |
 | `Cryptex.Compiler`   | Code generation that all source languages share           |
 | `Cryptex.Compiler.Tests` | Its tests, with a second small language               |
+| `CSharpTranspiler`   | Compiles a subset of C# into Cryptex scripts              |
+| `CSharpTranspiler.Tests` | Its tests                                             |
 | `JavaScriptTranspiler` | Compiles a subset of JavaScript into Cryptex scripts    |
 | `Cryptex.TranspilerTesting` | Shared tests and scenarios for every source language  |
 | `JavaScriptTranspiler.Tests` | Parser and compiler tests                         |
@@ -31,7 +33,7 @@ executed by a lightweight stack-less VM.
 ## Command line
 
 ```bash
-cryptex compile script.js     # also .casm, text assembly
+cryptex compile script.js     # also .cs and .casm, text assembly
 cryptex run script.crx
 ```
 
@@ -54,6 +56,16 @@ JavaScript.
 
 Anything else is rejected with a `ScriptCompileException` that gives the line and column. Code that is not valid JavaScript
 fails with a `JavaScriptASTParseException`, also with line and column.
+
+## C#
+
+```csharp
+Script script = CSharpTranspiler.Compilation.ScriptCompiler.Compile(source);
+```
+
+A script has statements at the top level or a method `Main`, and uses `int`, `long`, `decimal`, `bool`, `char`, `string`,
+`BigInteger`, arrays and `List<T>`. It does what C# does, also when a number overflows, or it is refused. [C#](Docs/Specs/CSharp.md)
+lists what is supported.
 
 ## CI / Workflows
 

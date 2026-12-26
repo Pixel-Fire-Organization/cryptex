@@ -1,0 +1,335 @@
+=== (1,9): Invalid expression term ';'
+int x = ;
+=== (1,12): The text is not closed.
+string s = "abc;
+=== (2,7): The character is not closed.
+int x = 1;
+  x = 'a;
+=== (1,1): Lines that start with '#' are not supported.
+#if A
+int x;
+#endif
+=== (1,23): A format in an interpolated string is not supported.
+Console.WriteLine($"{1:x}");
+=== (1,21): A width or format in an interpolated string is not supported.
+Console.WriteLine($"{1,5}");
+=== (1,1): The source has no statements and no class with a method 'Main'.
+// Nothing here.
+=== (1,5): 'x' needs a value.
+int x;
+=== (1,1): The type 'double' is not supported; use 'decimal'.
+double d = 1.5;
+=== (1,13): The types 'float' and 'double' are not supported; write a decimal with 'm' at its end, such as 1.5m.
+decimal d = 1.5;
+=== (1,1): The type 'uint' is not supported.
+uint u = 1;
+=== (1,1): The type 'short' is not supported.
+short s = 1;
+=== (1,1): The type 'object' is not supported.
+object o = 1;
+=== (1,9): The type 'uint' is not supported.
+var u = 3000000000;
+=== (1,9): The type 'uint' is not supported. Write 3000000000L.
+var u = 3000000000 + 1;
+=== (1,1): The type 'int?' is not supported.
+int? n = null;
+=== (1,12): NullLiteralExpression is not supported.
+string s = null;
+=== (1,1): 'BigInteger' needs the line 'using System.Numerics;'.
+BigInteger b = 1;
+=== (1,9): The constant 3000000000 is outside the range of 'int'.
+int x = 3000000000;
+=== (2,9): 'long' cannot be converted to 'int' without a cast: (int).
+long l = 1;
+int x = l;
+=== (2,9): 'decimal' cannot be converted to 'int' without a cast: (int).
+decimal d = 1m;
+int x = 1 + d;
+=== (1,12): 'int' cannot be converted to 'string'.
+string s = 1;
+=== (1,9): 'string' cannot be converted to 'int'.
+int x = "1";
+=== (1,10): 'int' cannot be converted to 'bool'.
+bool b = 1;
+=== (1,9): The result 2147483648 is outside the range of 'int'.
+int x = int.MaxValue + 1;
+=== (1,9): Division by the constant 0.
+int x = 1 / 0;
+=== (1,14): The constant 3000000000 is outside the range of 'int'.
+int x = (int)3000000000L;
+=== (2,10): Only a constant can be converted to 'char'; the VM cannot make a character from a number.
+int x = 98;
+char c = (char)x;
+=== (1,9): 'string' cannot be converted to 'int'.
+int x = (int)"1";
+=== (1,5): A condition must be a 'bool', not 'int'.
+if (1) { }
+=== (2,5): A condition must be a 'bool', not 'int'.
+int x = 1;
+if (x = 2) { }
+=== (1,10): '<' is not supported between 'string' and 'string'.
+bool b = "a" < "b";
+=== (1,10): '==' is not supported between 'int' and 'string'.
+bool b = 1 == "a";
+=== (1,10): '+' is not supported between 'bool' and 'int'.
+bool b = true + 1;
+=== (1,10): '!' is not supported for 'int'.
+bool b = !1;
+=== (1,10): '&&' is not supported between 'int' and 'bool'.
+bool b = 1 && true;
+=== (1,12): '-' is not supported for 'string'.
+string s = -"a";
+=== (1,13): '%' is not supported between 'decimal' and 'decimal'.
+decimal d = 5.5m % 2;
+=== (1,9): '~' is not supported for 'decimal'.
+int x = ~1.5m;
+=== (1,9): '>>>' is not supported.
+int x = 8 >>> 1;
+=== (2,9): '<<' is not supported between 'int' and 'long'.
+long n = 1;
+int x = 1 << n;
+=== (2,1): 'long' cannot be converted to 'int'.
+int x = 1;
+x += 2L;
+=== (2,1): '++' is not supported for 'char'.
+char c = 'a';
+c++;
+=== (1,9): Both values need the same type, but one is 'int' and the other 'string'.
+var x = true ? 1 : "a";
+=== (3,9): The name 'x' is already used here or in a scope around it.
+int x = 1;
+{
+    int x = 2;
+}
+=== (2,9): The name 'x' is already used here or in a scope around it.
+{
+    int x = 2;
+}
+int x = 1;
+=== (2,5): The name 'x' is already used here or in a scope around it.
+int x = 1;
+int x = 2;
+=== (1,19): 'x' is declared further down.
+Console.WriteLine(x);
+int x = 1;
+=== (1,19): There is no variable 'y'.
+Console.WriteLine(y);
+=== (2,1): 'X' is constant and cannot be changed.
+const int X = 1;
+X = 2;
+=== (2,15): The value of 'X' is not constant.
+int y = 1;
+const int X = y;
+=== (1,7): A constant needs a type.
+const var X = 1;
+=== (1,1): 'var' can only declare one variable.
+var a = 1, b = 2;
+=== (1,36): 'n' belongs to 'foreach' and cannot be changed.
+foreach (int n in new int[] { 1 }) n = 2;
+=== (1,19): 'int' has no elements.
+foreach (int n in 5) { }
+=== (1,10): The elements have the type 'int', not 'string'.
+foreach (string n in new int[] { 1 }) { }
+=== (1,11): A declaration needs a block around it here.
+if (true) int x = 1;
+=== (1,1): Only an assignment, a call or a step such as 'i++' can be a statement.
+1 + 2;
+=== (1,1): There is no loop here.
+break;
+=== (2,1): SwitchStatement is not supported.
+int x = 1;
+switch (x) { case 1: break; }
+=== (1,1): TryStatement is not supported.
+try { } finally { }
+=== (1,1): ThrowStatement is not supported.
+throw new Exception();
+=== (1,1): GotoStatement is not supported.
+goto a;
+a: ;
+=== (1,1): 'using' is not supported.
+using var x = 1;
+=== (1,9): CheckedExpression is not supported.
+int x = checked(1);
+=== (2,8): An exit code must be constant.
+int x = 1;
+return x;
+=== (2,12): The script returns an exit code here, but not on every path.
+int x = 1;
+if (x > 0) return 1;
+=== (1,8): 'string' cannot be converted to 'int'.
+return "a";
+=== (1,1): There is no method or hook 'F'.
+F();
+=== (2,1): 'x' is not a method.
+int x = 1;
+x();
+=== (2,9): 'F' is a method, which cannot be used as a value.
+void F() { }
+var f = F;
+=== (2,9): This call has no result.
+void F() { }
+int x = F();
+=== (2,1): 'F' takes 1 argument, not 0.
+void F(int a) { }
+F();
+=== (2,3): 'string' cannot be converted to 'int'.
+void F(int a) { }
+F("a");
+=== (2,3): An argument can only be a value, without a name, 'ref', 'out' or 'in'.
+void F(int a) { }
+F(a: 1);
+=== (1,8): A parameter can only have a type and a name.
+void F(int a = 1) { }
+=== (1,8): A parameter can only have a type and a name.
+void F(ref int a) { }
+=== (1,1): Only simple functions are supported, without attributes and type parameters.
+void F<T>() { }
+=== (1,1): 'async' is not supported here.
+async void F() { }
+=== (2,1): 'F' is declared twice. Only one method with a name is supported.
+void F() { }
+void F(int a) { }
+=== (2,5): A function can only be declared outside of all blocks and other functions.
+{
+    void F() { }
+}
+=== (1,1): 'F' does not return a value on every path.
+int F(int a) { if (a > 1) return 1; }
+=== (1,18): 'string' cannot be converted to 'int'.
+int F() { return "a"; }
+=== (1,11): 'return' needs a value here.
+int F() { return; }
+=== (1,12): There is no result to return here.
+void F() { return 1; }
+=== (2,12): 'n' is declared outside of the function. Only a 'const' can be used there; pass others as an argument.
+int n = 1;
+int F() => n;
+=== (2,19): A 'static' function cannot call 'F', which is not 'static'.
+void F() { }
+static void G() { F(); }
+=== (1,1): The type 'Func<int>' is not supported.
+Func<int> f = () => 1;
+=== (1,15): 'string' cannot be converted to 'int'.
+int[] a = [1, "a"];
+=== (1,9): The type of this is not known here; write it in front of the variable, or 'new' with a type.
+var a = [1];
+=== (1,9): The elements have no common type.
+var a = new[] { 1, "a" };
+=== (1,9): The elements of a new 'string[]' would be 'null', which is not supported; list them.
+var a = new string[2];
+=== (1,16): Only arrays with one dimension are supported.
+var a = new int[2, 2];
+=== (1,16): An array with elements cannot have a length as well.
+var a = new int[2] { 1, 2 };
+=== (1,16): The length of an array cannot be negative.
+var a = new int[-1];
+=== (1,12): '..' is not supported.
+int[] a = [.. new int[1]];
+=== (2,1): 'int[]' has no supported method 'Add'.
+int[] a = [1];
+a.Add(1);
+=== (2,19): 'int[]' has no text; use its elements.
+int[] a = [1];
+Console.WriteLine(a);
+=== (2,2): An index must be an 'int', not 'string'.
+int[] a = [1];
+a["x"] = 2;
+=== (2,10): '==' is not supported between 'int[]' and 'int[]'.
+int[] a = [1];
+bool b = a == a;
+=== (2,7): 'string' cannot be converted to 'int'.
+List<int> l = [1];
+l.Add("a");
+=== (2,9): This call has no result.
+List<int> l = [1];
+int x = l.Add(1);
+=== (2,1): 'List<int>' has no supported method 'Sort'.
+List<int> l = [1];
+l.Sort();
+=== (2,19): 'List<int>' has no supported member 'Length'.
+List<int> l = [1];
+Console.WriteLine(l.Length);
+=== (2,21): '^' is not supported.
+List<int> l = [1];
+Console.WriteLine(l[^1]);
+=== (1,22): A new list cannot have arguments.
+var l = new List<int>(5);
+=== (1,13): The type 'Dictionary<string, int>' is not supported.
+var d = new Dictionary<string, int>();
+=== (2,1): The characters of a string cannot be changed.
+string s = "abc";
+s[0] = 'x';
+=== (2,5): 'string' has no supported method 'Substring'.
+string s = "abc";
+s = s.Substring(1);
+=== (1,19): There is no method or hook 'Math.Max'. Hooks are declared with a comment: // hook Math::Max(int) -> int
+Console.WriteLine(Math.Max(1, 2));
+=== (1,1): Console.WriteLine only takes one value; use $"..." to print several.
+Console.WriteLine(1, 2);
+=== (1,1): There is no method or hook 'Console.Write'. Hooks are declared with a comment: // hook Console::Write(int) -> int
+Console.Write(1);
+=== (1,9): Console.WriteLine has no result.
+int x = Console.WriteLine(1);
+=== (1,1): There is no method or hook 'Player.Heal'. Hooks are declared with a comment: // hook Player::Heal(int) -> int
+Player.Heal(1);
+=== (1,1): A hook cannot have the type 'number'. It can have int, long, BigInteger, decimal, string, and arrays of these.
+// hook Player::Heal(number)
+int x = 1;
+=== (1,1): Write the type of the elements instead of 'array', such as 'int[]'.
+// hook Player::Heal(array)
+int x = 1;
+=== (1,1): 'Player::Heal' is not the signature of a hook, such as Player::Heal(int) -> int.
+// hook Player::Heal
+int x = 1;
+// hook Player::Heal(int
+=== (2,1): The hook 'A::B' is already declared as A::B(int).
+// hook A::B(int)
+// hook A::B()
+int x = 1;
+=== (2,1): The hook 'A::B' is already declared with other types.
+// hook A::B(int)
+// hook A::B(long)
+int x = 1;
+=== (2,13): 'long' cannot be converted to 'int' without a cast: (int).
+// hook Player::Heal(int) -> int
+Player.Heal(5L);
+=== (2,1): 'Player.Heal' takes 1 argument, not 0.
+// hook Player::Heal(int) -> int
+Player.Heal();
+=== (2,9): This call has no result.
+// hook A::B()
+int x = A.B();
+=== (1,1): Only these can be used: System, System.Collections.Generic, System.Numerics.
+using System.IO;
+int x = 1;
+=== (1,1): Only these can be used: System, System.Collections.Generic, System.Numerics.
+using static System.Math;
+int x = 1;
+=== (2,1): A script with statements outside of a class cannot have types as well.
+int x = 1;
+class A { }
+=== (1,1): The class has no method 'Main'.
+class A { }
+=== (2,1): Only one class is supported.
+class A { static void Main() { } }
+class B { }
+=== (1,11): A method must be 'static', because there are no objects.
+class A { void Main() { } }
+=== (1,11): 'Main' cannot have parameters, and returns 'void' or 'int'.
+class A { static void Main(string[] args) { } }
+=== (1,11): Only constants can be declared outside of a method.
+class A { static int s; static void Main() { } }
+=== (1,11): 'Main' does not return a value on every path.
+class A { static int Main() { } }
+=== (1,11): PropertyDeclaration is not supported.
+class A { static int P => 1; static void Main() { } }
+=== (1,1): Only a simple class is supported here.
+class A<T> { static void Main() { } }
+=== (1,32): There is no method or hook 'Main'.
+class A { static void Main() { Main(); } }
+=== (1,1): Only a simple class is supported here.
+struct A { static void Main() { } }
+=== (1,1): The namespace has no class.
+namespace N { }
+=== (1,1): Only a simple class is supported here.
+[Obsolete] class A { static void Main() { } }

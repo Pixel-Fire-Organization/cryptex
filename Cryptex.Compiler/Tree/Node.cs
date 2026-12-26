@@ -20,32 +20,34 @@ public abstract record Expression(CodeLocation Location) : Node(Location)
 ///     A variable of one function. Every variable of the source is its own object, also if several have the same name.
 /// </summary>
 /// <param name="name">For debug data and messages. <c>null</c> for a variable that is not in the source.</param>
-public sealed class Variable(string? name)
+/// <param name="kind">Its kind, if the language declares it. Otherwise the first value that it takes decides.</param>
+public sealed class Variable(string? name, ValueKind? kind = null)
 {
     public string? Name { get; } = name;
 
-    /// <summary>Set by <see cref="KindResolver" /> from the first value that the variable takes.</summary>
-    internal ValueKind? Kind { get; set; }
+    /// <summary>Set by <see cref="KindResolver" /> if it was not declared.</summary>
+    internal ValueKind? Kind { get; set; } = kind;
 }
 
 /// <summary>Becomes one chunk of the script. Made before its body, so that functions can call each other.</summary>
 /// <param name="name">For debug data and messages.</param>
 /// <param name="location">Where it is declared.</param>
-public sealed class Function(string name, CodeLocation location = default)
+/// <param name="result">The kind of the result, if the language declares it. Otherwise the returns decide.</param>
+public sealed class Function(string name, CodeLocation location = default, ValueKind? result = null)
 {
     public string Name { get; } = name;
 
     public CodeLocation Location { get; } = location;
 
-    /// <summary>They get their kinds from the calls.</summary>
+    /// <summary>They get their kinds from the calls, unless they are declared.</summary>
     public IReadOnlyList<Variable> Parameters { get; init; } = [];
 
     public IReadOnlyList<Statement> Body { get; set; } = [];
 
     /// <summary>Set by <see cref="KindResolver" />, as the two after it.</summary>
-    internal ValueKind? ResultKind { get; set; }
+    internal ValueKind? ResultKind { get; set; } = result;
 
-    internal bool HasResult { get; set; }
+    internal bool HasResult { get; set; } = result is not null;
 
     internal bool HasReturnWithoutResult { get; set; }
 }

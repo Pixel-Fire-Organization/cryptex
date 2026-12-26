@@ -51,6 +51,8 @@ public enum ErrorCodes
     VM2038_MissingReturn,
     VM2039_HooksNotAttached,
     VM2040_IntegerOutsideFloatRange,
+    VM2041_NumberOutsideTypeRange,
+    VM2042_ListChangedInLoop,
 }
 
 public static class ErrorCodesExtensions
@@ -156,6 +158,10 @@ public static class ErrorCodesExtensions
                 return "The script declares hooks, but none are attached to the executor.";
             case ErrorCodes.VM2040_IntegerOutsideFloatRange:
                 return "The integer is too large for a float.";
+            case ErrorCodes.VM2041_NumberOutsideTypeRange:
+                return "The number is outside the range of its type.";
+            case ErrorCodes.VM2042_ListChangedInLoop:
+                return "The list was changed inside of a loop over it.";
         }
 
         return string.Empty;

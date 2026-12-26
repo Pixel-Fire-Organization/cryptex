@@ -16,6 +16,7 @@ internal static class Operators
                 BinaryOperator.Add or BinaryOperator.AddOrJoin => OpCodes.Add,
                 BinaryOperator.Subtract => OpCodes.Sub,
                 BinaryOperator.Multiply => OpCodes.Mul,
+                BinaryOperator.DivideToWhole => OpCodes.Div,
                 BinaryOperator.Remainder => OpCodes.Mod,
                 BinaryOperator.And => OpCodes.And,
                 BinaryOperator.Or => OpCodes.Or,

@@ -2,7 +2,7 @@
 
 Front ends turn source languages into Cryptex scripts. Design section 13.
 
-JavaScript is the pilot and supports a subset today. C#, Lua, Python and others are [Planned]. Each language gets its own front end, and all of them produce scripts through the [composer](Composer.md).
+JavaScript and [C#](CSharp.md) support a subset today. Lua, Python and others are [Planned]. Each language gets its own front end, and all of them produce scripts through the [composer](Composer.md).
 
 ## Using the JavaScript front end [Built]
 
@@ -35,8 +35,8 @@ flowchart LR
 
 | Step | Where | Does |
 |---|---|---|
-| Parser | Each language | For JavaScript that is [Acornima](https://github.com/adams85/acornima), written in C#. It reads ECMAScript 2022, with `return` allowed at the top level. |
-| Front end | Each language | Resolves names and scopes, reads literals, refuses what the subset leaves out. `TreeBuilder` for JavaScript. |
+| Parser | Each language | For C# that is [Roslyn](CSharp.md#the-parser). For JavaScript it is [Acornima](https://github.com/adams85/acornima), written in C#. It reads ECMAScript 2022, with `return` allowed at the top level. |
+| Front end | Each language | Resolves names and scopes, reads literals, refuses what the subset leaves out. `TreeBuilder` for JavaScript, `MethodBinder` for C#. |
 | Kinds | `Cryptex.Compiler` | Works out whether each value is an integer, float, string or boolean |
 | Code generator | `Cryptex.Compiler` | Slots, jumps, constants and debug data, through the [composer](Composer.md) |
 
@@ -54,7 +54,7 @@ A call refers to the function object, so functions can call each other. Every sc
 
 ### Kinds
 
-The VM has separate instructions for integers and floats, so every kind must be known when compiling. In every language:
+The VM has separate instructions for integers and floats, so every kind must be known when compiling. A language with types declares the kinds of its variables, parameters, results and lists. Without a declaration:
 
 - A variable keeps the kind of the first value that it gets in the source. That can be further down than its first use, for example in a loop.
 - A parameter gets its kind from the calls, and a result from the `return` statements. A function that is never called and uses its parameters is therefore refused.
@@ -74,7 +74,7 @@ In a script, a list is an array of two arrays: the elements with their free plac
 
 Adding many elements to a long list is slow, because all of them move after every 16.
 
-## Supported language
+## Supported language: JavaScript
 
 | Area | Supported | Rejected |
 |---|---|---|

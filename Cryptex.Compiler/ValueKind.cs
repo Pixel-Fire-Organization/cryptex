@@ -17,6 +17,9 @@ public abstract class ValueKind
     /// <summary>The VM has no such kind. True is the integer 1 and false is 0.</summary>
     public static ValueKind Boolean { get; } = new SimpleKind("Boolean");
 
+    /// <summary>A list whose elements all have this kind.</summary>
+    public static ValueKind ListOf(ValueKind element) => new ListKind(element);
+
     internal bool IsNumber => this == Integer || this == Float;
 
     private sealed class SimpleKind(string name) : ValueKind

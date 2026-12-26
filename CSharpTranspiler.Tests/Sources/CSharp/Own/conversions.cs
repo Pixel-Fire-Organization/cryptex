@@ -1,0 +1,21 @@
+using System.Numerics;
+
+decimal price = 7.99m;
+Console.WriteLine((int)price);
+Console.WriteLine((int)-price);
+int small = 3;
+long wide = small;
+decimal exact = wide;
+BigInteger big = wide;
+Console.WriteLine(exact / 2);
+Console.WriteLine(big + small);
+Console.WriteLine((int)big + (long)price);
+Console.WriteLine((decimal)big / 2);
+int code = 'a';
+Console.WriteLine(code);
+Console.WriteLine((char)98);
+Console.WriteLine("abc"[1] + 1);
+Console.WriteLine(small > 2 ? 1 : 2.5m);
+small += 'a';
+Console.WriteLine(small);
+foreach (int n in new long[] { 1, 4294967298 }) Console.WriteLine(n);

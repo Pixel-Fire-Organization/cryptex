@@ -23,6 +23,7 @@ From the sources: `dotnet run --project Cryptex.Cli -- run heal.crx`. A native p
 | Extension | File |
 |---|---|
 | `.casm` | [Text assembly](Assembly.md) |
+| `.cs` | C#, see [C#](CSharp.md) |
 | `.js` | JavaScript, see [Transpilers](Transpiler.md) |
 | `.crx` | Compiled script. `check`, `run` and `inspect` treat every extension that is not a source extension this way. |
 

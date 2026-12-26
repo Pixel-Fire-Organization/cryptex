@@ -10,6 +10,7 @@ using Cryptex.VM.Execution.Scripts;
 using Cryptex.VM.Execution.Scripts.Loaders;
 using Cryptex.VM.Execution.Scripts.Validation;
 using Cryptex.VM.Hooks;
+using CSharpTranspiler.Tests;
 using JavaScriptTranspiler.Compilation;
 using JavaScriptTranspiler.Tests;
 
@@ -31,6 +32,7 @@ Check("a script calls a hook", CallsHook());
 Check("text assembly is assembled, run and printed", Assembles());
 
 // One line for each front end.
+CheckScenarios<CSharpFrontEnd>();
 CheckScenarios<JavaScriptFrontEnd>();
 Check("JavaScript error with a position", RefusesJavaScript("let a = 1;\n  a?.b;", 2, 3));
 

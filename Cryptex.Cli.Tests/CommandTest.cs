@@ -51,6 +51,11 @@ public sealed class CommandTest : Tool
         Prints("0\n1\n2\n", 9, "run", "other.crx");
         Prints("0\n1\n2\n", 9, "run", "a.js");
         Prints("a.js: No errors.\n", 0, "check", "a.js");
+
+        Write("a.cs", "for (int i = 0; i < 2; i++) Console.WriteLine(i);\nreturn 8;");
+        Prints("0\n1\n", 8, "run", "a.cs");
+        Write("b.cs", "int x = 1;\nx = true;");
+        AssertFails(ExitCodes.REFUSED, "b.cs(2,5): 'bool' cannot be converted to 'int'.", "check", "b.cs");
     }
 
     [Fact]
@@ -302,7 +307,7 @@ public sealed class CommandTest : Tool
 
     [Fact]
     public void Compile_NeedsASourceFile()
-        => AssertFails(ExitCodes.WRONG_ARGUMENTS, "a.txt: This is not a source file. The extension must be .casm or .js.", "compile", "a.txt");
+        => AssertFails(ExitCodes.WRONG_ARGUMENTS, "a.txt: This is not a source file. The extension must be .casm or .cs or .js.", "compile", "a.txt");
 
     [Fact]
     public void Help_IsPrinted()
