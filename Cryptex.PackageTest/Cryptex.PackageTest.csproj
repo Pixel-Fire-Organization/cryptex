@@ -15,8 +15,14 @@
         <Compile Remove="Scripts/**" />
     </ItemGroup>
 
-    <ItemGroup>
+    <ItemGroup Condition="'$(CryptexPackageVersion)' != ''">
         <PackageReference Include="Cryptex" Version="[$(CryptexPackageVersion)]" />
+    </ItemGroup>
+
+    <!-- For editors, and for GitHub, which restores every project to list its dependencies. The test never gets here,
+         because it copies this folder to a place without the other project. -->
+    <ItemGroup Condition="'$(CryptexPackageVersion)' == ''">
+        <ProjectReference Include="..\Cryptex\Cryptex.csproj" />
     </ItemGroup>
 
 </Project>
