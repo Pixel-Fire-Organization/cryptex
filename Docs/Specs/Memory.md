@@ -23,7 +23,7 @@ Rules:
 - Reading a slot that was never written gives `Undefined`.
 - Pages are kept until the next run, even when all their slots are emptied.
 
-One page takes 48 KiB on a 64-bit system (1,024 values of 48 bytes).
+One page takes 40 KiB on a 64-bit system (1,024 values of 40 bytes).
 
 ## `ExecutorMemory`
 
@@ -48,8 +48,8 @@ Memory lasts for one run. Each `ExecuteScript` or `ExecuteChunk` starts with emp
 
 | Item | Charge |
 |---|---|
-| Page | Its full size of 48 KiB, when it is created |
-| Integer | 24 bytes and its size, if it has more than 32 bits |
+| Page | Its full size of 40 KiB, when it is created |
+| Integer | 56 bytes and its size, if it does not fit in 64 bits. Otherwise nothing. |
 | String | 24 bytes, and two bytes per UTF-16 unit |
 | Array, call frame [Planned] | Through the same `Charge` method |
 

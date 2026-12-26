@@ -114,7 +114,7 @@ This surfaces AOT-incompatible API usage, nullable reference type warnings, and 
 
 ## Numeric Types
 
-- Use `BigInteger` (from `System.Numerics`) for integer memory values in the VM — this is the established convention.
+- Do integer arithmetic of the VM in `IntegerMath`. It uses `long` while the numbers fit and `BigInteger` otherwise. Never use `long` alone, because it overflows.
 - Use `decimal` for floating-point memory values where precision matters.
 
 ## Do Not

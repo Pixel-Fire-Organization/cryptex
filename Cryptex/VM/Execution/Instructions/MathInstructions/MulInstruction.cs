@@ -23,7 +23,7 @@ internal sealed class MulInstruction : IInstruction
         if (!aVal.IsInteger || !bVal.IsInteger)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(CheckedMath.Multiply(aVal.AsInteger(), bVal.AsInteger(), vm.GetMemory().Limits.MaxIntegerSize)));
+        vm.GetMemory().SetSlot(c.Args[0].Value, IntegerMath.Multiply(aVal, bVal, vm.GetMemory().Limits.MaxIntegerSize));
     }
 }
 

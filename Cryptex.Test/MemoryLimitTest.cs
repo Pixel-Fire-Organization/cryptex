@@ -8,7 +8,7 @@ namespace Cryptex.Test;
 
 public sealed class MemoryLimitTest
 {
-    private const int PAGE = 1024 * 48;
+    private const int PAGE = 1024 * 40;
     private const int OVERHEAD = 24;
 
     private static readonly ExecutorLimits s_small = new() { MaxIntegerSize = 100 };
@@ -89,13 +89,13 @@ public sealed class MemoryLimitTest
     public void Charge_FollowsTheContent()
     {
         var large = VMValue.FromInteger(BigInteger.One << 80);
-        VMValue[] constants = [Text(100), large, VMValue.FromInteger(int.MinValue + 1), VMValue.FromFloat(1.5m)];
+        VMValue[] constants = [Text(100), large, VMValue.FromInteger(long.MinValue), VMValue.FromFloat(1.5m)];
         const int TEXT = OVERHEAD + 200;
 
         Assert.Equal(0, Used());
         Assert.Equal(PAGE, Used(Load(0, 2), Load(1, 3)));
         Assert.Equal(PAGE + TEXT, Used(Load(0, 0)));
-        Assert.Equal(PAGE + OVERHEAD + 11, Used(Load(0, 1)));
+        Assert.Equal(PAGE + OVERHEAD + 32 + 11, Used(Load(0, 1)));
         // Copies are charged in full.
         Assert.Equal(PAGE + 2 * TEXT, Used(Load(0, 0), new ScriptInstruction(OpCodes.Load, [Args.Mem(1), Args.Mem(0)])));
         // Replaced, emptied by free, and emptied by loading an empty slot.

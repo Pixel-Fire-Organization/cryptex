@@ -40,7 +40,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | Slots are in range | `VM2007` below 0, `VM2020` above the maximum | Built. Checked for all operands before the instruction runs. |
 | Slots are inside the chunk's region | `VM2023` | Missing. Regions are planned. |
 | `[$A]` and `[$B]` are filled and are integers | `VM2011` | Built |
-| Result fits in a .NET `BigInteger` | `VM2017` | Built |
+| Result stays within `ExecutorLimits.MaxIntegerSize` | `VM2017` | Built |
 | Result size is within the integer limit | `VM2017` | Built |
 
 ## Example

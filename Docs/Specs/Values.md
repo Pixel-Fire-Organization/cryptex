@@ -7,7 +7,7 @@ Every slot and every constant holds one `VMValue`. Design sections 5.1 and 5.4.
 | Kind | Number | Holds | Backed by |
 |---|---:|---|---|
 | `Undefined` | 0 | Nothing. The state of an empty slot. | - |
-| `Integer` | 1 | A whole number of any size | `BigInteger` |
+| `Integer` | 1 | A whole number of any size | `long`, or `BigInteger` if it does not fit |
 | `Float` | 2 | A decimal number | `decimal` |
 | `String` | 3 | Text | .NET `string` (UTF-16) |
 
@@ -31,7 +31,7 @@ Integers may have any size up to the [limit of the host](Memory.md), so that scr
 - `div` cuts the result toward zero. `mod` takes the sign of the left operand.
 - Bitwise instructions treat a negative number as two's complement with an endless sign.
 
-### Two representations [Planned]
+### Two representations [Built]
 
 An integer is held as a 64-bit `long` while it fits and as a `BigInteger` when it does not. Scripts cannot see the difference.
 
@@ -50,11 +50,11 @@ stateDiagram-v2
 | `mul`, `mulimm`, `shl` | Detect overflow too. For `shl`, bits that are shifted out must be noticed. |
 | `div`, `divimm`, `mod`, `modimm` | -2^63 with the divisor -1. In .NET both `/` and `%` throw `OverflowException` for these two `long` values, although the remainder is 0. |
 | `div`, `mod`, `sub`, `shr`, bitwise and every other operation that can shrink a number | Go back to `long` when the result fits |
-| `cmp` and equality | [Suggested]: a number has exactly one representation. Otherwise equal numbers could look different. |
+| `cmp` and equality | A number has exactly one representation. Otherwise equal numbers could look different. |
 
-If every result returns to `long` when it fits, it holds by itself.
+`VMValue.FromInteger` chooses the representation, so the last rule holds for every value, also for constants and values from the host. The arithmetic is in `IntegerMath`. `IntegerRangeTest` compares every instruction with `BigInteger` around both ends of the 64-bit range.
 
-[Suggested]: tests cover 2^63 - 1, 2^63, -2^63 and -2^63 - 1 for every instruction in the table.
+A `long` needs no memory besides its slot. A larger integer costs one more object than before, so calculations beyond 64 bits are slightly slower than with `BigInteger` alone.
 
 ### Size limit
 
@@ -100,4 +100,4 @@ if (value.IsInteger)
     Console.WriteLine(value.AsInteger() + 1);
 ```
 
-A `VMValue` takes 48 bytes on a 64-bit system, because it has room for all kinds at once. The digits of large integers and the text of strings are stored outside it.
+A `VMValue` takes 40 bytes on a 64-bit system, because it has room for all kinds at once. The digits of large integers and the text of strings are stored outside it.

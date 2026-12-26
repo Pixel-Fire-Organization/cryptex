@@ -1,5 +1,4 @@
-﻿using System.Numerics;
-using Cryptex.Exceptions;
+﻿using Cryptex.Exceptions;
 using Cryptex.VM.Execution.OperationCodes;
 using Cryptex.VM.Execution.Scripts;
 
@@ -17,7 +16,7 @@ internal sealed class RandomInstruction : IInstruction
         if (c.Args[0].Type != InstructionArgumentType.MemoryAddress)
             throw new VMRuntimeException(ErrorCodes.VM2003_InvalidArgumentTypeSpecifiedForInstruction);
 
-        var value = new BigInteger(Random.Shared.NextInt64());
+        var value = Random.Shared.NextInt64();
         vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(value));
     }
 }

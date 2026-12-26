@@ -41,7 +41,7 @@ Made in this order each time the instruction runs. A failed check stops the scri
 | `[$A]` and `[$B]` are filled and are integers | `VM2011` | Built |
 | `[$B]` is not negative | `VM2019` | Built |
 | `[$B]` fits in 32 bits | `VM2012` | Built |
-| Result fits in a .NET `BigInteger` | `VM2017` | Built |
+| Result stays within `ExecutorLimits.MaxIntegerSize` | `VM2017` | Built |
 | Result size is within the integer limit | `VM2017` | Built |
 
 ## Example

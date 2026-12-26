@@ -20,7 +20,7 @@ internal sealed class IncInstruction : IInstruction
         if (!val.IsInteger)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(val.AsInteger() + 1));
+        vm.GetMemory().SetSlot(c.Args[0].Value, IntegerMath.Add(val, VMValue.FromInteger(1)));
     }
 }
 

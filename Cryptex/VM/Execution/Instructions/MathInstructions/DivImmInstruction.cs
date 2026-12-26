@@ -23,10 +23,7 @@ internal sealed class DivImmInstruction : IInstruction
         if (!aVal.IsInteger || !xVal.IsInteger)
             throw new VMRuntimeException(ErrorCodes.VM2011_InvalidDataTypeAtSpecifiedLocation);
 
-        if (xVal.AsInteger().IsZero)
-            throw new VMRuntimeException(ErrorCodes.VM2015_DivisionByZero);
-
-        vm.GetMemory().SetSlot(c.Args[0].Value, VMValue.FromInteger(aVal.AsInteger() / xVal.AsInteger()));
+        vm.GetMemory().SetSlot(c.Args[0].Value, IntegerMath.Divide(aVal, xVal));
     }
 }
 
