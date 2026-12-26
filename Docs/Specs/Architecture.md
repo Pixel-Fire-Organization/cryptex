@@ -47,16 +47,17 @@ Two rules follow from the design:
 | `Cryptex.Compiler` | Library, `net10.0` | Kinds and code generation, shared by all front ends |
 | `CSharpTranspiler` | Library, `net10.0` | [C#](CSharp.md) front end |
 | `JavaScriptTranspiler` | Console app, `net10.0` | JavaScript front end. Also runs a `.js` file. |
+| `LuaTranspiler` | Library, `net10.0` | [Lua](Lua.md) front end |
 | `Cryptex.Cli` | Console app, `net10.0` | The [command line](CommandLine.md) tool `cryptex` |
 | `CryptexTester` | Console app | Runs one fixed sample script, for trying things by hand |
 | `Cryptex.Test` | xUnit | Unit and stress tests of the VM |
 | `Cryptex.Cli.Tests`, `Cryptex.Compiler.Tests` | xUnit | Tests of the tool and of the shared code generation |
 | `Cryptex.TranspilerTesting` | Library | [Tests](Testing.md#source-languages) that every source language passes |
-| `CSharpTranspiler.Tests`, `JavaScriptTranspiler.Tests` | xUnit | Tests of the front ends |
+| `CSharpTranspiler.Tests`, `JavaScriptTranspiler.Tests`, `LuaTranspiler.Tests` | xUnit | Tests of the front ends |
 | `Cryptex.Benchmarks` | BenchmarkDotNet | Speed of each instruction |
 | `Cryptex.AotTest` | Console app | Built with Native AOT and run by CI |
 
-Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`), Acornima 1.9.6 (`JavaScriptTranspiler`) and Roslyn 5.0.0 (`CSharpTranspiler`).
+Third-party packages in shipped code: MessagePack 3.1.9 (`Cryptex`), Acornima 1.9.6 (`JavaScriptTranspiler`), Roslyn 5.0.0 (`CSharpTranspiler`) and Loretta 0.2.13 (`LuaTranspiler`).
 
 ## Life of a script
 

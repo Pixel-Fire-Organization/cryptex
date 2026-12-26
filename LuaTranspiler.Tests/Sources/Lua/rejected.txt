@@ -1,0 +1,272 @@
+=== (1,4): Expression expected.
+x =
+=== (1,11): Unfinished string.
+local s = "abc
+=== (2,3): Invalid statement.
+x = 1
+  then
+=== (1,10): Syntax error, 'end' expected.
+if x then
+=== (1,7): Invalid string escape.
+x = 'a\qb'
+=== (1,5): Numeric literal is too large.
+x = 9223372036854775808
+=== (1,1): Compound assignments are not supported in this lua version.
+x += 1
+=== (2,1): 'goto' and labels are not supported.
+x = 1 -- fine
+goto done
+::done::
+=== (2,12): Function calls are the only expressions that can be used as statements.
+x = 1
+while x do continue end
+=== (1,1): There is no loop here.
+break
+=== (1,1): A script cannot return a value; use os.exit(n) for an exit code.
+return 1
+=== (2,13): Invalid statement.
+do return end
+do return x = 1 end
+=== (1,23): 'return' has to be the last statement of a block.
+function f() return 1 print(2) end
+=== (1,24): Only one result is supported.
+function f() return 1, 2 end
+=== (1,4): Lua has no operator '!='. Write '~='.
+if 1 != 2 then end
+=== (1,4): Lua has no operator '!'.
+if !true then end
+=== (1,5): Lua has no operator '&&'.
+x = true && false
+=== (1,9): <close> is not supported, only <const>.
+local x <close> = nil
+=== (1,9): <readonly> is not supported, only <const>.
+local x <readonly> = 1
+=== (2,1): 'x' is constant and cannot be changed.
+local x <const> = 1
+x = 2
+=== (2,1): 'x' is constant and cannot be changed.
+local x <const> = {}
+x = {}
+=== (1,7): There is no variable 'y'.
+print(y)
+=== (1,5): 'y.z' is not supported here.
+x = y.z
+=== (2,1): Tables with names as keys are not supported, only lists.
+local t = {}
+t.name = 1
+=== (2,7): Tables with names as keys are not supported, only lists.
+local t = {1}
+print(t.name)
+=== (2,9): Tables with names as keys are not supported, only lists.
+local t = {1}
+print(t["name"])
+=== (1,12): Tables with keys are not supported, only lists such as {1, 2, 3}.
+local t = {x = 1}
+=== (1,12): Tables with keys are not supported, only lists such as {1, 2, 3}.
+local t = {[1] = 1}
+=== (1,12): An Integer cannot be in a List of String.
+local t = {1, "a"}
+=== (1,12): An Integer cannot be in a List of Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+local t = {1, 2.5}
+=== (2,3): A position must be an Integer, not a Float.
+local t = {1}
+t[1.5] = 2
+=== (2,7): The kind of the elements is not known, because the list never gets one of a known kind.
+local t = {}
+print(t[1])
+=== (1,7): A list has no text; use its elements.
+print({1})
+=== (1,14): A list has no text; use its elements.
+print("a" .. {1})
+=== (1,14): A Boolean cannot be joined to a text.
+print("a" .. true)
+=== (1,7): '==' is not supported between List of Integer and List of Integer.
+print({1} == {1})
+=== (1,7): '==' is not supported between Integer and String.
+print(1 == "1")
+=== (1,7): '<' is not supported between Integer and String.
+print(1 < "1")
+=== (1,7): '+' is not supported between String and Integer.
+print("1" + 1)
+=== (1,7): '+' is not supported between Boolean and Integer.
+print(true + 1)
+=== (1,7): '-' is not supported for String.
+print(-"a")
+=== (1,7): An Integer has no length.
+print(#5)
+=== (1,7): '|' is not supported between Float and Float.
+print(1.5 | 1)
+=== (1,12): This needs an Integer, not a Float.
+print(1 << 1.5)
+=== (1,7): '/' is not supported between String and Integer.
+print("a" / 2)
+=== (2,1): An Integer variable cannot take a Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+local x = 0
+x = x + 0.5
+=== (2,1): An Integer variable cannot take a String.
+local x = 1
+x = "a"
+=== (2,11): The result needs one kind, but it can be a String or an Integer.
+local x = 1
+local y = x > 0 and "a" or 2
+=== (2,7): '+' is not supported between Nil and Integer.
+local x
+print(x + 1)
+=== (2,11): An exponent must be a whole number from 0 to 100 that is written in the source.
+local n = 2
+print(2 ^ n)
+=== (1,11): An exponent must be a whole number from 0 to 100 that is written in the source.
+print(2 ^ 0.5)
+=== (1,11): An exponent must be a whole number from 0 to 100 that is written in the source.
+print(2 ^ -1)
+=== (1,7): The number 1e300 is outside the range of a decimal.
+print(1e300)
+=== (1,7): The number 1e-300 is outside the range of a decimal.
+print(1e-300)
+=== (1,7): A hexadecimal float is not supported.
+print(0x1p4)
+=== (1,16): The step of a loop cannot be 0.
+for i = 1, 10, 0 do end
+=== (1,1): '<=' is not supported between String and Integer.
+for i = "a", 2 do end
+=== (2,1): An Integer variable cannot take a Float. Integers and floats are different kinds; a whole number becomes a float with '.0' at its end.
+local n = 0.5
+for i = 1, 2, n do end
+=== (1,13): 'for ... in' only supports ipairs(list).
+for k, v in pairs({1}) do end
+=== (1,10): 'for ... in' only supports ipairs(list).
+for v in next, {1} do end
+=== (1,11): ipairs gives an index and a value, so there can be two variables.
+for i, v, w in ipairs({1}) do end
+=== (1,13): ipairs takes one argument, a list.
+for i, v in ipairs({1}, 2) do end
+=== (1,1): An Integer has no elements.
+for i, v in ipairs(5) do end
+=== (1,7): ipairs is only supported as 'for i, v in ipairs(list) do'.
+print(ipairs({1}))
+=== (1,18): A function with '...' is not supported.
+local function f(...) end
+=== (1,7): '...' is not supported.
+print(...)
+=== (1,1): There is no function or hook 'f'.
+f()
+=== (1,1): The function 'f' is declared further down, so it does not exist yet.
+f()
+function f() end
+=== (2,1): 'f' needs the function 'g', which is declared further down and does not exist yet.
+function f() g() end
+f()
+function g() end
+=== (2,1): The function 'f' is declared twice.
+function f() end
+function f() end
+=== (2,1): The name 'f' is already used for something else.
+local f
+function f() end
+=== (1,1): Only functions with a simple name are supported, not functions in tables.
+function t.f() end
+=== (1,1): Only functions with a simple name are supported, not functions in tables.
+function t:f() end
+=== (2,3): A function can only be declared outside of all blocks and other functions.
+do
+  local function f() end
+end
+=== (2,3): A function can only be declared outside of all blocks and other functions.
+function f()
+  local function g() end
+end
+=== (2,11): 'f' is a function, which can only be called.
+function f() end
+local g = f
+=== (2,1): 'f' is a function, which cannot be replaced.
+function f() end
+f = 1
+=== (1,5): A function cannot be used as a value, only declared as 'local f = function ... end'.
+f = function() end
+=== (1,7): A function cannot be used as a value, only declared as 'local f = function ... end'.
+print(function() end)
+=== (1,1): Only functions with a name and hooks can be called.
+(function() end)()
+=== (2,1): 'x' is not a function.
+local x = 1
+x()
+=== (2,21): 'x' is declared outside of the function. Only a <const> with a fixed value can be used there; pass others as an argument.
+local x = 1
+function f() return x end
+=== (2,14): 'x' is declared outside of the function. Only a <const> with a fixed value can be used there; pass others as an argument.
+local x = 1
+function f() x = 2 end
+=== (2,21): 'x' is declared outside of the function. Only a <const> with a fixed value can be used there; pass others as an argument.
+x = 1
+function f() return x end
+=== (1,14): A function cannot set the global variable 'x'; declare it with 'local'.
+function f() x = 2 end
+=== (2,11): 'f' has no result.
+function f() end
+local x = f()
+=== (2,1): 'f' takes 1 argument, not 2.
+function f(a) end
+f(1, 2)
+=== (1,22): The kind of 'a' is not known, because it never gets a value of a known kind.
+function f(a) return a end
+=== (3,3): The parameter 'a' of 'f' is an Integer elsewhere, but a String here.
+function f(a) print(a) end
+f(1)
+f("a")
+=== (1,38): 'f' returns an Integer elsewhere, but a String here.
+function f(a) if a then return 1 end return "a" end
+f(1)
+=== (1,11): This call has no result.
+local x = print(1)
+=== (1,11): This call has no result.
+local x = table.insert({1}, 2)
+=== (1,1): table.insert takes a list, a position if it is not the end, and a value.
+table.insert({1})
+=== (1,1): There is no function or hook 'table.sort'. Hooks are declared with a comment: -- hook table::sort(int) -> int
+table.sort({2, 1})
+=== (1,1): A String cannot be in a List of Integer.
+table.insert({1}, "a")
+=== (1,7): There is no function or hook 'tonumber'.
+print(tonumber("1"))
+=== (1,7): There is no function or hook 'math.sqrt'. Hooks are declared with a comment: -- hook math::sqrt(int) -> int
+print(math.sqrt(4))
+=== (1,7): 'math.pi' is not supported here.
+print(math.pi)
+=== (1,7): This needs a number, not a String.
+print(math.floor("a"))
+=== (1,7): There is no function or hook 'string.upper'. Hooks are declared with a comment: -- hook string::upper(int) -> int
+print(string.upper("a"))
+=== (1,7): The method 'upper' is not supported. Hooks are called with a dot.
+print(("a"):upper())
+=== (1,7): 'sub' takes the first position, and the last one if it is not the end.
+print(("abc"):sub())
+=== (1,7): This needs a String, not an Integer.
+print(string.sub(5, 1))
+=== (1,1): os.exit takes one number that is written in the source, true or false.
+os.exit(1.5)
+=== (2,1): os.exit takes one number that is written in the source, true or false.
+local n = 1
+os.exit(n)
+=== (1,1): There is no function or hook 'Player.Heal'. Hooks are declared with a comment: -- hook Player::Heal(int) -> int
+Player.Heal(1)
+=== (1,1): 'Player::Heal(int' is not the signature of a hook, such as Player::Heal(int) -> int.
+-- hook Player::Heal(int
+x = 1
+=== (2,1): The hook 'Player::Heal' is already declared as Player::Heal(int).
+-- hook Player::Heal(int)
+-- hook Player::Heal(float)
+=== (2,13): The hook Player::Heal(int) -> int takes an Integer here, not a String.
+-- hook Player::Heal(int) -> int
+Player.Heal("a")
+=== (2,1): 'Player::Heal' takes 1 argument, not 0.
+-- hook Player::Heal(int) -> int
+Player.Heal()
+=== (2,11): The hook 'Player::Heal' has no result.
+-- hook Player::Heal(int)
+local x = Player.Heal(1)
+=== (2,1): There is no variable 'Player'.
+-- hook Player::Heal(int) -> int
+Player:Heal(1)
+=== (2,1): 'print' is not a function.
+local print = 1
+print(2)

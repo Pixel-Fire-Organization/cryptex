@@ -19,7 +19,7 @@ internal sealed class Arguments
         Usage: cryptex <command> <file> [options]
 
         Commands:
-          compile   Turn a source file (.casm, .cs, .js) into a script file (.crx).
+          compile   Turn a source file (.casm, .cs, .js, .lua) into a script file (.crx).
           check     Check a script or source file, and run nothing.
           run       Check and run a script or source file. Returns the exit code of the script.
           inspect   Print a debug script as text assembly.

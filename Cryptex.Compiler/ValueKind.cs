@@ -17,6 +17,9 @@ public abstract class ValueKind
     /// <summary>The VM has no such kind. True is the integer 1 and false is 0.</summary>
     public static ValueKind Boolean { get; } = new SimpleKind("Boolean");
 
+    /// <summary>Of a place that never gets anything but <see cref="Tree.Nil" />.</summary>
+    internal static ValueKind Nil { get; } = new SimpleKind("Nil");
+
     /// <summary>A list whose elements all have this kind.</summary>
     public static ValueKind ListOf(ValueKind element) => new ListKind(element);
 

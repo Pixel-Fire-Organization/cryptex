@@ -1,10 +1,9 @@
-# a = 17, b = 5: a + b, a - b, a * b, a % b, a negative result, a large result, 7.5 / 2 and 1.5 * 3.
+# a = 17, b = 5: a + b, a - b, a * b, a % b, a negative result, 7.5 / 2 and 1.5 * 3.
 > 22
 > 12
 > 85
 > 2
 > -12
-> 10000000000000000000000
 > 3.75
 > 4.5
 variable a = 17

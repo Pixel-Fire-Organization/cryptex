@@ -53,6 +53,7 @@ public enum ErrorCodes
     VM2040_IntegerOutsideFloatRange,
     VM2041_NumberOutsideTypeRange,
     VM2042_ListChangedInLoop,
+    VM2043_LoopStepIsZero,
 }
 
 public static class ErrorCodesExtensions
@@ -162,6 +163,8 @@ public static class ErrorCodesExtensions
                 return "The number is outside the range of its type.";
             case ErrorCodes.VM2042_ListChangedInLoop:
                 return "The list was changed inside of a loop over it.";
+            case ErrorCodes.VM2043_LoopStepIsZero:
+                return "The step of a loop is 0.";
         }
 
         return string.Empty;
